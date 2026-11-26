@@ -1310,4 +1310,6 @@ Only add repositories you trust.</string>
 <string name="anti_bot_captcha_action">Verify</string>
 <string name="anti_bot_unknown_service">This service</string>
 <string name="comments_sort_top">Top comments</string>
+<string name="plugin_revoked">Withdrawn by the repository maintainers. Uninstall it.</string>
+<string name="plugin_revoked_reason">Withdrawn by the repository maintainers: %1$s. Uninstall it.</string>
 </resources>

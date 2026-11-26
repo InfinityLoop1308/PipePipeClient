@@ -14,6 +14,8 @@ import com.grack.nanojson.JsonObject
 import com.grack.nanojson.JsonParser
 import com.grack.nanojson.JsonWriter
 import dalvik.system.DexClassLoader
+import io.reactivex.rxjava3.core.Completable
+import io.reactivex.rxjava3.schedulers.Schedulers
 import okhttp3.Request
 import org.schabi.newpipe.App
 import org.schabi.newpipe.DownloaderImpl
@@ -54,6 +56,7 @@ object PluginManager {
     private const val STATE_FILE = "plugins"
     private const val KEY_INSTALLED = "installed"
     private const val KEY_REPOSITORIES = "repositories"
+    private const val KEY_REVOKED = "revoked"
     private const val MAX_PACKAGE_SIZE = 32L * 1024 * 1024
 
     /** Classes looked up while blaming a plugin for a failure, a crash log can be long. */
@@ -250,6 +253,7 @@ object PluginManager {
             }
         }
         PluginThemeLoader.load(context, loaded)
+        refreshRevocations(context)
     }
 
     private fun load(context: Context, plugin: InstalledPlugin) {
@@ -260,6 +264,9 @@ object PluginManager {
         val manifest = PluginPackage.readManifest(file)
         if (manifest.pluginId != plugin.pluginId) {
             throw PluginException("Package does not match installed plugin")
+        }
+        revocationFor(context, plugin.repositoryUrl, plugin.pluginId, manifest.versionCode)?.let {
+            throw PluginException(revokedMessage(context, it))
         }
         val serviceId = serviceIdFor(manifest)
         loaded[serviceId]?.let {
@@ -463,6 +470,81 @@ object PluginManager {
                 findPluginClass(name) ?: throw ClassNotFoundException(name)
         }
 
+    // ---- Revocations ----
+
+    /** Repositories whose revocations apply to every installed plugin, wherever it came from. */
+    private val GLOBAL_REVOKERS = listOf(BUILTIN_REPOSITORY, AWESOME_REPOSITORY)
+
+    /** Last fetched revocations, by repository url. */
+    private fun getRevocations(context: Context): Map<String, List<PluginRepository.Revocation>> {
+        val json = state(context).getString(KEY_REVOKED, null) ?: return emptyMap()
+        return runCatching {
+            val o = JsonParser.`object`().from(json)
+            o.keys.associateWith { url ->
+                val array = o.getArray(url)
+                (0 until array.size).map { i ->
+                    val r = array.getObject(i)
+                    PluginRepository.Revocation(
+                        r.getString("pluginId"), r.getInt("maxVersionCode"), r.getString("reason", null)
+                    )
+                }
+            }
+        }.getOrDefault(emptyMap())
+    }
+
+    private fun saveRevocations(context: Context, revocations: Map<String, List<PluginRepository.Revocation>>) {
+        val o = JsonObject()
+        revocations.forEach { (url, list) ->
+            o[url] = JsonArray(
+                list.map {
+                    JsonObject().apply {
+                        put("pluginId", it.pluginId)
+                        put("maxVersionCode", it.maxVersionCode)
+                        put("reason", it.reason)
+                    }
+                }
+            )
+        }
+        state(context).edit { putString(KEY_REVOKED, JsonWriter.string(o)) }
+    }
+
+    private fun revocationFor(
+        context: Context,
+        repositoryUrl: String,
+        pluginId: String,
+        versionCode: Int,
+    ): PluginRepository.Revocation? = getRevocations(context)
+        .filterKeys { it in GLOBAL_REVOKERS || it == repositoryUrl }
+        .values.flatten()
+        .firstOrNull { it.matches(pluginId, versionCode) }
+
+    private fun revokedMessage(context: Context, revocation: PluginRepository.Revocation): String =
+        revocation.reason?.let { context.getString(R.string.plugin_revoked_reason, it) }
+            ?: context.getString(R.string.plugin_revoked)
+
+    /**
+     * Fetch the revocations of the repositories that matter for the installed plugins, in
+     * the background. Called once per start; what it finds applies from the next start.
+     * Repositories that fail to load keep their previous revocations.
+     */
+    private fun refreshRevocations(context: Context) {
+        val installed = getInstalled(context)
+        if (installed.isEmpty()) {
+            return
+        }
+        val urls = (GLOBAL_REVOKERS + installed.map { it.repositoryUrl }).distinct()
+        Completable.fromAction {
+            val previous = getRevocations(context)
+            val updated = urls.associateWith { url ->
+                runCatching { fetchRepository(url).revoked }.getOrElse {
+                    Log.w(TAG, "Cannot check revocations of $url", it)
+                    previous[url].orEmpty()
+                }
+            }
+            saveRevocations(context, updated)
+        }.subscribeOn(Schedulers.io()).subscribe({}, { Log.e(TAG, "Revocation check failed", it) })
+    }
+
     // ---- Network operations, call from a background thread ----
 
     @Throws(IOException::class, PluginException::class)
@@ -485,6 +567,9 @@ object PluginManager {
         val existing = getInstalled(context).firstOrNull { it.pluginId == entry.pluginId }
         if (existing != null && existing.publicKey != entry.publicKey) {
             throw PluginException(context.getString(R.string.plugin_key_changed))
+        }
+        revocationFor(context, repositoryUrl, entry.pluginId, entry.versionCode)?.let {
+            throw PluginException(revokedMessage(context, it))
         }
 
         val dir = pluginDir(context).apply { mkdirs() }
