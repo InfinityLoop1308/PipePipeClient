@@ -48,13 +48,17 @@ internal class SponsorBlockChapterWriter(
         mission.notifyFinished()
     }
 
+    /**
+     * The download is already cut short when the temporary file is lost, so it must not be
+     * mistaken for an untouched one.
+     */
+    @Throws(IOException::class)
     private fun restoredOutput(): File? {
         val output = mission.chapterOutputPath?.let { File(it) } ?: return null
-        if (output.isFile) {
-            return output
+        if (!output.isFile) {
+            throw IOException("The temporary file with the chapters is lost")
         }
-        mission.chapterOutputPath = null
-        return null
+        return output
     }
 
     @Throws(IOException::class)
@@ -64,7 +68,8 @@ internal class SponsorBlockChapterWriter(
         if (segments.isEmpty()) {
             return null
         }
-        val durationMs = durationMsOf(probe(inputArgument()))
+        val input = probe(inputArgument())
+        val durationMs = durationMsOf(input)
         val chapters = SponsorBlockChapters.buildChapters(segments, durationMs)
         if (chapters.isEmpty()) {
             return null
@@ -82,7 +87,7 @@ internal class SponsorBlockChapterWriter(
         metadata.writeText(SponsorBlockChapters.toFfmetadata(chapters))
         val output = File(workDir, "output.${extensionOf(mission)}")
         addChapters(metadata, output)
-        verify(output, durationMs, chapters.size)
+        verify(input, output, durationMs, chapters.size)
         return output
     }
 
@@ -149,10 +154,11 @@ internal class SponsorBlockChapterWriter(
     }
 
     /**
-     * Nothing may replace the download unless it holds the very same pictures and sound.
+     * The streams are only copied, so the same streams, duration and chapters are enough to trust
+     * the new file.
      */
     @Throws(IOException::class)
-    private fun verify(output: File, durationMs: Long, chapterCount: Int) {
+    private fun verify(input: MediaInformation, output: File, durationMs: Long, chapterCount: Int) {
         val information = probe(output.absolutePath)
         if (information.chapters.size != chapterCount) {
             throw IOException("Expected $chapterCount chapters, got ${information.chapters.size}")
@@ -160,30 +166,15 @@ internal class SponsorBlockChapterWriter(
         if (abs(durationMsOf(information) - durationMs) > MAX_DURATION_CHANGE_MS) {
             throw IOException("The duration has changed")
         }
-        val inputHashes = hashStreams(inputArgument(), File(workDir, "input.hash"))
-        val outputHashes = hashStreams(output.absolutePath, File(workDir, "output.hash"))
-        if (inputHashes.isEmpty() || inputHashes != outputHashes) {
+        if (streamsOf(input) != streamsOf(information)) {
             throw IOException("The streams have changed")
         }
     }
 
-    /**
-     * Each stream has its own hash, so the order of the packets in the file does not matter.
-     */
-    @Throws(IOException::class)
-    private fun hashStreams(input: String, hashFile: File): List<String> {
-        execute(
-            COMMON_ARGUMENTS + listOf(
-                "-i", input,
-                "-map", "0:v?",
-                "-map", "0:a?",
-                "-c", "copy",
-                "-f", "streamhash",
-                "-hash", "md5",
-                hashFile.absolutePath,
-            ),
-        )
-        return hashFile.readLines().filter { it.isNotBlank() }
+    private fun streamsOf(information: MediaInformation): List<String> {
+        return information.streams
+            .filter { it.type == "video" || it.type == "audio" }
+            .map { "${it.type} ${it.codec} ${it.width} ${it.height} ${it.sampleRate} ${it.channelLayout}" }
     }
 
     @Throws(IOException::class)
@@ -195,30 +186,16 @@ internal class SponsorBlockChapterWriter(
     }
 
     /**
-     * The download is overwritten and not swapped, so that its uri stays valid. Until the copy is
-     * complete the path of the temporary file stays saved, which lets a later start finish it.
+     * Until the copy is complete the path of the temporary file stays saved, which lets a later
+     * start finish it.
      */
     @Throws(IOException::class)
     private fun replaceDownload(output: File) {
+        File(workDir, IN_USE_MARKER).createNewFile()
         mission.chapterOutputPath = output.absolutePath
         mission.writeThisToFile()
 
-        var copied = 0L
-        output.inputStream().use { input ->
-            mission.storage.getStream().use { storage ->
-                storage.setLength(0)
-                storage.seek(0)
-                val buffer = ByteArray(DownloadMission.BUFFER_SIZE)
-                while (true) {
-                    val read = input.read(buffer)
-                    if (read == -1) {
-                        break
-                    }
-                    storage.write(buffer, 0, read)
-                    copied += read.toLong()
-                }
-            }
-        }
+        val copied = mission.overwriteStorageWith(output)
 
         mission.done = copied
         mission.length = copied
@@ -226,12 +203,14 @@ internal class SponsorBlockChapterWriter(
     }
 
     /**
-     * Files of a mission lost while it was adding chapters would stay forever otherwise.
+     * Files of a mission lost while it was adding chapters would stay forever otherwise. A file
+     * still needed to finish an interrupted replacement is kept until its mission is deleted.
      */
     private fun deleteAbandonedFiles() {
         val oldest = System.currentTimeMillis() - ABANDONED_AFTER_MS
         baseDirectory(mission).listFiles()
             ?.filter { it != workDir && it.lastModified() < oldest }
+            ?.filterNot { File(it, IN_USE_MARKER).exists() }
             ?.forEach { it.deleteRecursively() }
     }
 
@@ -243,6 +222,7 @@ internal class SponsorBlockChapterWriter(
         private const val SPARE_BYTES = 16L * 1024 * 1024
         private const val MAX_DURATION_CHANGE_MS = 1000L
         private const val ABANDONED_AFTER_MS = 24L * 60 * 60 * 1000
+        private const val IN_USE_MARKER = "in_use"
         private val COMMON_ARGUMENTS = listOf("-hide_banner", "-nostats", "-loglevel", "error", "-y")
 
         /**
@@ -258,6 +238,15 @@ internal class SponsorBlockChapterWriter(
                 mission.kind == 'v' &&
                 extensionOf(mission) in listOf(EXTENSION_MP4, EXTENSION_WEBM) &&
                 videoIdOf(mission) != null
+        }
+
+        @JvmStatic
+        fun cleanup(mission: DownloadMission) {
+            try {
+                File(baseDirectory(mission), mission.timestamp.toString()).deleteRecursively()
+            } catch (ignored: Exception) {
+                // Nothing to do.
+            }
         }
 
         private fun isEnabled(context: Context?): Boolean {

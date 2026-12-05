@@ -603,6 +603,7 @@ public class DownloadMission extends Mission {
         if (psAlgorithm != null) psAlgorithm.cleanupTemporalDir();
         HlsDownloader.cleanup(this);
         SabrDownloader.cleanup(this);
+        SponsorBlockChapterWriter.cleanup(this);
 
         notify(DownloadManagerService.MESSAGE_DELETED);
 

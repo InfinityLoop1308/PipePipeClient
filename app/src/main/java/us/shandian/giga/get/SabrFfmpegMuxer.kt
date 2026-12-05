@@ -73,24 +73,8 @@ internal class SabrFfmpegMuxer(
 
     @Throws(IOException::class, InterruptedException::class)
     private fun copyOutputToStorage(output: File): Long {
-        var copied = 0L
-        try {
-            output.inputStream().use { input ->
-                mission.storage.getStream().use { storage ->
-                    storage.setLength(0)
-                    storage.seek(0)
-                    val buffer = ByteArray(DownloadMission.BUFFER_SIZE)
-                    while (true) {
-                        ensureRunning()
-                        val read = input.read(buffer)
-                        if (read == -1) {
-                            break
-                        }
-                        storage.write(buffer, 0, read)
-                        copied += read.toLong()
-                    }
-                }
-            }
+        return try {
+            mission.overwriteStorageWith(output) { ensureRunning() }
         } catch (error: IOException) {
             throw SabrDownloadException(
                 SabrDownloadException.Reason.STORAGE,
@@ -98,7 +82,6 @@ internal class SabrFfmpegMuxer(
                 error,
             )
         }
-        return copied
     }
 
     @Throws(InterruptedException::class)
