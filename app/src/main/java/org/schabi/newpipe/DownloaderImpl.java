@@ -38,6 +38,7 @@ import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.schabi.newpipe.MainActivity.DEBUG;
 import static org.schabi.newpipe.extractor.services.bilibili.BilibiliService.WWW_REFERER;
@@ -614,7 +615,22 @@ public final class DownloaderImpl extends Downloader {
         }
 
         final Call call = tmpClient.newCall(requestBuilder.build());
-        final CancellableCall cancellableCall = new CancellableCall(call);
+        // A DNS retry replaces the okhttp call, so cancel() must reach the current one.
+        final AtomicReference<Call> currentCall = new AtomicReference<>(call);
+        final CancellableCall cancellableCall = new CancellableCall(call) {
+            private volatile boolean cancelled = false;
+
+            @Override
+            public void cancel() {
+                cancelled = true;
+                currentCall.get().cancel();
+            }
+
+            @Override
+            public boolean isCancelled() {
+                return cancelled || currentCall.get().isCanceled();
+            }
+        };
         final YoutubePlayerResponseCache responseCache = youtubePlayerResponseCache;
         if (responseCache != null && responseCache.handles(url)) {
             final byte[] cachedBody = responseCache.read(url, headers, dataToSend);
@@ -631,8 +647,26 @@ public final class DownloaderImpl extends Downloader {
             }
         }
         call.enqueue(new Callback() {
+            private int dnsRetryCount = 0;
+
             @Override
             public void onFailure(Call call, IOException e) {
+                if (e instanceof UnknownHostException && dnsRetryCount < MAX_DNS_RETRIES
+                        && !cancellableCall.isCancelled()) {
+                    dnsRetryCount++;
+                    try {
+                        Thread.sleep(DNS_RETRY_DELAY_MS);
+                        final Call retry = call.clone();
+                        currentCall.set(retry);
+                        if (cancellableCall.isCancelled()) {
+                            retry.cancel();
+                        }
+                        retry.enqueue(this);
+                        return;
+                    } catch (final InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                    }
+                }
                 try {
                     callback.onError(e);
                 } finally {
