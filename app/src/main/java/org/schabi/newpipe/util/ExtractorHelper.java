@@ -54,19 +54,24 @@ import org.schabi.newpipe.extractor.stream.StreamInfo;
 import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 import org.schabi.newpipe.extractor.stream.StreamType;
 import org.schabi.newpipe.extractor.suggestion.SuggestionExtractor;
+import org.schabi.newpipe.ktx.ExceptionUtils;
 import org.schabi.newpipe.util.external_communication.TextLinkifier;
 
 import java.io.IOException;
+import java.net.UnknownHostException;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import io.reactivex.rxjava3.core.Maybe;
 import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
+import io.reactivex.rxjava3.schedulers.Schedulers;
 
 public final class ExtractorHelper {
     private static final String TAG = ExtractorHelper.class.getSimpleName();
     private static final InfoCache CACHE = InfoCache.getInstance();
+    private static final int[] STREAM_INFO_DNS_RETRY_DELAYS_SECONDS = {1, 3};
 
     private ExtractorHelper() {
         //no instance
@@ -125,7 +130,24 @@ public final class ExtractorHelper {
                                                    final boolean forceLoad) {
         checkServiceId(serviceId);
         return checkCache(forceLoad, serviceId, url, InfoItem.InfoType.STREAM,
-                Single.fromCallable(() -> getNewStreamInfo(serviceId, url)));
+                loadStreamInfoWithDnsRetry(serviceId, url, 0));
+    }
+
+    private static Single<StreamInfo> loadStreamInfoWithDnsRetry(final int serviceId,
+                                                                 final String url,
+                                                                 final int retries) {
+        return Single.fromCallable(() -> getNewStreamInfo(serviceId, url))
+                .onErrorResumeNext(error -> {
+                    if (retries >= STREAM_INFO_DNS_RETRY_DELAYS_SECONDS.length
+                            || !ExceptionUtils.hasAssignableCause(error, UnknownHostException.class)) {
+                        return Single.error(error);
+                    }
+                    // Wait for DNS to recover after a network switch. Disposing the load
+                    // cancels a pending retry when the user leaves or selects another stream.
+                    return loadStreamInfoWithDnsRetry(serviceId, url, retries + 1)
+                            .delaySubscription(STREAM_INFO_DNS_RETRY_DELAYS_SECONDS[retries],
+                                    TimeUnit.SECONDS, Schedulers.io());
+                });
     }
 
     public static StreamInfo getNewStreamInfo(final int serviceId, final String url) throws ExtractionException, IOException {
