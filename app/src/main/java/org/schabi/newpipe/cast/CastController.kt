@@ -216,8 +216,8 @@ object CastController {
         ) {
             override fun onOpen(h: ServerHandshake) {
                 val token = tokens().optString(device.id)
-                val ctx = appContext
-                val selfName = if (ctx != null) CastReceiver.deviceName(ctx) else "Android"
+                val selfName = appContext?.let { CastReceiver.deviceName(it) }
+                    ?: CastReceiver.resolveDeviceName(null)
                 send(
                     CastProtocol.msg(CastProtocol.T_HELLO) {
                         put("id", ownId)

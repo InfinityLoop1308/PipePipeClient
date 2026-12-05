@@ -285,24 +285,40 @@ class CastReceiver private constructor(private val context: Context) :
                 ?: Build.FINGERPRINT
 
         /**
-         * Resolves the user-visible name to advertise. Uses the name the user set in Android
-         * Settings (Settings.Global.DEVICE_NAME, readable without permission, matches what
-         * Google Cast/Bluetooth show), and falls back to Build.MODEL, then "Android".
+         * The name to advertise: the one the user set in Android Settings
+         * (Settings.Global.DEVICE_NAME, same as Google Cast/Bluetooth), else Build.MODEL.
          */
-        fun deviceName(context: Context): String =
-            resolveDeviceName(
-                Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME),
-                Build.MODEL
-            )
+        fun deviceName(context: Context): String = resolveDeviceName(
+            Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME)
+        )
 
-        /**
-         * Pure fallback logic extracted for unit testing: user name wins if non-blank,
-         * otherwise the model, otherwise "Android".
-         */
-        internal fun resolveDeviceName(userDeviceName: String?, model: String?): String =
-            userDeviceName?.takeIf { it.isNotBlank() }
-                ?: model
+        fun resolveDeviceName(userDeviceName: String?): String {
+            val name = userDeviceName?.trim()?.takeIf { it.isNotEmpty() }
+                ?: Build.MODEL?.trim()?.takeIf { it.isNotEmpty() }
                 ?: "Android"
+            return truncateUtf8(name, MAX_NAME_BYTES)
+        }
+
+        /** NsdServiceInfo.setAttribute throws if key + value exceed 255 bytes; the key is "name". */
+        private const val MAX_NAME_BYTES = 250
+
+        private fun truncateUtf8(s: String, maxBytes: Int): String {
+            var bytes = 0
+            var i = 0
+            while (i < s.length) {
+                val cp = s.codePointAt(i)
+                val len = when {
+                    cp < 0x80 -> 1
+                    cp < 0x800 -> 2
+                    cp < 0x10000 -> 3
+                    else -> 4
+                }
+                if (bytes + len > maxBytes) return s.substring(0, i)
+                bytes += len
+                i += Character.charCount(cp)
+            }
+            return s
+        }
 
         @Synchronized
         fun setEnabled(context: Context, enabled: Boolean) {
