@@ -1073,8 +1073,6 @@
     <string name="pin_video_to_top_title">Fixează videoclipul sus</string>
     <string name="pin_video_to_top_summary">Menține videoclipul fixat sus în timp ce derulați pagina cu detaliile videoclipului</string>
     <string name="settings_category_behavior_title">Comportament</string>
-    <string name="use_experimental_new_ui_title">Folosește interfața nouă experimentală</string>
-    <string name="use_experimental_new_ui_summary">Folosește noua interfață bazată pe Compose, încă în curs de optimizare. Schimbarea acestei opțiuni va reporni aplicația.</string>
     <string name="force_end_on_overtime_title">Forțează oprirea la depășirea duratei</string>
     <string name="force_end_on_overtime_summary">Forțează oprirea redării când poziția curentă depășește durata fluxului, ca soluție pentru fluxurile care nu se opresc natural</string>
     <string name="use_old_search_filter_title">Folosește filtrul de căutare vechi</string>

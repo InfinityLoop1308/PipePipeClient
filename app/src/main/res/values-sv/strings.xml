@@ -1010,8 +1010,6 @@
     <string name="pin_video_to_top_title">Fäst videon högst upp</string>
     <string name="pin_video_to_top_summary">Låt videon vara fäst högst upp när du rullar på sidan med videoinformation</string>
     <string name="settings_category_behavior_title">Beteende</string>
-    <string name="use_experimental_new_ui_title">Använd det nya experimentella gränssnittet</string>
-    <string name="use_experimental_new_ui_summary">Använd det nya Compose-baserade gränssnittet, som fortfarande förbättras. Appen startas om när du ändrar inställningen.</string>
     <string name="force_end_on_overtime_title">Tvinga uppspelningen att avslutas efter sluttiden</string>
     <string name="force_end_on_overtime_summary">Avsluta uppspelningen när den aktuella positionen passerar strömmens längd. Detta är en reservlösning för strömmar som inte avslutas automatiskt</string>
     <string name="use_old_search_filter_title">Använd det gamla sökfiltret</string>

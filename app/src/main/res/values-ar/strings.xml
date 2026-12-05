@@ -992,8 +992,6 @@
     <string name="pin_video_to_top_title">تثبيت الفيديو في الأعلى</string>
     <string name="pin_video_to_top_summary">الحفاظ على تثبيت الفيديو في الأعلى أثناء التمرير في صفحة تفاصيل الفيديو</string>
     <string name="settings_category_behavior_title">السلوك</string>
-    <string name="use_experimental_new_ui_title">استخدام الواجهة التجريبية الجديدة</string>
-    <string name="use_experimental_new_ui_summary">استخدام الواجهة الجديدة المبنية على Compose، وهي قيد التطوير. تغيير هذا سيعيد تشغيل التطبيق.</string>
     <string name="force_end_on_overtime_title">إنهاء قسري عند تجاوز الوقت</string>
     <string name="force_end_on_overtime_summary">إنهاء التشغيل قسريًا عندما يتجاوز الموضع الحالي مدة البث، كحل بديل للبث الذي لا يتوقف طبيعيًا</string>
     <string name="use_old_search_filter_title">استخدام فلتر البحث القديم</string>

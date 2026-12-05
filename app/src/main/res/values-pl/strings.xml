@@ -1007,8 +1007,6 @@
 <string name="stat_his_rank">Najwyższa ranga</string>
 <string name="stat_like">Łapka w górę</string>
 <string name="stat_dislike">Łapka w dół</string>
-<string name="use_experimental_new_ui_title">Używaj nowego eksperymentalnego interfejsu</string>
-<string name="use_experimental_new_ui_summary"> Używaj nowego interfejsu bazowanego na ComposeU, interfejs jest dalej optymalizowany. Zmienienie tego zrestartuje aplikację.</string>
 <string name="force_end_on_overtime_title">Wymuś koniec po wyznaczonym czasie</string>
 <string name="force_end_on_overtime_summary">Wymuś koniec odtwarzania gdy aktualna pozycja jest większa niż długość strumienia, stosowane jako obejście dla strumieni które nie zatrzymują się naturalnie</string>
 <string name="use_old_search_filter_title">Używaj starych filtrów wyszukiwarki</string>
