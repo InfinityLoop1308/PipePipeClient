@@ -21,10 +21,8 @@ import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
 import org.schabi.newpipe.R
 import org.schabi.newpipe.extractor.NewPipe
-import org.schabi.newpipe.extractor.ServiceList
 import org.schabi.newpipe.extractor.StreamingService.ServiceInfo.MediaCapability
 import org.schabi.newpipe.extractor.exceptions.ExtractionException
-import org.schabi.newpipe.extractor.services.bilibili.utils.isFirstP
 import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamType
 import org.schabi.newpipe.fragments.BackPressable
@@ -507,7 +505,7 @@ class DetailTabsController(
         }
         if (DetailTab.SPONSOR_BLOCK.prefValue in enabled
             && MediaCapability.SPONSORBLOCK in capabilities
-            && (info == null || supportsSponsorBlock(info))) {
+            && info?.streamType != StreamType.LIVE_STREAM) {
             add(DetailTab.SPONSOR_BLOCK) { streamInfo ->
                 SponsorBlockFragment(streamInfo).also {
                     it.setListener(host.sponsorBlockListener)
@@ -561,10 +559,5 @@ class DetailTabsController(
         } catch (_: ExtractionException) {
             emptyList()
         }
-
-        /** No SponsorBlock for live streams and for parts of BiliBili videos but the first. */
-        fun supportsSponsorBlock(info: StreamInfo): Boolean =
-            info.streamType != StreamType.LIVE_STREAM
-                && (info.serviceId != ServiceList.BiliBili.serviceId || isFirstP(info.id))
     }
 }
