@@ -53,7 +53,6 @@ import org.schabi.newpipe.player.PlayerIntentConstants;
 import org.schabi.newpipe.player.PlayerService;
 import org.schabi.newpipe.player.PlayQueueActivity;
 import org.schabi.newpipe.player.Player;
-import org.schabi.newpipe.player.event.DetailPlayerEvents;
 import org.schabi.newpipe.player.helper.PlayerHelper;
 import org.schabi.newpipe.player.helper.PlayerHolder;
 import org.schabi.newpipe.player.mediaitem.PlayerMediaItem;
@@ -363,19 +362,19 @@ public final class NavigationHelper {
                 .commit();
     }
 
-    public static void expandMainPlayer() {
-        DetailPlayerEvents.showMainPlayer();
+    public static void expandMainPlayer(final Context context) {
+        context.sendBroadcast(new Intent(VideoDetailFragment.ACTION_SHOW_MAIN_PLAYER));
     }
 
-    public static void sendPlayerStartedEvent() {
-        DetailPlayerEvents.playerStarted();
+    public static void sendPlayerStartedEvent(final Context context) {
+        context.sendBroadcast(new Intent(VideoDetailFragment.ACTION_PLAYER_STARTED));
     }
 
     public static void showMiniPlayer(final FragmentManager fragmentManager) {
         final VideoDetailFragment instance = VideoDetailFragment.getInstanceInCollapsedState();
         defaultTransaction(fragmentManager)
                 .replace(R.id.fragment_player_holder, instance)
-                .runOnCommit(NavigationHelper::sendPlayerStartedEvent)
+                .runOnCommit(() -> sendPlayerStartedEvent(instance.requireActivity()))
                 .commitAllowingStateLoss();
     }
 
@@ -421,7 +420,7 @@ public final class NavigationHelper {
 
         final RunnableWithVideoDetailFragment onVideoDetailFragmentReady = (detailFragment,
                                                                             loadVideo) -> {
-            expandMainPlayer();
+            expandMainPlayer(detailFragment.requireActivity());
             detailFragment.setAutoPlay(autoPlay || forcePlayFullscreen);
             detailFragment.setForceFullscreen(forcePlayFullscreen);
             if (switchingPlayers) {

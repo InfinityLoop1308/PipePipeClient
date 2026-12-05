@@ -187,7 +187,7 @@ class PlayerStartController(private val player: Player) {
                 player.pause()
             }
         }
-        NavigationHelper.sendPlayerStartedEvent()
+        NavigationHelper.sendPlayerStartedEvent(player.context)
     }
 
     private fun initPlayback(
