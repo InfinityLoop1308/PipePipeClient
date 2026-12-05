@@ -67,7 +67,7 @@ class CastReceiver private constructor(private val context: Context) :
             serviceType = CastProtocol.SERVICE_TYPE
             port = serverPort
             setAttribute(CastProtocol.TXT_ID, id())
-            setAttribute(CastProtocol.TXT_NAME, deviceName())
+            setAttribute(CastProtocol.TXT_NAME, deviceName(context))
         }
         val listener = object : NsdManager.RegistrationListener {
             override fun onServiceRegistered(i: NsdServiceInfo) {}
@@ -116,7 +116,7 @@ class CastReceiver private constructor(private val context: Context) :
             conn.send(
                 CastProtocol.msg(CastProtocol.T_AUTH) {
                     put("ok", ok)
-                    put("name", deviceName())
+                    put("name", deviceName(context))
                     reason?.let { put("reason", it) }
                     newToken?.let { put("token", it) }
                 }
@@ -284,7 +284,41 @@ class CastReceiver private constructor(private val context: Context) :
             Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
                 ?: Build.FINGERPRINT
 
-        fun deviceName(): String = Build.MODEL ?: "Android"
+        /**
+         * The name to advertise: the one the user set in Android Settings
+         * (Settings.Global.DEVICE_NAME, same as Google Cast/Bluetooth), else Build.MODEL.
+         */
+        fun deviceName(context: Context): String = resolveDeviceName(
+            Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME)
+        )
+
+        fun resolveDeviceName(userDeviceName: String?): String {
+            val name = userDeviceName?.trim()?.takeIf { it.isNotEmpty() }
+                ?: Build.MODEL?.trim()?.takeIf { it.isNotEmpty() }
+                ?: "Android"
+            return truncateUtf8(name, MAX_NAME_BYTES)
+        }
+
+        /** NsdServiceInfo.setAttribute throws if key + value exceed 255 bytes; the key is "name". */
+        private const val MAX_NAME_BYTES = 250
+
+        private fun truncateUtf8(s: String, maxBytes: Int): String {
+            var bytes = 0
+            var i = 0
+            while (i < s.length) {
+                val cp = s.codePointAt(i)
+                val len = when {
+                    cp < 0x80 -> 1
+                    cp < 0x800 -> 2
+                    cp < 0x10000 -> 3
+                    else -> 4
+                }
+                if (bytes + len > maxBytes) return s.substring(0, i)
+                bytes += len
+                i += Character.charCount(cp)
+            }
+            return s
+        }
 
         @Synchronized
         fun setEnabled(context: Context, enabled: Boolean) {
