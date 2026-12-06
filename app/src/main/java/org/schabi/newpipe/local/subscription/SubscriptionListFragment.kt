@@ -172,10 +172,9 @@ class SubscriptionListFragment : BaseStateFragment<FeedState>() {
         disposables.clear()
 
         disposables.add(
-            subscriptionManager.getSubscriptions(
+            subscriptionManager.getSubscriptionsForGroup(
                 currentGroupId = groupId,
-                filterQuery = currentQuery,
-                showOnlyUngrouped = false
+                filterQuery = currentQuery
             )
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())

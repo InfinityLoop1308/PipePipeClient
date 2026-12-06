@@ -40,15 +40,24 @@ class SubscriptionManager(context: Context) {
                         currentGroupId, filterQuery
                     )
                 } else {
-                    if (currentGroupId != FeedGroupEntity.GROUP_ALL_ID) {
-                        subscriptionTable.getSubscriptionsForCurrentGroupFiltered(currentGroupId, filterQuery)
-                    }
-                    else subscriptionTable.getSubscriptionsFiltered(filterQuery)
+                    subscriptionTable.getSubscriptionsFiltered(filterQuery)
                 }
             }
             showOnlyUngrouped -> subscriptionTable.getSubscriptionsOnlyUngrouped(currentGroupId)
-            currentGroupId != FeedGroupEntity.GROUP_ALL_ID -> subscriptionTable.getSubscriptionsForCurrentGroup(currentGroupId)
             else -> subscriptionTable.all
+        }
+    }
+
+    fun getSubscriptionsForGroup(
+        currentGroupId: Long,
+        filterQuery: String = ""
+    ): Flowable<List<SubscriptionEntity>> {
+        return when {
+            currentGroupId == FeedGroupEntity.GROUP_ALL_ID ->
+                getSubscriptions(filterQuery = filterQuery)
+            filterQuery.isNotEmpty() ->
+                subscriptionTable.getSubscriptionsForCurrentGroupFiltered(currentGroupId, filterQuery)
+            else -> subscriptionTable.getSubscriptionsForCurrentGroup(currentGroupId)
         }
     }
 
