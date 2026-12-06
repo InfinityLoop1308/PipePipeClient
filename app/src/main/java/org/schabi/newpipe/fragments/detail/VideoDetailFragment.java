@@ -188,6 +188,7 @@ public final class VideoDetailFragment
     private boolean tabSettingsChanged = false;
     private int lastAppBarVerticalOffset = Integer.MAX_VALUE;
     private boolean stickyPlayerEnabled;
+    private final Map<View, SavedFocus> blockedFocus = new HashMap<>();
     private final SharedPreferences.OnSharedPreferenceChangeListener preferenceChangeListener =
             this::onSharedPreferencesChanged;
 
@@ -1599,11 +1600,11 @@ public final class VideoDetailFragment
             return;
         }
 
-        // Fullscreen lives outside of the scrolling app bar, otherwise the detail page below
-        // could be scrolled/focused into view while the player is still in fullscreen
+        // The player view must stay in the same parent when entering or leaving fullscreen:
+        // moving it destroys and recreates its video surface, which makes the video stay black
+        // or buffer forever on devices with a slow decoder (TV boxes, Fire TV).
         final boolean fullscreen = player.isFullscreen();
-        final ViewGroup target = fullscreen
-                ? binding.fullscreenPlayerContainer : binding.playerPlaceholder;
+        final ViewGroup target = binding.playerPlaceholder;
 
         // Check if viewHolder already contains a child
         if (player.getRootView().getParent() != target) {
@@ -1619,11 +1620,9 @@ public final class VideoDetailFragment
             }
         }
 
-        binding.fullscreenPlayerContainer.setVisibility(fullscreen ? View.VISIBLE : View.GONE);
+        setPageScrollable(!fullscreen);
         // Keep the DPAD focus from wandering into the hidden detail page
-        final int blockFocus = fullscreen
-                ? ViewGroup.FOCUS_BLOCK_DESCENDANTS : ViewGroup.FOCUS_AFTER_DESCENDANTS;
-        ((ViewGroup) binding.detailMainContent).setDescendantFocusability(blockFocus);
+        setPageFocusBlocked(fullscreen, player.getRootView());
 
         if (fullscreen && DeviceUtils.isTv(getContext())) {
             // The focus is still on the detail page's thumbnail (drawn as a white frame) or on
@@ -1637,7 +1636,120 @@ public final class VideoDetailFragment
         }
     }
 
+    /**
+     * The fullscreen player fills the screen in the scrolling app bar. Lock the app bar so the
+     * page below cannot be scrolled into view while in fullscreen.
+     */
+    private void setPageScrollable(final boolean scrollable) {
+        final View collapsingToolbar = (View) binding.detailThumbnailContainer.getParent();
+        if (collapsingToolbar == null
+                || !(collapsingToolbar.getLayoutParams() instanceof AppBarLayout.LayoutParams)) {
+            return;
+        }
+        final AppBarLayout.LayoutParams params =
+                (AppBarLayout.LayoutParams) collapsingToolbar.getLayoutParams();
+        final int flags = scrollable ? AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL : 0;
+        if (params.getScrollFlags() != flags) {
+            if (!scrollable) {
+                binding.appBarLayout.setExpanded(true, false);
+            }
+            params.setScrollFlags(flags);
+            binding.appBarLayout.requestLayout();
+        }
+    }
+
+    /**
+     * The fullscreen player stays inside the detail page (see {@link #addVideoPlayerView()}), so
+     * the page cannot be blocked as a whole. Instead make every view around the player
+     * unfocusable: the siblings along the path from the player up to the page root, and the
+     * focusable ancestors on that path (the thumbnail, which draws a white frame when focused).
+     */
+    private void setPageFocusBlocked(final boolean blocked, @NonNull final View playerRoot) {
+        // Always restore first: the page or the player view may have changed since last time
+        for (final Map.Entry<View, SavedFocus> entry : blockedFocus.entrySet()) {
+            entry.getValue().restore(entry.getKey());
+        }
+        blockedFocus.clear();
+        if (!blocked || binding == null) {
+            return;
+        }
+        final View pageRoot = binding.getRoot();
+        View child = playerRoot;
+        ViewGroup parent = child.getParent() instanceof ViewGroup
+                ? (ViewGroup) child.getParent() : null;
+        while (parent != null) {
+            for (int i = 0; i < parent.getChildCount(); i++) {
+                final View sibling = parent.getChildAt(i);
+                if (sibling != child) {
+                    blockFocus(sibling);
+                }
+            }
+            if (parent == pageRoot) {
+                break;
+            }
+            if (parent.isFocusable()) {
+                blockedFocus.put(parent, new SavedFocus(parent));
+                parent.setFocusable(false);
+            }
+            child = parent;
+            parent = child.getParent() instanceof ViewGroup
+                    ? (ViewGroup) child.getParent() : null;
+        }
+    }
+
+    /** Makes the view and all of its descendants unfocusable. */
+    private void blockFocus(@NonNull final View view) {
+        final ViewGroup group = view instanceof ViewGroup ? (ViewGroup) view : null;
+        final boolean descendantsBlocked = group == null
+                || group.getDescendantFocusability() == ViewGroup.FOCUS_BLOCK_DESCENDANTS;
+        if (!view.isFocusable() && descendantsBlocked) {
+            return;
+        }
+        blockedFocus.put(view, new SavedFocus(view));
+        if (view.isFocusable()) {
+            view.setFocusable(false);
+        }
+        if (group != null) {
+            group.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        }
+    }
+
+    /** Focus state of a view before it was blocked by {@link #setPageFocusBlocked}. */
+    private static final class SavedFocus {
+        private final boolean wasFocusable;
+        // keeps FOCUSABLE_AUTO instead of turning it into an explicit value on restore
+        private final int focusable;
+        private final boolean focusableInTouchMode;
+        @Nullable
+        private final Integer descendantFocusability;
+
+        SavedFocus(@NonNull final View view) {
+            wasFocusable = view.isFocusable();
+            focusable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? view.getFocusable() : 0;
+            focusableInTouchMode = view.isFocusableInTouchMode();
+            descendantFocusability = view instanceof ViewGroup
+                    ? ((ViewGroup) view).getDescendantFocusability() : null;
+        }
+
+        void restore(@NonNull final View view) {
+            if (wasFocusable) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    view.setFocusable(focusable);
+                } else {
+                    view.setFocusable(true);
+                }
+                view.setFocusableInTouchMode(focusableInTouchMode);
+            }
+            if (descendantFocusability != null) {
+                ((ViewGroup) view).setDescendantFocusability(descendantFocusability);
+            }
+        }
+    }
+
     private void removeVideoPlayerView() {
+        if (isPlayerAvailable()) {
+            setPageFocusBlocked(false, player.getRootView());
+        }
         makeDefaultHeightForVideoPlaceholder();
 
         playerService.removeViewFromParent();
