@@ -1249,4 +1249,10 @@
 <string name="anti_bot_captcha_action">Verifizieren</string>
 <string name="anti_bot_unknown_service">Dieser Dienst</string>
 <string name="comments_sort_top">Top-Kommentare</string>
+<string name="sponsor_block_download_chapters_title">Kapitel zu Downloads hinzufügen</string>
+<string name="sponsor_block_download_chapters_summary">SponsorBlock-Segmente in heruntergeladenen YouTube-Videos als Kapitel markieren (MP4 und WebM)</string>
+<string name="plugin_revoked">Von den Repository-Maintainern zurückgezogen. Deinstallieren.</string>
+<string name="plugin_revoked_reason">Von den Repository-Maintainern zurückgezogen: %1$s. Deinstallieren.</string>
+<string name="youtube_drc_title">Stabile Lautstärke (DRC)</string>
+<string name="youtube_drc_summary">Verringert Unterschiede zwischen leisen und lauten Tönen. Nur für einige YouTube-Videos verfügbar.</string>
 </resources>

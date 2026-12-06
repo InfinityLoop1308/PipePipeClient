@@ -1220,4 +1220,10 @@
 <string name="anti_bot_captcha_action">確認</string>
 <string name="anti_bot_unknown_service">このサービス</string>
 <string name="comments_sort_top">トップコメント</string>
+<string name="sponsor_block_download_chapters_title">ダウンロードにチャプターを追加</string>
+<string name="sponsor_block_download_chapters_summary">ダウンロードしたYouTube動画（MP4およびWebM）にSponsorBlockのセグメントをチャプターとしてマークします</string>
+<string name="plugin_revoked">リポジトリのメンテナーによって取り下げられました。アンインストールしてください。</string>
+<string name="plugin_revoked_reason">リポジトリのメンテナーによって取り下げられました: %1$s。アンインストールしてください。</string>
+<string name="youtube_drc_title">安定した音量 (DRC)</string>
+<string name="youtube_drc_summary">小さい音と大きい音の差を抑えます。一部のYouTube動画でのみ利用可能です。</string>
 </resources>

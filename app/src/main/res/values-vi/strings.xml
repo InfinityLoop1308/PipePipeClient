@@ -1304,4 +1304,10 @@ nSự khác biệt giữa hai loại này là cái nào nhanh thường thiếu 
 <string name="anti_bot_captcha_action">Xác minh</string>
 <string name="anti_bot_unknown_service">Dịch vụ này</string>
 <string name="comments_sort_top">Bình luận hàng đầu</string>
+<string name="sponsor_block_download_chapters_title">Thêm chương vào bản tải xuống</string>
+<string name="sponsor_block_download_chapters_summary">Đánh dấu các phân đoạn SponsorBlock thành chương trong video YouTube đã tải xuống (MP4 và WebM)</string>
+<string name="plugin_revoked">Đã bị người duy trì kho lưu trữ thu hồi. Hãy gỡ cài đặt.</string>
+<string name="plugin_revoked_reason">Đã bị người duy trì kho lưu trữ thu hồi: %1$s. Hãy gỡ cài đặt.</string>
+<string name="youtube_drc_title">Âm lượng ổn định (DRC)</string>
+<string name="youtube_drc_summary">Giảm sự chênh lệch giữa âm thanh nhỏ và lớn. Chỉ khả dụng cho một số video YouTube.</string>
 </resources>

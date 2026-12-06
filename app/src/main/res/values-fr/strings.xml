@@ -1266,4 +1266,10 @@ Voulez-vous continuer?</string>
 <string name="anti_bot_captcha_action">Vérifier</string>
 <string name="anti_bot_unknown_service">Ce service</string>
 <string name="comments_sort_top">Meilleurs commentaires</string>
+<string name="sponsor_block_download_chapters_title">Ajouter des chapitres aux téléchargements</string>
+<string name="sponsor_block_download_chapters_summary">Marquer les segments SponsorBlock comme des chapitres dans les vidéos YouTube téléchargées (MP4 et WebM)</string>
+<string name="plugin_revoked">Retiré par les mainteneurs du dépôt. Désinstallez-le.</string>
+<string name="plugin_revoked_reason">Retiré par les mainteneurs du dépôt : %1$s. Désinstallez-le.</string>
+<string name="youtube_drc_title">Volume stable (DRC)</string>
+<string name="youtube_drc_summary">Réduire les différences entre les sons faibles et forts. Disponible uniquement pour certaines vidéos YouTube.</string>
 </resources>

@@ -1277,4 +1277,10 @@
 <string name="anti_bot_captcha_action">Zweryfikuj</string>
 <string name="anti_bot_unknown_service">Ta usługa</string>
 <string name="comments_sort_top">Najlepsze komentarze</string>
+<string name="sponsor_block_download_chapters_title">Dodaj rozdziały do pobieranych plików</string>
+<string name="sponsor_block_download_chapters_summary">Oznacz segmenty SponsorBlock jako rozdziały w pobranych filmach z YouTube (MP4 i WebM)</string>
+<string name="plugin_revoked">Wycofano przez opiekunów repozytorium. Odinstaluj.</string>
+<string name="plugin_revoked_reason">Wycofano przez opiekunów repozytorium: %1$s. Odinstaluj.</string>
+<string name="youtube_drc_title">Stabilna głośność (DRC)</string>
+<string name="youtube_drc_summary">Zmniejsza różnice między cichymi a głośnymi dźwiękami. Dostępne tylko w przypadku niektórych filmów z YouTube.</string>
 </resources>

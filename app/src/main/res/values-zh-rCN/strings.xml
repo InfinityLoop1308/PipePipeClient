@@ -1297,6 +1297,10 @@
 <string name="anti_bot_captcha_action">验证</string>
 <string name="anti_bot_unknown_service">此服务</string>
 <string name="comments_sort_top">热门评论</string>
-    <string name="youtube_drc_title">稳定音量（DRC）</string>
-    <string name="youtube_drc_summary">减小安静与响亮部分的音量差距。仅适用于部分 YouTube 视频。</string>
+<string name="youtube_drc_title">稳定音量（DRC）</string>
+<string name="youtube_drc_summary">减小安静与响亮部分的音量差距。仅适用于部分 YouTube 视频。</string>
+<string name="sponsor_block_download_chapters_title">为下载内容添加章节</string>
+<string name="sponsor_block_download_chapters_summary">在下载的 YouTube 视频（MP4 和 WebM）中将 SponsorBlock 片段标记为章节</string>
+<string name="plugin_revoked">已被仓库维护者撤回。请卸载它。</string>
+<string name="plugin_revoked_reason">已被仓库维护者撤回：%1$s。请卸载它。</string>
 </resources>
