@@ -55,7 +55,7 @@ internal object SabrDownloadFormatResolver {
         recovery: MissionRecoveryInfo,
     ): YoutubeSabrInfo.Format {
         return info.formats.firstOrNull { format ->
-            format.isAudio &&
+            format.isAudio && format.isDrc == recovery.isDrc &&
                 (recovery.itag <= 0 || format.itag == recovery.itag) &&
                 (recovery.audioTrackId == null || recovery.audioTrackId == format.audioTrackId)
         } ?: throw SabrDownloadException(

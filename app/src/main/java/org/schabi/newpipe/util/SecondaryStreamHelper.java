@@ -61,6 +61,10 @@ public class SecondaryStreamHelper<T extends Stream> {
             }
         }
 
+        if (context != null) {
+            filteredStreams = AudioStreamDrcFilter.filter(context, filteredStreams);
+        }
+
         for (final AudioStream audio : filteredStreams) {
             if (audio.getFormat() == targetFormat) {
                 return audio;

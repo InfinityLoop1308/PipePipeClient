@@ -178,7 +178,8 @@ public class DownloadDialog extends DialogFragment
         final DownloadDialog instance = newInstance(info);
         instance.setVideoStreams(filteredVideoStreams);
         instance.setSelectedVideoStream(selectedStreamIndex >= 0 ? selectedStreamIndex : 0);
-        instance.setAudioStreams(downloadableAudio);
+        instance.setAudioStreams(org.schabi.newpipe.util.AudioStreamDrcFilter.filter(
+                context, downloadableAudio));
         instance.setSubtitleStreams(info.getSubtitles());
 
         return instance;

@@ -300,7 +300,11 @@ public class StreamItemAdapter<T extends Stream, U extends Stream> extends BaseA
             YoutubeSabrInfo.Format format = null;
             for (final YoutubeSabrInfo.Format candidate
                     : ((YoutubeSabrInfo) stream.getDeliveryMethodInfo()).getFormats()) {
-                if (candidate.getItag() == itag) {
+                if (candidate.getItag() == itag
+                        && (!(stream instanceof AudioStream)
+                            || (candidate.isDrc() == ((AudioStream) stream).isDrc()
+                                && java.util.Objects.equals(candidate.getAudioTrackId(),
+                                        ((AudioStream) stream).getAudioTrackId())))) {
                     format = candidate;
                     break;
                 }

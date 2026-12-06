@@ -1312,4 +1312,6 @@ Only add repositories you trust.</string>
 <string name="comments_sort_top">Top comments</string>
 <string name="plugin_revoked">Withdrawn by the repository maintainers. Uninstall it.</string>
 <string name="plugin_revoked_reason">Withdrawn by the repository maintainers: %1$s. Uninstall it.</string>
+    <string name="youtube_drc_title">Stable volume (DRC)</string>
+    <string name="youtube_drc_summary">Reduce differences between quiet and loud sounds. Only available for some YouTube videos.</string>
 </resources>

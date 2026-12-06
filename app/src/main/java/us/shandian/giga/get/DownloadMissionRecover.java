@@ -246,7 +246,9 @@ public class DownloadMissionRecover extends Thread {
             return audioTrackId == null || audioTrackId.equals(audio.getAudioTrackId());
         }
 
-        return audio.getAverageBitrate() == mRecovery.getDesiredBitrate();
+        return audio.getAverageBitrate() == mRecovery.getDesiredBitrate()
+                && audio.isDrc() == mRecovery.isDrc()
+                && java.util.Objects.equals(audio.getAudioTrackId(), mRecovery.getAudioTrackId());
     }
 
     private void recover(Stream stream, boolean stale) {

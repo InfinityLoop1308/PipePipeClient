@@ -43,6 +43,8 @@ public final class AudioStreamSelector {
             filteredStreams = audioStreams;
         }
 
+        filteredStreams = AudioStreamDrcFilter.filter(context, filteredStreams);
+
         final AudioStream selectedStream;
         final String quality = prefs.getString(
                 context.getString(R.string.preferred_audio_quality_key), "high");
@@ -119,7 +121,7 @@ public final class AudioStreamSelector {
         final Comparator<AudioStream> cmp = (s1, s2) ->
                 compareAudioStreamBitrate(s1, s2, AUDIO_FORMAT_QUALITY_RANKING);
 
-        for (final AudioStream stream : audioStreams) {
+        for (final AudioStream stream : AudioStreamDrcFilter.filter(context, audioStreams)) {
             if (stream.getDeliveryMethod() == DeliveryMethod.TORRENT
                     || (stream.getDeliveryMethod() == DeliveryMethod.HLS
                     && stream.getFormat() == MediaFormat.OPUS)) {
@@ -147,12 +149,12 @@ public final class AudioStreamSelector {
                                           final List<AudioStream> audioStreams,
                                           @Nullable final String trackId) {
         if (trackId != null) {
-            for (int i = 0; i < audioStreams.size(); i++) {
-                final AudioStream s = audioStreams.get(i);
-                if (s.getAudioTrackId() != null
-                        && s.getAudioTrackId().equals(trackId)) {
-                    return i;
-                }
+            final List<AudioStream> trackStreams = audioStreams.stream()
+                    .filter(stream -> trackId.equals(stream.getAudioTrackId()))
+                    .collect(Collectors.toList());
+            if (!trackStreams.isEmpty()) {
+                final int selected = getDefaultAudioFormat(context, trackStreams);
+                return selected < 0 ? -1 : audioStreams.indexOf(trackStreams.get(selected));
             }
         }
         return getDefaultAudioFormat(context, audioStreams);

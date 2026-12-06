@@ -13,6 +13,7 @@ import org.schabi.newpipe.extractor.stream.AudioStream;
 import org.schabi.newpipe.extractor.stream.DeliveryMethod;
 import org.schabi.newpipe.player.PlaybackStartupTrace;
 import org.schabi.newpipe.util.AudioStreamSelector;
+import org.schabi.newpipe.util.AudioStreamDrcFilter;
 import org.schabi.newpipe.youtube.SabrPlayerReloader;
 
 import java.io.File;
@@ -114,7 +115,7 @@ public final class SabrSessionHelper {
         final AudioStream selected = candidates.get(selectedIndex);
         final String selectedCodec = codecGroup(selected);
         final List<YoutubeSabrInfo.Format> formats = new ArrayList<>();
-        for (final AudioStream stream : candidates) {
+        for (final AudioStream stream : AudioStreamDrcFilter.filter(context, candidates)) {
             if (!selectedCodec.equals(codecGroup(stream))) continue;
             final YoutubeSabrInfo.Format format = findAudioFormat(info, stream);
             if (format != null && !formats.contains(format)) formats.add(format);
@@ -136,6 +137,7 @@ public final class SabrSessionHelper {
             @NonNull final YoutubeSabrInfo info, @NonNull final AudioStream stream) {
         for (final YoutubeSabrInfo.Format format : info.getFormats()) {
             if (format.isAudio() && format.getItag() == stream.getItag()
+                    && format.isDrc() == stream.isDrc()
                     && Objects.equals(format.getAudioTrackId(), stream.getAudioTrackId())) {
                 return format;
             }

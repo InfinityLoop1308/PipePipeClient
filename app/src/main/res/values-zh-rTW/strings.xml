@@ -1251,4 +1251,6 @@
 <string name="anti_bot_captcha_action">驗證</string>
 <string name="anti_bot_unknown_service">此服務</string>
 <string name="comments_sort_top">熱門留言</string>
+    <string name="youtube_drc_title">穩定音量（DRC）</string>
+    <string name="youtube_drc_summary">縮小安靜與響亮部分的音量差距。僅適用於部分 YouTube 影片。</string>
 </resources>

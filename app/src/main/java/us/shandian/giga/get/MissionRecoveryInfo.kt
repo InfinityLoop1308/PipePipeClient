@@ -22,7 +22,8 @@ class MissionRecoveryInfo(
     var isHls: Boolean = false,
     var isSabr: Boolean = false,
     var itag: Int = -1,
-    var deliveryMethodInfo: Serializable? = null
+    var deliveryMethodInfo: Serializable? = null,
+    var isDrc: Boolean = false
 ) : Serializable, Parcelable {
     constructor(stream: Stream) : this(format = stream.getFormat()!!) {
         isHls = stream.getDeliveryMethod() == DeliveryMethod.HLS
@@ -35,6 +36,7 @@ class MissionRecoveryInfo(
                 kind = 'a'
                 audioTrackId = stream.audioTrackId
                 itag = stream.itag
+                isDrc = stream.isDrc
             }
             is VideoStream -> {
                 desired = stream.resolution
@@ -50,6 +52,10 @@ class MissionRecoveryInfo(
             }
             else -> throw RuntimeException("Unknown stream kind")
         }
+    }
+
+    companion object {
+        private const val serialVersionUID = -1388525271906326488L
     }
 
     override fun toString(): String {
