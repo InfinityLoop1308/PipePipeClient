@@ -87,6 +87,7 @@ import java.util.Queue;
 import java.util.stream.Collectors;
 
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
+import us.shandian.giga.get.DownloadMetadata;
 import us.shandian.giga.get.HlsDownloadStreamHelper;
 import us.shandian.giga.get.MissionRecoveryInfo;
 import us.shandian.giga.get.SabrDownloadStreamHelper;
@@ -1161,7 +1162,7 @@ public class DownloadDialog extends DialogFragment
         DownloadManagerService.startMission(context, urls, storage, kind, threads,
                 currentInfo.getUrl(), psName, psArgs, nearLength, recoveryInfo,
                 resourceDeliveryMethods, resourceManifestUrls, resourceIsUrls,
-                resourceRequestHeaders);
+                resourceRequestHeaders, kind == 'a' || kind == 'v' ? DownloadMetadata.from(currentInfo) : null);
 
         Toast.makeText(context, getString(R.string.download_has_started),
                 Toast.LENGTH_SHORT).show();

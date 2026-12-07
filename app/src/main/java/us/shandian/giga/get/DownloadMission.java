@@ -149,6 +149,12 @@ public class DownloadMission extends Mission {
     public SabrDownloadCheckpoint sabrCheckpoint;
     public boolean sabrStarted;
 
+    /** Original stream information, saved only with pending media downloads. */
+    public DownloadMetadata mediaMetadata;
+    public boolean mediaMetadataHandled;
+    public String mediaMetadataOutputPath;
+    public transient volatile boolean writingMediaMetadata;
+
     /**
      * Temporary file with the chapters added, kept while it overwrites the download
      */
@@ -442,7 +448,8 @@ public class DownloadMission extends Mission {
             return;
         }
 
-        if (!chaptersHandled && SponsorBlockChapterWriter.isNeeded(this)) {
+        if (!chaptersHandled && mediaMetadataOutputPath == null
+                && SponsorBlockChapterWriter.isNeeded(this)) {
             writingChapters = true;
             threads = new Thread[]{
                     runAsync(1, new SponsorBlockChapterWriter(this))
@@ -450,6 +457,11 @@ public class DownloadMission extends Mission {
             return;
         }
 
+        if (DownloadMetadataWriter.isNeeded(this)) {
+            writingMediaMetadata = true;
+            threads = new Thread[]{runAsync(1, new DownloadMetadataWriter(this))};
+            return;
+        }
 
         // this mission is fully finished
 
@@ -604,6 +616,7 @@ public class DownloadMission extends Mission {
         HlsDownloader.cleanup(this);
         SabrDownloader.cleanup(this);
         SponsorBlockChapterWriter.cleanup(this);
+        DownloadMetadataWriter.cleanup(this);
 
         notify(DownloadManagerService.MESSAGE_DELETED);
 
@@ -633,6 +646,9 @@ public class DownloadMission extends Mission {
             hlsCheckpoint = null;
             sabrCheckpoint = null;
             sabrStarted = false;
+            mediaMetadataHandled = false;
+            mediaMetadataOutputPath = null;
+            DownloadMetadataWriter.cleanup(this);
         }
 
         if (rollback) current = 0;
@@ -666,7 +682,8 @@ public class DownloadMission extends Mission {
      */
     public boolean isFinished() {
         return current >= urls.length && (psAlgorithm == null || psState == 2)
-                && !writingChapters && chapterOutputPath == null;
+                && !writingChapters && chapterOutputPath == null
+                && !writingMediaMetadata && !DownloadMetadataWriter.isNeeded(this);
     }
 
     /**
@@ -690,7 +707,8 @@ public class DownloadMission extends Mission {
      * @return true, otherwise, false
      */
     public boolean isPsRunning() {
-        return writingChapters || psAlgorithm != null && (psState == 1 || psState == 3);
+        return writingChapters || writingMediaMetadata
+                || psAlgorithm != null && (psState == 1 || psState == 3);
     }
 
     /**

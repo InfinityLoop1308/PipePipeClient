@@ -286,6 +286,6 @@ public class DirectDownloader {
         DownloadManagerService.startMission(context, urls, storage, kind, threads,
                 currentInfo.getUrl(), psName, psArgs, nearLength, recoveryInfo,
                 resourceDeliveryMethods, resourceManifestUrls, resourceIsUrls,
-                resourceRequestHeaders);
+                resourceRequestHeaders, DownloadMetadata.from(currentInfo));
     }
 }

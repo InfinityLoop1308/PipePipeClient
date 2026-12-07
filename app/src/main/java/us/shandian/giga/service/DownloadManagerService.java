@@ -47,6 +47,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Objects;
 
+import us.shandian.giga.get.DownloadMetadata;
 import us.shandian.giga.get.DownloadMission;
 import us.shandian.giga.get.HlsDownloadStreamHelper;
 import us.shandian.giga.get.MissionRecoveryInfo;
@@ -80,6 +81,7 @@ public class DownloadManagerService extends Service {
     private static final String EXTRA_THREADS = "DownloadManagerService.extra.threads";
     private static final String EXTRA_POSTPROCESSING_NAME = "DownloadManagerService.extra.postprocessingName";
     private static final String EXTRA_POSTPROCESSING_ARGS = "DownloadManagerService.extra.postprocessingArgs";
+    private static final String EXTRA_MEDIA_METADATA = "DownloadManagerService.extra.mediaMetadata";
     private static final String EXTRA_SOURCE = "DownloadManagerService.extra.source";
     private static final String EXTRA_NEAR_LENGTH = "DownloadManagerService.extra.nearLength";
     private static final String EXTRA_PATH = "DownloadManagerService.extra.storagePath";
@@ -387,13 +389,15 @@ public class DownloadManagerService extends Service {
                                     String[] resourceDeliveryMethods,
                                     String[] resourceManifestUrls,
                                     boolean[] resourceIsUrls,
-                                    HashMap<String, String>[] resourceRequestHeaders) {
+                                    HashMap<String, String>[] resourceRequestHeaders,
+                                    DownloadMetadata mediaMetadata) {
         Intent intent = new Intent(context, DownloadManagerService.class);
         intent.setAction(Intent.ACTION_RUN);
         intent.putExtra(EXTRA_URLS, urls);
         intent.putExtra(EXTRA_KIND, kind);
         intent.putExtra(EXTRA_THREADS, threads);
         intent.putExtra(EXTRA_SOURCE, source);
+        intent.putExtra(EXTRA_MEDIA_METADATA, mediaMetadata);
         intent.putExtra(EXTRA_POSTPROCESSING_NAME, psName);
         intent.putExtra(EXTRA_POSTPROCESSING_ARGS, psArgs);
         intent.putExtra(EXTRA_NEAR_LENGTH, nearLength);
@@ -455,6 +459,7 @@ public class DownloadManagerService extends Service {
         mission.resourceManifestUrls = normalizeResourceMetadata(resourceManifestUrls, urls);
         mission.resourceIsUrls = normalizeResourceBooleans(resourceIsUrls, urls);
         mission.resourceRequestHeaders = resourceRequestHeaders;
+        mission.mediaMetadata = (DownloadMetadata) intent.getSerializableExtra(EXTRA_MEDIA_METADATA);
 
         if (DEBUG && ps == null && urls != null && urls.length > 1
                 && !HlsDownloadStreamHelper.containsHlsResource(mission.resourceDeliveryMethods,

@@ -209,6 +209,11 @@ public final class PicassoHelper {
         return loadImageDefault(url, R.drawable.dummy_thumbnail_playlist).transform(transformation);
     }
 
+    /** Downloaded artwork is independent of the setting for displaying images in the UI. */
+    public static RequestCreator loadDownloadThumbnail(final String url) {
+        return picassoInstance.load(url).resize(1024, 1024).centerInside().onlyScaleDown();
+    }
+
     public static RequestCreator loadSeekbarThumbnailPreview(final String url) {
         return picassoInstance.load(url); ///should not transform, see https://github.com/InfinityLoop1308/PipePipe/issues/215
     }
