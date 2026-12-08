@@ -2,6 +2,7 @@ package org.schabi.newpipe.player.resolver
 
 import android.content.Context
 import com.google.android.exoplayer2.source.MediaSource
+import org.schabi.newpipe.extractor.stream.DeliveryMethod
 import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.VideoStream
 import org.schabi.newpipe.player.PlaybackStartupTrace
@@ -42,7 +43,11 @@ class SourceResolver(
             return resolved
         }
 
-        if (isAudioOnly && videoResolver.streamSourceType.orElse(
+        // A SABR source carries audio and video in one session and the video track is only
+        // disabled through track selection while in background. Resolving it with the audio
+        // resolver would build a source without quality metadata whose video is pinned to the
+        // lowest format, which stays in the playlist after returning to the foreground.
+        if (isAudioOnly && !isSabr(info) && videoResolver.streamSourceType.orElse(
                 SourceType.VIDEO_WITH_AUDIO_OR_AUDIO_ONLY
             ) == SourceType.VIDEO_WITH_AUDIO_OR_AUDIO_ONLY
         ) {
@@ -66,6 +71,10 @@ class SourceResolver(
         PlaybackStartupTrace.mark(startupTraceId, "resolver_finished")
         return resolved
     }
+
+    private fun isSabr(info: StreamInfo): Boolean =
+        info.videoOnlyStreams.any { it.deliveryMethod == DeliveryMethod.SABR }
+            || info.videoStreams.any { it.deliveryMethod == DeliveryMethod.SABR }
 
     fun setSelectedStream(stream: VideoStream) {
         videoResolver.setSelectedStream(stream)
