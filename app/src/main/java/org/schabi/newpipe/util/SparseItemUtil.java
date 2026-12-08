@@ -116,12 +116,11 @@ public final class SparseItemUtil {
                     Completable.fromAction(() -> NewPipeDatabase.getInstance(context)
                             .streamDAO().upsert(new StreamEntity(result)))
                             .subscribeOn(Schedulers.io())
-                            .observeOn(Schedulers.io())
-                            .doOnError(throwable ->
+                            .observeOn(AndroidSchedulers.mainThread())
+                            .subscribe(() -> { }, throwable ->
                                     ErrorUtil.createNotification(context,
                                             new ErrorInfo(throwable, UserAction.REQUESTED_STREAM,
-                                                    "Saving stream info to database", result)))
-                            .subscribe();
+                                                    "Saving stream info to database", result)));
 
                     // call callback on main thread with the obtained result
                     callback.accept(result);

@@ -347,6 +347,11 @@ public final class ExtractorHelper {
 
     static void cacheInfo(final int serviceId, @NonNull final String requestedUrl,
                           @NonNull final Info info, @NonNull final InfoItem.InfoType infoType) {
+        // getStreamInfoWithoutException emits an empty placeholder (serviceId -1) on failure.
+        // Never cache it, or every later request for this url gets the broken placeholder.
+        if (info.getServiceId() == -1) {
+            return;
+        }
         CACHE.putInfo(serviceId, requestedUrl, info, infoType);
         // StreamInfo can canonicalize its URL. PlayerMediaItem keeps that canonical URL, while the
         // detail request was cached under the originally entered URL. Cache both keys so clicking
