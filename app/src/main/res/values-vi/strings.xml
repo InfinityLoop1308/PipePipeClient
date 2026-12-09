@@ -739,7 +739,6 @@ nSự khác biệt giữa hai loại này là cái nào nhanh thường thiếu 
 <string name="remove_duplicates">Loại bỏ trùng lặp</string>
 <string name="remove_duplicates_popup_title">Loại bỏ các luồng trùng lặp?</string>
 <string name="remove_duplicates_popup_warning">Các luồng trùng lặp trong danh sách phát sẽ bị xóa.\n\nBạn có chắc chắn không? Việc này không thể hoàn tác!</string>
-<string name="channel_tab_videos">Băng hình</string>
 <string name="channel_tab_livestreams">Trực tiếp</string>
 <string name="channel_tab_shorts">Ngắn</string>
 <string name="channel_tab_playlists">Danh sách phát</string>
@@ -974,13 +973,10 @@ nSự khác biệt giữa hai loại này là cái nào nhanh thường thiếu 
 <string name="swipe_seek_gesture_control_summary">Vuốt sang phải để tua nhanh, và sang trái để tua lại</string>
 <string name="large_grid">Lưới lớn</string>
 <string name="card">Thẻ</string>
-<string name="feed_fetch_channel_tabs">Tải tab kênh</string>
-<string name="feed_fetch_channel_tabs_summary">Các tab cần tải khi cập nhật nguồn cấp dữ liệu. Tùy chọn này không có tác dụng nếu kênh được cập nhật bằng chế độ nhanh.</string>
 <string name="sponsor_block_category_sponsor">Nhà tài trợ</string>
 <string name="sponsor_block_category_intro">Hoạt ảnh xen kẽ/giới thiệu</string>
 <string name="sponsor_block_category_outro">Thẻ kết thúc/Tín dụng</string>
 <string name="sponsor_block_category_interaction">Nhắc nhở tương tác (Đăng ký)</string>
-<string name="channel_tab_tracks">Bài hát</string>
 <string name="settings_category_youtube_account_title">Tài khoản YouTube</string>
 <string name="filter_by_channel_title">Kênh bị chặn</string>
 <string name="filter_by_channel_summary">Ẩn video, danh sách phát và kênh từ các kênh này</string>

@@ -694,8 +694,6 @@
     <string name="error_sabr_download_protocol">Fel i SABR-protokollet</string>
     <string name="feed_load_error_terminated_new">Innehållsskaparens konto har avslutats.\nPipePipe kommer inte att kunna läsa in det här flödet framöver.\nVill du sluta prenumerera på den här kanalen?</string>
     <string name="feed_use_dedicated_fetch_method_help_text_new">Tycker du att flödet läses in för långsamt? Prova att aktivera snabbinläsning. Du kan ändra detta i inställningarna eller med knappen nedan.\n\nPipePipe erbjuder två sätt att läsa in flödet:\n• Hämta hela kanalen du prenumererar på. Det är långsamt men ger fullständig information.\n• Använda en särskild tjänsteändpunkt. Det är snabbt men ger vanligtvis inte fullständig information.\n\nSkillnaden är att den snabba metoden ofta saknar viss information, till exempel objektets längd eller typ. Den kan inte skilja mellan livesändningar och vanliga videor och kan ge färre objekt.\n\nYouTube är ett exempel på en tjänst som erbjuder den snabba metoden genom sitt RSS-flöde.\n\nValet handlar alltså om vad du föredrar: snabbhet eller exakt information.</string>
-    <string name="feed_fetch_channel_tabs">Hämta kanalflikar</string>
-    <string name="feed_fetch_channel_tabs_summary">Flikar som ska hämtas när flödet uppdateras. Inställningen påverkar inte kanaler som uppdateras med snabbläget.</string>
     <string name="sponsor_block">SponsorBlock</string>
     <string name="sponsor_block_category_sponsor">Sponsor</string>
     <string name="sponsor_block_category_intro">Paus/introanimation</string>
@@ -788,8 +786,6 @@
     <string name="remove_duplicates">Ta bort dubbletter</string>
     <string name="remove_duplicates_popup_title">Ta bort dubbletter av strömmar?</string>
     <string name="remove_duplicates_popup_warning">Dubbletter av strömmar i spellistan kommer att tas bort.\n\nÄr du säker? Detta kan inte ångras!</string>
-    <string name="channel_tab_videos">Videor</string>
-    <string name="channel_tab_tracks">Spår</string>
     <string name="channel_tab_livestreams">Live</string>
     <string name="channel_tab_shorts">Shorts</string>
     <string name="channel_tab_playlists">Spellistor</string>

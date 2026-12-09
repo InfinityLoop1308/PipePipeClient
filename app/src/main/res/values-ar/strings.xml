@@ -710,8 +710,6 @@
     <string name="error_sabr_download_muxing">تعذّر دمج وسائط SABR</string>
     <string name="error_sabr_download_storage">تعذّرت كتابة تنزيل SABR</string>
     <string name="error_sabr_download_protocol">خطأ في بروتوكول SABR</string>
-    <string name="feed_fetch_channel_tabs">جلب تبويبات القناة</string>
-    <string name="feed_fetch_channel_tabs_summary">التبويبات التي تُجلب عند تحديث الخلاصة. لا تأثير لهذا الخيار إذا تم تحديث القناة باستخدام الوضع السريع.</string>
     <string name="sponsor_block">SponsorBlock</string>
     <string name="sponsor_block_category_sponsor">إعلان الجهة الداعمة</string>
     <string name="sponsor_block_category_intro">فاصل/شارة البداية</string>
@@ -799,8 +797,6 @@
     <string name="remove_duplicates">إزالة التكرارات</string>
     <string name="remove_duplicates_popup_title">إزالة البث المكرر؟</string>
     <string name="remove_duplicates_popup_warning">سيتم إزالة البث المكرر من قائمة التشغيل.\n\nهل أنت متأكد؟ لا يمكن التراجع عن هذا!</string>
-    <string name="channel_tab_videos">الفيديوهات</string>
-    <string name="channel_tab_tracks">المسارات</string>
     <string name="channel_tab_livestreams">البث المباشر</string>
     <string name="channel_tab_shorts">Shorts</string>
     <string name="channel_tab_playlists">قوائم التشغيل</string>

@@ -681,7 +681,6 @@
     <string name="remove_duplicates">Remover duplicatas</string>
     <string name="remove_duplicates_popup_title">Remover duplicatas de origem?</string>
     <string name="remove_duplicates_popup_warning">Duplicatas em listas de reprodução serão removidas.\n\nVocê tem certeza? Isso não pode ser desfeito!</string>
-    <string name="channel_tab_videos">Vídeos</string>
     <string name="channel_tab_livestreams">Ao vivo</string>
     <string name="channel_tab_shorts">Shorts</string>
     <string name="channel_tab_playlists">Listas de Reprodução</string>
@@ -738,8 +737,6 @@
     <string name="error_sabr_download_protocol">Erro de protocolo SABR</string>
     <string name="feed_load_error_terminated_new">A conta do autor foi encerrada.\nO PipePipe não poderá carregar este feed no futuro.\nDeseja cancelar a inscrição neste canal?</string>
     <string name="feed_use_dedicated_fetch_method_help_text_new">Você acha que o carregamento do feed está lento demais\? Se sim, tente ativar o carregamento rápido (você pode alterar isso nas configurações ou pressionando o botão abaixo).\n\nO PipePipe oferece duas estratégias de carregamento do feed:\n• Buscar o canal inscrito por inteiro, o que é lento, mas completo.\n• Usar um endpoint dedicado do serviço, que é rápido, mas geralmente incompleto.\n\nA diferença entre as duas é que a rápida geralmente não traz algumas informações, como a duração ou o tipo do item (não distingue transmissões ao vivo de vídeos normais) e pode retornar menos itens.\n\nO YouTube é um exemplo de serviço que oferece esse método rápido por meio do feed RSS.\n\nPortanto, a escolha se resume ao que você prefere: velocidade ou informações precisas.</string>
-    <string name="feed_fetch_channel_tabs">Buscar abas do canal</string>
-    <string name="feed_fetch_channel_tabs_summary">Abas a buscar ao atualizar o feed. Esta opção não tem efeito se um canal for atualizado no modo rápido.</string>
     <string name="sponsor_block">SponsorBlock</string>
     <string name="sponsor_block_category_sponsor">Patrocinador</string>
     <string name="sponsor_block_category_intro">Intervalo/Animação de introdução</string>
@@ -824,7 +821,6 @@
     <string name="sponsor_block_show_manual_skip_summary">Mostra botões na tela para pular ou desfazer o pulo de segmentos manualmente. Recomendado ao configurar categorias do SponsorBlock para serem puladas manualmente.</string>
     <string name="soundcloud_go_plus_content_new">Esta é uma faixa do SoundCloud Go+, pelo menos no seu país, então não pode ser reproduzida nem baixada pelo PipePipe.</string>
     <string name="youtube_music_premium_content_new">Este vídeo está disponível apenas para assinantes do YouTube Music Premium, então não pode ser reproduzido nem baixado pelo PipePipe.</string>
-    <string name="channel_tab_tracks">Faixas</string>
     <string name="image_quality_none">Não carregar imagens</string>
     <string name="image_quality_low">Qualidade baixa</string>
     <string name="image_quality_medium">Qualidade média</string>

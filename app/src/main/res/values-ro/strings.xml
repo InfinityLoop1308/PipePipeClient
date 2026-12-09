@@ -652,8 +652,6 @@
         \n
         \nAșadar, alegerea se rezumă la ce preferați: viteză sau informații precise.</string>
     <string name="feed_toggle_show_played_items">Afișează elementele vizionate</string>
-    <string name="feed_fetch_channel_tabs">Preluați filele canalului</string>
-    <string name="feed_fetch_channel_tabs_summary">Filele de preluat la actualizarea fluxului. Această opțiune nu are efect dacă un canal este actualizat folosind modul rapid.</string>
     <string name="sponsor_block">SponsorBlock</string>
     <string name="sponsor_block_category_sponsor">Sponsor</string>
     <string name="sponsor_block_category_intro">Pauză/animație introductivă</string>
@@ -802,8 +800,6 @@
     <string name="remove_duplicates_popup_warning">Fluxurile duplicate din lista de redare vor fi eliminate.
         \n
         \nSigur doriți? Această acțiune nu poate fi anulată!</string>
-    <string name="channel_tab_videos">Videoclipuri</string>
-    <string name="channel_tab_tracks">Piese</string>
     <string name="channel_tab_livestreams">În direct</string>
     <string name="channel_tab_shorts">Shorts</string>
     <string name="channel_tab_playlists">Liste redare</string>

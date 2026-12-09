@@ -559,8 +559,6 @@
 <string name="on">開啟</string>
 <string name="tablet_mode_title">平板電腦模式</string>
 <string name="feed_toggle_show_played_items">顯示已檢視的項目</string>
-<string name="feed_fetch_channel_tabs">擷取頻道分頁</string>
-<string name="feed_fetch_channel_tabs_summary">更新訂閱時要擷取的分頁。如果頻道以快速模式更新，此選項無效。</string>
 <string name="comments_are_disabled">留言已停用</string>
 <string name="dont_show">不要顯示</string>
 <string name="low_quality_smaller">低品質（較小）</string>
@@ -705,7 +703,6 @@
 <string name="remove_duplicates">移除重複項目</string>
 <string name="remove_duplicates_popup_title">移除重複串流？</string>
 <string name="remove_duplicates_popup_warning">播放清單中的重複串流將被移除。\n\n您確定嗎？這項操作無法復原！</string>
-<string name="channel_tab_videos">影片</string>
 <string name="channel_tab_livestreams">直播</string>
 <string name="channel_tab_shorts">短片</string>
 <string name="channel_tab_playlists">播放清單</string>
@@ -923,7 +920,6 @@
 <string name="sponsor_block_category_intro">間奏/開場動畫</string>
 <string name="sponsor_block_category_outro">片尾/製作人員名單</string>
 <string name="sponsor_block_category_interaction">互動提醒 (訂閱)</string>
-<string name="channel_tab_tracks">曲目</string>
 <string name="settings_category_youtube_account_title">YouTube 帳戶</string>
 <string name="filter_by_channel_title">封鎖的頻道</string>
 <string name="filter_by_channel_summary">隱藏來自這些頻道的影片、播放清單和頻道</string>

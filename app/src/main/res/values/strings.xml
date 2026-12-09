@@ -665,8 +665,6 @@
 \n
 \nSo the choice boils down to what you prefer: speed or precise information.</string>
 <string name="feed_toggle_show_played_items">Show watched items</string>
-<string name="feed_fetch_channel_tabs">Fetch channel tabs</string>
-<string name="feed_fetch_channel_tabs_summary">Tabs to fetch when updating the feed. This option has no effect if a channel is updated using fast mode.</string>
 <string name="sponsor_block">SponsorBlock</string>
 <string name="sponsor_block_category_sponsor">Sponsor</string>
 <string name="sponsor_block_category_intro">Intermission/Intro Animation</string>
@@ -817,8 +815,6 @@
 <string name="remove_duplicates">Remove duplicates</string>
 <string name="remove_duplicates_popup_title">Remove duplicate streams?</string>
 <string name="remove_duplicates_popup_warning">Duplicate streams in the playlist will be removed.\n\nAre you sure? This cannot be undone!</string>
-<string name="channel_tab_videos">Videos</string>
-<string name="channel_tab_tracks">Tracks</string>
 <string name="channel_tab_livestreams">Live</string>
 <string name="channel_tab_shorts">Shorts</string>
 <string name="channel_tab_playlists">Playlists</string>

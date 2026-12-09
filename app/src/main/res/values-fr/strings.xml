@@ -500,8 +500,6 @@ Voulez-vous continuer?</string>
 \n
 \nDonc le choix se résume à ce que vous préférez : rapidité ou informations précises.</string>
 <string name="feed_toggle_show_played_items">Afficher les éléments visionnés</string>
-<string name="feed_fetch_channel_tabs">Récupérer les onglets de chaînes</string>
-<string name="feed_fetch_channel_tabs_summary">Onglets à récupérer lors de la mise à jour du flux. Cette option n\'a aucun effet si un canal est mis à jour en mode rapide.</string>
 <string name="sponsor_block">SponsorBlock</string>
 <string name="sponsor_block_home_page_title">Voir le site</string>
 <string name="sponsor_block_home_page_summary">Voir le site officiel de SponsorBlock.</string>
@@ -581,8 +579,6 @@ Voulez-vous continuer?</string>
 <string name="remove_duplicates">Supprimer les doublons</string>
 <string name="remove_duplicates_popup_title">Supprimer les flux en double ?</string>
 <string name="remove_duplicates_popup_warning">Les flux en double dans la liste de lecture seront supprimés.\n\nÊtes-vous sûr ? Cela ne peut pas être annulé !</string>
-<string name="channel_tab_videos">Vidéos</string>
-<string name="channel_tab_tracks">Pistes</string>
 <string name="channel_tab_livestreams">En direct</string>
 <string name="channel_tab_shorts">Shorts</string>
 <string name="channel_tab_playlists">Listes de lecture</string>

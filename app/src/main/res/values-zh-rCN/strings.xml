@@ -659,7 +659,6 @@
 <string name="remove_duplicates">删除重复项</string>
 <string name="remove_duplicates_popup_title">删除重复串流？</string>
 <string name="remove_duplicates_popup_warning">播放列表中的重复串流将被删除。\n\n您确定吗？这不能被撤消！</string>
-<string name="channel_tab_videos">视频</string>
 <string name="channel_tab_livestreams">直播</string>
 <string name="channel_tab_shorts">短视频</string>
 <string name="channel_tab_playlists">播放列表</string>
@@ -931,13 +930,10 @@
 <string name="swipe_seek_gesture_control_summary">向右滑动快进，向左滑动快退</string>
 <string name="large_grid">大网格</string>
 <string name="card">卡片</string>
-<string name="feed_fetch_channel_tabs">获取频道标签页</string>
-<string name="feed_fetch_channel_tabs_summary">更新订阅源时获取的标签页。如果频道以快速模式更新，此选项无效。</string>
 <string name="sponsor_block_category_sponsor">赞助商</string>
 <string name="sponsor_block_category_intro">插曲/开场动画</string>
 <string name="sponsor_block_category_outro">片尾/演职员表</string>
 <string name="sponsor_block_category_interaction">互动提醒（订阅）</string>
-<string name="channel_tab_tracks">曲目</string>
 <string name="settings_category_youtube_account_title">YouTube 帐户</string>
 <string name="filter_by_channel_title">屏蔽的频道</string>
 <string name="filter_by_channel_summary">隐藏来自这些频道的视频、播放列表和频道</string>

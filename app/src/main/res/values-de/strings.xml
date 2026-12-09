@@ -553,8 +553,6 @@
 \n
 \nDie Wahl hängt davon ab, was Sie bevorzugen: Geschwindigkeit oder präzise Informationen.</string>
 <string name="feed_toggle_show_played_items">Angesehene Elemente anzeigen</string>
-<string name="feed_fetch_channel_tabs">Kanalregisterkarten abrufen</string>
-<string name="feed_fetch_channel_tabs_summary">Registerkarten, die beim Aktualisieren des Feeds abgerufen werden sollen. Diese Option hat keine Auswirkung, wenn ein Kanal im Schnellmodus aktualisiert wird.</string>
 <string name="sponsor_block">SponsorBlock</string>
 <string name="sponsor_block_home_page_title">Webseite anzeigen</string>
 <string name="sponsor_block_home_page_summary">Die offizielle SponsorBlock-Webseite anzeigen.</string>
@@ -632,8 +630,6 @@
 <string name="remove_duplicates">Duplikate entfernen</string>
 <string name="remove_duplicates_popup_title">Duplikat-Streams entfernen?</string>
 <string name="remove_duplicates_popup_warning">Doppelte Streams in der Playlist werden entfernt.\n\nSind Sie sicher? Dies kann nicht rückgängig gemacht werden!</string>
-<string name="channel_tab_videos">Videos</string>
-<string name="channel_tab_tracks">Titel</string>
 <string name="channel_tab_livestreams">Live</string>
 <string name="channel_tab_shorts">Shorts</string>
 <string name="channel_tab_playlists">Wiedergabelisten</string>

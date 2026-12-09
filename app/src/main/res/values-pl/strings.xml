@@ -715,8 +715,6 @@
 <string name="percent">Procent</string>
 <string name="large_grid">Duża siatka</string>
 <string name="app_update_unavailable_toast">Masz najnowszą wersję PipePipe.</string>
-<string name="feed_fetch_channel_tabs">Pobieranie kart kanału</string>
-<string name="feed_fetch_channel_tabs_summary">Wybór kart do pobrania podczas uaktualniania kanału. Ta opcja nie ma wpływu na kanały uaktualnione za pomocą szybkiego trybu.</string>
 <string name="sponsor_block_category_sponsor">Sponsor</string>
 <string name="sponsor_block_category_intro">Przerwa/Animowane intro</string>
 <string name="sponsor_block_category_outro">Ekran końcowy/Napisy</string>
@@ -804,8 +802,6 @@
 <string name="remove_duplicates">Usuń duplikaty</string>
 <string name="remove_duplicates_popup_title">Usunąć zduplikowane strumienie?</string>
 <string name="remove_duplicates_popup_warning">Zduplikowane strumienie w playliscie zostaną usunięte. Czy napewno chcesz to zrobić? Tego nie da się odwrócić!</string>
-<string name="channel_tab_videos">Filmy</string>
-<string name="channel_tab_tracks">Utwory</string>
 <string name="channel_tab_livestreams">Na żywo</string>
 <string name="channel_tab_shorts">Shorts</string>
 <string name="channel_tab_playlists">Playlisty</string>

@@ -489,8 +489,6 @@
 \n
 \nQuindi la scelta si riduce a cosa preferisci: velocità o informazioni precise.</string>
 <string name="feed_toggle_show_played_items">Mostra elementi visti</string>
-<string name="feed_fetch_channel_tabs">Recupera schede canale</string>
-<string name="feed_fetch_channel_tabs_summary">Schede da recuperare durante l\'aggiornamento del feed. Questa opzione non ha alcun effetto se un canale viene aggiornato utilizzando la modalità veloce.</string>
 <string name="sponsor_block">SponsorBlock</string>
 <string name="sponsor_block_home_page_title">Visualizza Sito Web</string>
 <string name="sponsor_block_home_page_summary">Visualizza il sito ufficiale di SponsorBlock.</string>
@@ -568,8 +566,6 @@
 <string name="remove_duplicates">Rimuovi duplicati</string>
 <string name="remove_duplicates_popup_title">Rimuovere flussi duplicati?</string>
 <string name="remove_duplicates_popup_warning">I flussi duplicati nella playlist verranno rimossi. \n\nSei sicuro? Questa operazione non può essere annullata!</string>
-<string name="channel_tab_videos">Video</string>
-<string name="channel_tab_tracks">Tracce</string>
 <string name="channel_tab_livestreams">Live</string>
 <string name="channel_tab_shorts">Corti</string>
 <string name="channel_tab_playlists">Playlist</string>

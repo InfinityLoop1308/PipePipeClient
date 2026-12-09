@@ -612,8 +612,6 @@
     \nYouTube es un ejemplo de un servicio que ofrece este método rápido con su feed RSS.\n\n
     \nEntonces la elección se reduce a lo que prefieres: rapidez o información precisa.</string>
 <string name="feed_toggle_show_played_items">Mostrar elementos vistos</string>
-<string name="feed_fetch_channel_tabs">Obtener pestañas del canal</string>
-<string name="feed_fetch_channel_tabs_summary">Pestañas a obtener al actualizar el feed. Esta opción no tiene efecto si un canal se actualiza usando el modo rápido.</string>
 <string name="sponsor_block">SponsorBlock</string>
 <string name="sponsor_block_home_page_title">Ver el sitio web</string>
 <string name="sponsor_block_home_page_summary">Ver el sitio web oficial de SponsorBlock.</string>
@@ -693,8 +691,6 @@
 <string name="remove_duplicates">Eliminar duplicados</string>
 <string name="remove_duplicates_popup_title">¿Eliminar transmisiones duplicadas?</string>
 <string name="remove_duplicates_popup_warning">Las transmisiones duplicadas en la lista de reproducción serán eliminadas. ¿Estás seguro? ¡Esto no se puede deshacer!</string>
-<string name="channel_tab_videos">Vídeos</string>
-<string name="channel_tab_tracks">Pistas</string>
 <string name="channel_tab_livestreams">En directo</string>
 <string name="channel_tab_shorts">Cortos</string>
 <string name="channel_tab_playlists">Listas de reproducción</string>

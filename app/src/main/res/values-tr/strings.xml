@@ -648,8 +648,6 @@
 \n
 \nBu nedenle seçim, neyi tercih ettiğinize bağlıdır: hız veya kesin bilgi.</string>
 <string name="feed_toggle_show_played_items">İzlenen öğeleri göster</string>
-<string name="feed_fetch_channel_tabs">Kanal sekmelerini getir</string>
-<string name="feed_fetch_channel_tabs_summary">Akış güncellenirken getirilecek sekmeler. Kanal hızlı mod kullanılarak güncellenirse bu seçeneğin bir etkisi olmaz.</string>
 <string name="sponsor_block">SponsorBlock</string>
 <string name="sponsor_block_category_sponsor">Sponsor</string>
 <string name="sponsor_block_category_intro">Ara/Giriş Animasyonu</string>
@@ -792,8 +790,6 @@
 <string name="remove_duplicates">Kopyaları kaldır</string>
 <string name="remove_duplicates_popup_title">Kopya akışlar kaldırılsın mı?</string>
 <string name="remove_duplicates_popup_warning">Oynatma listesindeki kopya akışlar kaldırılacak.\n\nEmin misiniz? Bu işlem geri alınamaz!</string>
-<string name="channel_tab_videos">Videolar</string>
-<string name="channel_tab_tracks">Parçalar</string>
 <string name="channel_tab_livestreams">Canlı</string>
 <string name="channel_tab_shorts">Shorts</string>
 <string name="channel_tab_playlists">Oynatma Listeleri</string>

@@ -750,8 +750,6 @@ PipePipe предлагает две стратегии загрузки лен�
 
 
 Таким образом, выбор сводится к тому, что для вас важнее: скорость или точность информации.</string>
-    <string name="feed_fetch_channel_tabs">Загружать вкладки канала</string>
-    <string name="feed_fetch_channel_tabs_summary">Какие вкладки загружать при обновлении ленты. Этот параметр не влияет на обновление канала в быстром режиме.</string>
     <string name="sponsor_block">SponsorBlock</string>
     <string name="sponsor_block_category_sponsor">Спонсор</string>
     <string name="sponsor_block_category_intro">>Интермедия/Вступительная анимация</string>
@@ -852,8 +850,6 @@ PipePipe предлагает две стратегии загрузки лен�
     <string name="remove_duplicates_popup_warning">Дубликаты видео в плейлисте будут удалены.
 
 Вы уверены? Это действие нельзя отменить!</string>
-    <string name="channel_tab_videos">Видео</string>
-    <string name="channel_tab_tracks">Треки</string>
     <string name="channel_tab_livestreams">Стримы</string>
     <string name="channel_tab_shorts">Shorts</string>
     <string name="channel_tab_playlists">Подборки</string>

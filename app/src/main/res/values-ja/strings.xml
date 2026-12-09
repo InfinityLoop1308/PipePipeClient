@@ -653,7 +653,6 @@
 <string name="remove_duplicates">重複を削除</string>
 <string name="remove_duplicates_popup_title">重複したストリームを削除しますか？</string>
 <string name="remove_duplicates_popup_warning">プレイリスト内の重複したストリームが削除されます。\n\n        よろしいですか？これは元に戻せません！</string>
-<string name="channel_tab_videos">動画</string>
 <string name="channel_tab_livestreams">ライブ</string>
 <string name="channel_tab_shorts">ショート</string>
 <string name="channel_tab_playlists">プレイリスト</string>
@@ -889,10 +888,7 @@
 <string name="sponsor_block_category_interaction">インタラクションリマインダー (購読)</string>
 <string name="large_grid">大きなグリッド</string>
 <string name="card">カード</string>
-<string name="feed_fetch_channel_tabs">チャンネルタブの取得</string>
-<string name="feed_fetch_channel_tabs_summary">フィードを更新する際に取得するタブ。このオプションは、チャンネルが高速モードで更新された場合には影響しません。</string>
 <string name="sponsor_block_category_outro">エンドカード/クレジット</string>
-<string name="channel_tab_tracks">トラック</string>
 <string name="settings_category_youtube_account_title">YouTubeアカウント</string>
 <string name="filter_by_channel_title">ブロックされたチャンネル</string>
 <string name="filter_by_channel_summary">これらのチャンネルの動画、再生リスト、チャンネルを非表示にします。</string>

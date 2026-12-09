@@ -24,10 +24,8 @@ import org.schabi.newpipe.extractor.exceptions.ContentNotSupportedException
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import org.schabi.newpipe.local.feed.FeedDatabaseManager
 import org.schabi.newpipe.local.subscription.SubscriptionManager
-import org.schabi.newpipe.util.ChannelTabHelper
 import org.schabi.newpipe.util.ExtractorHelper.getChannelInfo
-import org.schabi.newpipe.util.ExtractorHelper.getChannelTab
-import org.schabi.newpipe.util.ExtractorHelper.getMoreChannelTabItems
+import org.schabi.newpipe.util.ExtractorHelper.getMoreChannelItems
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.util.concurrent.ConcurrentHashMap
@@ -171,9 +169,8 @@ class FeedLoadManager(private val context: Context) {
                                 }
 
                                 if (originalInfo == null) {
-                                    // use the normal channel tabs extractor if either the user wants it, or
+                                    // use the channel's videos if either the user wants it, or
                                     // the current service does not have a dedicated feed extractor
-
                                     val channelInfo = getChannelInfo(
                                         subscriptionEntity.serviceId,
                                         subscriptionEntity.url, true
@@ -183,40 +180,17 @@ class FeedLoadManager(private val context: Context) {
                                     errors.addAll(channelInfo.errors)
                                     originalInfo = channelInfo
 
-                                    streams = channelInfo.tabs
-                                        .filter { tab ->
-                                            ChannelTabHelper.fetchFeedChannelTab(
-                                                context,
-                                                defaultSharedPreferences,
-                                                tab
-                                            )
-                                        }
-                                        .map {
-                                            Pair(
-                                                getChannelTab(subscriptionEntity.serviceId, it, true)
-                                                    .onErrorReturn(storeOriginalErrorAndRethrow)
-                                                    .blockingGet(),
-                                                it
-                                            )
-                                        }
-                                        .flatMap { (channelTabInfo, linkHandler) ->
-                                            errors.addAll(channelTabInfo.errors)
-                                            if (channelTabInfo.relatedItems.isEmpty()) {
-                                                if (channelTabInfo.nextPage == null) {
-                                                    return@flatMap emptyList()
-                                                }
-                                                val infoItemsPage = getMoreChannelTabItems(
-                                                    subscriptionEntity.serviceId,
-                                                    linkHandler, channelTabInfo.nextPage
-                                                )
-                                                    .blockingGet()
-                                                errors.addAll(infoItemsPage.errors)
-                                                return@flatMap infoItemsPage.items
-                                            } else {
-                                                return@flatMap channelTabInfo.relatedItems
-                                            }
-                                        }
-                                        .filterIsInstance<StreamInfoItem>()
+                                    streams = if (channelInfo.relatedItems.isEmpty() && channelInfo.nextPage != null) {
+                                        val infoItemsPage = getMoreChannelItems(
+                                            subscriptionEntity.serviceId,
+                                            subscriptionEntity.url, channelInfo.nextPage
+                                        )
+                                            .blockingGet()
+                                        errors.addAll(infoItemsPage.errors)
+                                        infoItemsPage.items
+                                    } else {
+                                        channelInfo.relatedItems
+                                    }
                                 }
                                 streams = streams?.filterNot { it.isRoundPlayStream || (filterFutureItems && it.uploadDate != null && it.uploadDate!!.offsetDateTime().isAfter(OffsetDateTime.now())) }
 
