@@ -135,7 +135,7 @@ class FeedLoadManager(private val context: Context) {
                 val wait = maxOf(0, delay - (now - lastFetch))
 
                 Flowable.just(subscriptionEntity)
-                    .delay(wait, TimeUnit.MILLISECONDS)
+                    .delay(wait, TimeUnit.MILLISECONDS, Schedulers.io())
                     .map {
                         lastFetchTimePerService[serviceId] = System.currentTimeMillis()
                         it
