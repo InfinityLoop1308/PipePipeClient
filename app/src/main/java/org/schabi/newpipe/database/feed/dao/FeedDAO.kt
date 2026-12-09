@@ -163,11 +163,9 @@ abstract class FeedDAO {
         
         WHERE feed.subscription_id = :subscriptionId
 
-        AND feed.stream_id IN (
-            SELECT s.uid FROM streams s
-
-            INNER JOIN feed f
-            ON s.uid = f.stream_id
+        AND EXISTS (
+            SELECT 1 FROM streams s
+            WHERE s.uid = feed.stream_id
         )
         """
     )
@@ -177,7 +175,7 @@ abstract class FeedDAO {
     abstract fun insert(feedEntity: FeedEntity)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    abstract fun insertAll(entities: List<FeedEntity>): List<Long>
+    abstract fun insertAll(entities: List<FeedEntity>)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     internal abstract fun insertLastUpdated(lastUpdatedEntity: FeedLastUpdatedEntity): Long

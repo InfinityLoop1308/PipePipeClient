@@ -70,6 +70,7 @@ abstract class StreamDAO : BasicDAO<StreamEntity> {
         val insertUidList = silentInsertAllInternal(streams)
 
         val streamIds = ArrayList<Long>(streams.size)
+        val streamsToUpdate = ArrayList<StreamEntity>(streams.size)
         for ((index, uid) in insertUidList.withIndex()) {
             val newerStream = streams[index]
             if (uid != -1L) {
@@ -79,10 +80,13 @@ abstract class StreamDAO : BasicDAO<StreamEntity> {
             }
 
             compareAndUpdateStream(newerStream)
+            streamsToUpdate.add(newerStream)
             streamIds.add(newerStream.uid)
         }
 
-        update(streams)
+        if (streamsToUpdate.isNotEmpty()) {
+            update(streamsToUpdate)
+        }
         return streamIds
     }
 
