@@ -3,6 +3,8 @@ package org.schabi.newpipe.settings
 import android.content.Intent
 import android.os.Bundle
 import androidx.preference.EditTextPreference
+import androidx.preference.ListPreference
+import androidx.preference.MultiSelectListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreferenceCompat
@@ -43,6 +45,26 @@ class PluginServiceSettingsFragment : PreferenceFragmentCompat() {
                     // show the value, falling back to the description when unset
                     setSummaryProvider { p ->
                         (p as EditTextPreference).text?.takeIf { it.isNotBlank() } ?: setting.summary
+                    }
+                }
+                PluginSetting.Type.SELECT -> ListPreference(context).apply {
+                    entries = setting.values.map { it.title }.toTypedArray()
+                    entryValues = setting.values.map { it.value }.toTypedArray()
+                    setDefaultValue(setting.defaultValue)
+                    dialogTitle = setting.title
+                    // entry is null when nothing or a no longer declared value is stored
+                    setSummaryProvider { p -> (p as ListPreference).entry ?: setting.summary }
+                }
+                PluginSetting.Type.MULTISELECT -> MultiSelectListPreference(context).apply {
+                    entries = setting.values.map { it.title }.toTypedArray()
+                    entryValues = setting.values.map { it.value }.toTypedArray()
+                    setDefaultValue(setting.defaultValues.toSet())
+                    dialogTitle = setting.title
+                    setSummaryProvider { p ->
+                        val selected = (p as MultiSelectListPreference).values
+                        setting.values.filter { it.value in selected }
+                            .joinToString(", ") { it.title }
+                            .ifEmpty { setting.summary }
                     }
                 }
             }

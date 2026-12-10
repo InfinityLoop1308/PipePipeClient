@@ -20,6 +20,11 @@ class AndroidPluginPreferences(
     private val declaredDefaults: Map<String, String?> =
         settings.associate { it.key to it.defaultValue }
 
+    /** Settings with a fixed list of values, used to drop values a plugin update removed. */
+    private val choices: Map<String, PluginSetting> = settings
+        .filter { it.type == PluginSetting.Type.SELECT || it.type == PluginSetting.Type.MULTISELECT }
+        .associateBy { it.key }
+
     val sharedPreferences: SharedPreferences =
         context.getSharedPreferences(fileName(pluginId), Context.MODE_PRIVATE)
 
@@ -39,8 +44,19 @@ class AndroidPluginPreferences(
         sharedPreferences.registerOnSharedPreferenceChangeListener(bridge)
     }
 
-    override fun getString(key: String): String? =
-        sharedPreferences.getString(key, declaredDefaults[key])
+    override fun getString(key: String): String? {
+        val value = sharedPreferences.getString(key, declaredDefaults[key])
+        val setting = choices[key] ?: return value
+        return if (setting.hasValue(value)) value else setting.defaultValue
+    }
+
+    override fun getStringSet(key: String): Set<String> {
+        val setting = choices[key]
+        val value = sharedPreferences.getStringSet(key, null)
+            ?: return setting?.defaultValues?.toSet() ?: emptySet()
+        // SharedPreferences forbids modifying the returned set, so always copy it
+        return if (setting == null) value.toSet() else value.filterTo(HashSet()) { setting.hasValue(it) }
+    }
 
     override fun getBoolean(key: String): Boolean =
         sharedPreferences.getBoolean(key, declaredDefaults[key]?.toBoolean() ?: false)
@@ -51,6 +67,10 @@ class AndroidPluginPreferences(
 
     override fun putBoolean(key: String, value: Boolean) {
         sharedPreferences.edit().putBoolean(key, value).apply()
+    }
+
+    override fun putStringSet(key: String, value: Set<String>) {
+        sharedPreferences.edit().putStringSet(key, HashSet(value)).apply()
     }
 
     override fun addChangeListener(listener: PluginPreferences.ChangeListener) {
