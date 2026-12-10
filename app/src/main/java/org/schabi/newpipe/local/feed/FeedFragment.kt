@@ -115,7 +115,6 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
     private var onSettingsChangeListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
     private var updateListViewModeOnResume = false
     private var updatePullToRefreshOnResume = false
-    private var isRefreshing = false
 
     private var lastNewItemsCount = 0
 
@@ -696,36 +695,24 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
     // Handling
     // //////////////////////////////////////////////////////////////////////////
 
-    override fun showLoading() {
-        super.showLoading()
-        feedBinding.itemsList.animateHideRecyclerViewAllowingScrolling()
-        feedBinding.refreshRootView.animate(false, 0)
-        feedBinding.loadingProgressText.animate(true, 200)
-        feedBinding.swipeRefreshLayout.isRefreshing = true
-        isRefreshing = true
-    }
-
     override fun hideLoading() {
         super.hideLoading()
         feedBinding.itemsList.animate(true, 0)
         feedBinding.refreshRootView.animate(true, 200)
-        feedBinding.loadingProgressText.animate(false, 0)
         feedBinding.swipeRefreshLayout.isRefreshing = false
-        isRefreshing = false
     }
 
     override fun showEmptyState() {
         super.showEmptyState()
         feedBinding.itemsList.animateHideRecyclerViewAllowingScrolling()
         feedBinding.refreshRootView.animate(true, 200)
-        feedBinding.loadingProgressText.animate(false, 0)
         feedBinding.swipeRefreshLayout.isRefreshing = false
         playlistControlBinding?.root?.isVisible = false
     }
 
     override fun handleResult(result: FeedState) {
         when (result) {
-            is FeedState.ProgressState -> handleProgressState(result)
+            is FeedState.ProgressState -> handleProgressState()
             is FeedState.LoadedState -> handleLoadedState(result)
             is FeedState.ErrorState -> if (handleErrorState(result)) return
         }
@@ -737,30 +724,12 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
         super.handleError()
         feedBinding.itemsList.animateHideRecyclerViewAllowingScrolling()
         feedBinding.refreshRootView.animate(false, 0)
-        feedBinding.loadingProgressText.animate(false, 0)
         feedBinding.swipeRefreshLayout.isRefreshing = false
-        isRefreshing = false
     }
 
-    private fun handleProgressState(progressState: FeedState.ProgressState) {
-        showLoading()
-
-        val isIndeterminate = progressState.currentProgress == -1 &&
-            progressState.maxProgress == -1
-
-        feedBinding.loadingProgressText.text = if (!isIndeterminate) {
-            "${progressState.currentProgress}/${progressState.maxProgress}"
-        } else if (progressState.progressMessage > 0) {
-            getString(progressState.progressMessage)
-        } else {
-            "∞/∞"
-        }
-
-        feedBinding.loadingProgressBar.isIndeterminate = isIndeterminate ||
-            (progressState.maxProgress > 0 && progressState.currentProgress == 0)
-        feedBinding.loadingProgressBar.progress = progressState.currentProgress
-
-        feedBinding.loadingProgressBar.max = progressState.maxProgress
+    private fun handleProgressState() {
+        // progress is shown by the notification, only show the pull-to-refresh indicator here
+        feedBinding.swipeRefreshLayout.isRefreshing = true
     }
 
     private fun showInfoItemDialog(item: StreamInfoItem) {
@@ -777,7 +746,7 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
                 selection.toggle(item.streamWithState.stream.uid)
                 return
             }
-            if (item is StreamItem && !isRefreshing) {
+            if (item is StreamItem) {
                 val stream = item.streamWithState.stream
 
                 if (autoBackgroundPlaying) {
@@ -799,7 +768,7 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
         }
 
         override fun onItemLongClick(item: Item<*>, view: View): Boolean {
-            if (item is StreamItem && !isRefreshing) {
+            if (item is StreamItem) {
                 showInfoItemDialog(item.streamWithState.stream.toStreamInfoItem())
                 return true
             }
