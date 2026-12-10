@@ -209,7 +209,7 @@ public class SettingsActivity extends AppCompatActivity implements
         }
         final PluginManifest manifest = PluginManager.INSTANCE.getLoadedManifest(serviceId);
         if (manifest != null && manifest.getLogin() != null) {
-            return PluginServiceSettingsFragment.Companion.newInstance(serviceId);
+            return PluginAccountSettingsFragment.Companion.newInstance(serviceId);
         }
         return new AccountSettingsFragment();
     }

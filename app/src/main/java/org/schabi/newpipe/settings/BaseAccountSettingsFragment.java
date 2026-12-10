@@ -43,9 +43,16 @@ public abstract class BaseAccountSettingsFragment extends BasePreferenceFragment
         startLoginActivity();
     }
 
+    protected Intent createLoginIntent() {
+        return new Intent(getContext(), getLoginActivityClass());
+    }
+
     protected final void startLoginActivity() {
-        Intent intent = new Intent(getContext(), getLoginActivityClass());
-        startActivityForResult(intent, REQUEST_LOGIN);
+        startActivityForResult(createLoginIntent(), REQUEST_LOGIN);
+    }
+
+    protected SharedPreferences getAccountPreferences() {
+        return defaultPreferences;
     }
 
     private void initializePreferences() {
@@ -90,30 +97,28 @@ public abstract class BaseAccountSettingsFragment extends BasePreferenceFragment
         }
     }
 
-    private void updateLoginLogoutState() {
-        boolean hasCredentials = !defaultPreferences.getString(getCookiesKey(), "").equals("");
+    protected void updateLoginLogoutState() {
+        boolean hasCredentials = !getAccountPreferences().getString(getCookiesKey(), "").isEmpty();
         login.setEnabled(!hasCredentials);
         logout.setEnabled(hasCredentials);
     }
 
     private void configureOverridePreferences() {
         if (shouldCheckOverrideKeys() && overrideValue != null) {
-            overrideValue.setEnabled(defaultPreferences.getBoolean(getOverrideSwitchKey(), false));
+            overrideValue.setEnabled(getAccountPreferences().getBoolean(getOverrideSwitchKey(), false));
         }
     }
 
     protected void onLoginSuccess() {
         refreshAccountDependentState();
         Toast.makeText(requireContext(), R.string.success, Toast.LENGTH_SHORT).show();
-        login.setEnabled(false);
-        logout.setEnabled(true);
+        updateLoginLogoutState();
     }
 
     protected void onLogoutSuccess() {
         refreshAccountDependentState();
         Toast.makeText(requireContext(), R.string.success, Toast.LENGTH_SHORT).show();
-        login.setEnabled(true);
-        logout.setEnabled(false);
+        updateLoginLogoutState();
     }
 
     protected void refreshAccountDependentState() {
@@ -123,13 +128,15 @@ public abstract class BaseAccountSettingsFragment extends BasePreferenceFragment
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
-        if (key.equals(getCookiesKey())) {
+        if (key == null || key.equals(getCookiesKey())) {
             refreshAccountDependentState();
             updateLoginLogoutState();
+            configureOverridePreferences();
             return;
         }
         if (shouldCheckOverrideKeys() &&
                 (key.equals(getOverrideSwitchKey()) || key.equals(getOverrideValueKey()))) {
+            configureOverridePreferences();
             refreshAccountDependentState();
         }
     }

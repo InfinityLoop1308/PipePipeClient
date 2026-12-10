@@ -1910,4 +1910,6 @@
     <string name="logout_keep_webview_session_key">logout_keep_webview_session</string>
     <string name="login_session_refresh_time_key">login_session_refresh_time</string>
     <string name="youtube_drc_key" translatable="false">youtube_drc</string>
+    <string name="plugin_override_cookies_key" translatable="false">pipepipe_override_cookies</string>
+    <string name="plugin_override_cookies_value_key" translatable="false">pipepipe_override_cookies_value</string>
 </resources>

@@ -25,6 +25,7 @@ import org.schabi.newpipe.extractor.StreamingService
 import org.schabi.newpipe.extractor.plugin.PluginContext
 import org.schabi.newpipe.extractor.plugin.PluginException
 import org.schabi.newpipe.extractor.plugin.PluginLoader
+import org.schabi.newpipe.extractor.plugin.PluginLogin
 import org.schabi.newpipe.extractor.plugin.PluginManifest
 import org.schabi.newpipe.extractor.plugin.PluginPackage
 import org.schabi.newpipe.extractor.plugin.PluginPreferences
@@ -321,6 +322,31 @@ object PluginManager {
     fun getLoadedManifest(serviceId: Int): PluginManifest? = loaded[serviceId]
 
     fun getLoadedManifests(): List<PluginManifest> = loaded.values.toList()
+
+    /** Apply account settings through the same service API used by built-in services. */
+    @JvmStatic
+    fun initAccount(context: Context, serviceId: Int) {
+        val manifest = loaded[serviceId] ?: return
+        val login = manifest.login ?: return
+        val service = ServiceList.all().firstOrNull { it.serviceId == serviceId } ?: return
+        val prefs = context.getSharedPreferences(
+            AndroidPluginPreferences.fileName(manifest.pluginId), Context.MODE_PRIVATE
+        )
+        service.tokens = prefs.getString(
+            if (login.type == PluginLogin.Type.COOKIE &&
+                prefs.getBoolean(PluginLogin.OVERRIDE_ENABLED_KEY, false)
+            ) {
+                PluginLogin.OVERRIDE_VALUE_KEY
+            } else {
+                login.key
+            }, null
+        )
+        val available = login.functions.map { it.value }.toSet()
+        if (available.isNotEmpty()) {
+            service.cookieFunctions = prefs.getStringSet(PluginLogin.FUNCTIONS_KEY, available)
+                .orEmpty().intersect(available)
+        }
+    }
 
     /** Service ids of plugins are local to an install, so other devices must address them by plugin id. */
     fun getServiceIdByPluginId(pluginId: String): Int? =

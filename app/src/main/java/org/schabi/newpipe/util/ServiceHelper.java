@@ -311,6 +311,7 @@ public final class ServiceHelper {
 //            }
 //            CookieUtils.exportCookiesToNetscapeYouTube(context, ServiceList.YouTube.getTokens());
         }
+        PluginManager.initAccount(context, serviceId);
     }
 
     public static void initServices(final Context context) {

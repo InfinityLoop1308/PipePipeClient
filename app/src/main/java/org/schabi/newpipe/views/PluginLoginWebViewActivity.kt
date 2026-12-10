@@ -8,6 +8,7 @@ import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
 import org.schabi.newpipe.R
+import org.schabi.newpipe.extractor.plugin.PluginLogin
 import org.schabi.newpipe.plugin.AndroidPluginPreferences
 import org.schabi.newpipe.plugin.PluginManager
 
@@ -24,7 +25,11 @@ class PluginLoginWebViewActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val manifest = PluginManager.getLoadedManifest(intent.getIntExtra(EXTRA_SERVICE_ID, -1))
         val login = manifest?.login
-        if (manifest == null || login == null) {
+        val loginUrl = login?.url
+        val loginCookie = login?.cookie
+        if (manifest == null || login?.type != PluginLogin.Type.COOKIE ||
+            loginUrl == null || loginCookie == null
+        ) {
             finish()
             return
         }
@@ -37,7 +42,7 @@ class PluginLoginWebViewActivity : AppCompatActivity() {
         view.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) {
                 val cookies = CookieManager.getInstance().getCookie(url) ?: return
-                if (cookies.split(';').any { it.trim().startsWith(login.cookie + "=") }) {
+                if (cookies.split(';').any { it.trim().startsWith(loginCookie + "=") }) {
                     getSharedPreferences(
                         AndroidPluginPreferences.fileName(manifest.pluginId), MODE_PRIVATE
                     ).edit { putString(login.key, cookies) }
@@ -51,7 +56,7 @@ class PluginLoginWebViewActivity : AppCompatActivity() {
                 return true
             }
         }
-        view.loadUrl(login.url)
+        view.loadUrl(loginUrl)
     }
 
     override fun onDestroy() {

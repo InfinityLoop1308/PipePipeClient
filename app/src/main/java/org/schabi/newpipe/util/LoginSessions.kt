@@ -18,6 +18,7 @@ import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import org.schabi.newpipe.App
 import org.schabi.newpipe.R
+import org.schabi.newpipe.extractor.plugin.PluginLogin
 import org.schabi.newpipe.extractor.plugin.PluginManifest
 import org.schabi.newpipe.plugin.AndroidPluginPreferences
 import org.schabi.newpipe.plugin.PluginManager
@@ -99,12 +100,15 @@ object LoginSessions {
 
     fun plugin(context: Context, manifest: PluginManifest): Account? {
         val login = manifest.login ?: return null
+        if (login.type != PluginLogin.Type.COOKIE) return null
+        val url = requireNotNull(login.url)
+        val cookie = requireNotNull(login.cookie)
         return Account(
             manifest.name,
             context.getSharedPreferences(
                 AndroidPluginPreferences.fileName(manifest.pluginId), Context.MODE_PRIVATE
             ),
-            login.key, login.url, login.url, login.cookie, listOf(login.url),
+            login.key, url, url, cookie, listOf(url),
         )
     }
 
@@ -127,7 +131,7 @@ object LoginSessions {
         }
     }
 
-    /** Clears the stored cookies of every account. The WebView cookies are cleared by the caller. */
+    /** Clears the stored cookies of every cookie account. The WebView cookies are cleared by the caller. */
     @JvmStatic
     fun logoutAll(context: Context) {
         state(context).edit { clear() }
