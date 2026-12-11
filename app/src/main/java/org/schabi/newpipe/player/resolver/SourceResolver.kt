@@ -35,10 +35,7 @@ class SourceResolver(
         PlaybackStartupTrace.mark(startupTraceId, "resolver_started")
 
         if (playerType == PlayerType.AUDIO) {
-            // orElse() is used on purpose (eager evaluation): the video resolver must still run so
-            // that its SourceType side effect stays identical to the previous Player implementation.
-            val resolved = Optional.ofNullable(audioResolver.resolve(info))
-                .orElse(videoResolver.resolve(info, initialPositionMs))
+            val resolved = resolveAudio(info, initialPositionMs)
             PlaybackStartupTrace.mark(startupTraceId, "resolver_finished")
             return resolved
         }
@@ -54,8 +51,7 @@ class SourceResolver(
             // If the current info has only video streams with audio and if the stream is played as
             // audio, we need to use the audio resolver, otherwise the video stream will be played
             // in background.
-            val resolved = Optional.ofNullable(audioResolver.resolve(info))
-                .orElse(videoResolver.resolve(info, initialPositionMs))
+            val resolved = resolveAudio(info, initialPositionMs)
             PlaybackStartupTrace.mark(startupTraceId, "resolver_finished")
             return resolved
         }
@@ -70,6 +66,14 @@ class SourceResolver(
         val resolved = videoResolver.resolve(info, initialPositionMs)
         PlaybackStartupTrace.mark(startupTraceId, "resolver_finished")
         return resolved
+    }
+
+    private fun resolveAudio(info: StreamInfo, initialPositionMs: Long): MediaSource? {
+        val audioSource = audioResolver.resolve(info)
+            ?: return videoResolver.resolve(info, initialPositionMs)
+        // Keep source switching metadata current without initializing an unused video source.
+        videoResolver.updateStreamSourceType(info)
+        return audioSource
     }
 
     private fun isSabr(info: StreamInfo): Boolean =
