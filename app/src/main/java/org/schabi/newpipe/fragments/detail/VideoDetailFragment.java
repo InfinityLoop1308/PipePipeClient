@@ -1,6 +1,5 @@
 package org.schabi.newpipe.fragments.detail;
 
-import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -26,7 +25,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.RelativeLayout;
 import android.widget.LinearLayout;
@@ -2462,26 +2460,6 @@ public final class VideoDetailFragment
         scrollToTop();
 
         addVideoPlayerView();
-    }
-
-    /*
-     * Will scroll down to description view after long click on moreOptionsButton
-     * */
-    @Override
-    public void onMoreOptionsLongClicked() {
-        final CoordinatorLayout.LayoutParams params =
-                (CoordinatorLayout.LayoutParams) binding.appBarLayout.getLayoutParams();
-        final AppBarLayout.Behavior behavior = (AppBarLayout.Behavior) params.getBehavior();
-        final ValueAnimator valueAnimator = ValueAnimator
-                .ofInt(0, -binding.playerPlaceholder.getHeight());
-        valueAnimator.setInterpolator(new DecelerateInterpolator());
-        valueAnimator.addUpdateListener(animation -> {
-            behavior.setTopAndBottomOffset((int) animation.getAnimatedValue());
-            binding.appBarLayout.requestLayout();
-        });
-        valueAnimator.setInterpolator(new DecelerateInterpolator());
-        valueAnimator.setDuration(500);
-        valueAnimator.start();
     }
 
     /*//////////////////////////////////////////////////////////////////////////

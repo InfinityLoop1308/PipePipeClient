@@ -71,10 +71,6 @@ class PlayerListeners(private val player: Player) {
         fragmentListener?.onFullscreenStateChanged(fullscreen)
     }
 
-    fun onMoreOptionsLongClicked() {
-        fragmentListener?.onMoreOptionsLongClicked()
-    }
-
     fun hideSystemUIIfNeeded() {
         fragmentListener?.hideSystemUiIfNeeded()
     }
