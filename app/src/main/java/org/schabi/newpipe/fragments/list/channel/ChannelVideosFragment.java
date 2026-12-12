@@ -699,7 +699,10 @@ public class ChannelVideosFragment extends BaseListInfoFragment<StreamInfoItem, 
         if (subscribeButtonMonitor != null) {
             subscribeButtonMonitor.dispose();
         }
-        updateSubscription(result);
+        // Only the default order provides the latest videos for the subscription feed.
+        if (selectedSortFilterId == Filter.ITEM_IDENTIFIER_UNKNOWN) {
+            updateSubscription(result);
+        }
         monitorSubscription(result);
 
         playlistControlBinding.playlistCtrlPlayAllButton
