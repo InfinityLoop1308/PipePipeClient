@@ -69,7 +69,7 @@ class SourceResolver(
     }
 
     private fun resolveAudio(info: StreamInfo, initialPositionMs: Long): MediaSource? {
-        val audioSource = audioResolver.resolve(info)
+        val audioSource = audioResolver.resolve(info, initialPositionMs)
             ?: return videoResolver.resolve(info, initialPositionMs)
         // Keep source switching metadata current without initializing an unused video source.
         videoResolver.updateStreamSourceType(info)

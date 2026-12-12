@@ -2,7 +2,6 @@ package org.schabi.newpipe.player.resolver;
 
 import android.content.Context;
 import android.net.Uri;
-import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -25,7 +24,6 @@ import org.schabi.newpipe.player.helper.PlayerHelper;
 import org.schabi.newpipe.player.mediaitem.PlayerMediaItem;
 import org.schabi.newpipe.player.mediaitem.MediaItemQuality;
 import org.schabi.newpipe.util.AudioStreamSelector;
-import org.schabi.newpipe.util.StreamTypeUtil;
 import org.schabi.newpipe.util.VideoStreamSelector;
 
 import java.io.IOException;
@@ -177,9 +175,7 @@ public class VideoPlaybackResolver implements PlaybackResolver {
 
     /** Updates source switching metadata without creating or preparing media sources. */
     public void updateStreamSourceType(@NonNull final StreamInfo info) {
-        if (StreamTypeUtil.isLiveStream(info.getStreamType())
-                && (!TextUtils.isEmpty(info.getDashMpdUrl())
-                || !TextUtils.isEmpty(info.getHlsUrl()))) {
+        if (MediaSourceBuilder.hasLiveManifest(info)) {
             streamSourceType = SourceType.LIVE_STREAM;
             return;
         }

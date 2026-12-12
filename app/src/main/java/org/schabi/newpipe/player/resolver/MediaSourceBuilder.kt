@@ -118,19 +118,26 @@ object MediaSourceBuilder {
         return playback.build(request) ?: buildGeneric(request)
     }
 
-    /** The live source of [info], or `null` if it is not a live stream with a manifest URL. */
-    @JvmStatic
-    fun buildLive(dataSource: PlayerDataSource, info: StreamInfo): MediaSource? {
+    private fun liveManifest(info: StreamInfo): Pair<String, Int>? {
         if (!StreamTypeUtil.isLiveStream(info.streamType)) {
             return null
         }
         // Prefer DASH over HLS because of an ExoPlayer bug that causes the background player
         // to also fetch the video stream even if it is supposed to just fetch the audio stream.
-        val (url, type) = when {
+        return when {
             !info.dashMpdUrl.isNullOrEmpty() -> info.dashMpdUrl to C.CONTENT_TYPE_DASH
             !info.hlsUrl.isNullOrEmpty() -> info.hlsUrl to C.CONTENT_TYPE_HLS
-            else -> return null
+            else -> null
         }
+    }
+
+    @JvmStatic
+    fun hasLiveManifest(info: StreamInfo): Boolean = liveManifest(info) != null
+
+    /** The live source of [info], or `null` if it is not a live stream with a manifest URL. */
+    @JvmStatic
+    fun buildLive(dataSource: PlayerDataSource, info: StreamInfo): MediaSource? {
+        val (url, type) = liveManifest(info) ?: return null
         val playback = playbackOf(info)
         val metadata = PlayerMediaItem.forStreamInfo(info)
         playback.buildLive(dataSource, url, metadata)?.let { return it }

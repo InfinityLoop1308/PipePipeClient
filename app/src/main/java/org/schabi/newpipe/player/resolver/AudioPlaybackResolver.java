@@ -44,6 +44,11 @@ public class AudioPlaybackResolver implements PlaybackResolver {
     @Override
     @Nullable
     public MediaSource resolve(@NonNull final StreamInfo info) {
+        return resolve(info, 0);
+    }
+
+    @Nullable
+    public MediaSource resolve(@NonNull final StreamInfo info, final long initialPositionMs) {
         final MediaSource liveSource = MediaSourceBuilder.buildLive(dataSource, info);
         if (liveSource != null) {
             return liveSource;
@@ -64,7 +69,8 @@ public class AudioPlaybackResolver implements PlaybackResolver {
 
         try {
             return MediaSourceBuilder.build(
-                    dataSource, audio, info, PlayerHelper.cacheKeyOf(info, audio), tag);
+                    dataSource, audio, info, PlayerHelper.cacheKeyOf(info, audio), tag,
+                    Math.max(0, initialPositionMs));
         } catch (final IOException e) {
             Log.e(TAG, "Unable to create audio source:", e);
             return null;
