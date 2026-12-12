@@ -81,6 +81,9 @@ public class CommentsFragment extends BaseListInfoFragment<CommentsInfoItem, Com
     @Override
     protected void initViews(final View rootView, final Bundle savedInstanceState) {
         super.initViews(rootView, savedInstanceState);
+        if (preComment != null) {
+            itemsList.setTag(R.id.commentFragment, true);
+        }
 
         emptyStateDesc = rootView.findViewById(R.id.empty_state_desc);
         sortChips = new CommentsSortChips(rootView.findViewById(R.id.comment_sort), order -> {

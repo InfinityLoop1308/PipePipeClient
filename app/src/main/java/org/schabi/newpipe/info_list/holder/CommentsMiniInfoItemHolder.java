@@ -75,7 +75,9 @@ public class CommentsMiniInfoItemHolder extends InfoItemHolder {
                 .getResources().getDimension(R.dimen.comments_vertical_padding);
 
         SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(parent.getContext());
-        shouldEllipsize = pref.getBoolean(parent.getContext().getString(R.string.auto_ellipsize_key), false);
+        // Keep the pinned parent comment compact even when other comments start expanded.
+        shouldEllipsize = Boolean.TRUE.equals(parent.getTag(R.id.commentFragment))
+                || pref.getBoolean(parent.getContext().getString(R.string.auto_ellipsize_key), false);
     }
 
     public CommentsMiniInfoItemHolder(final InfoItemBuilder infoItemBuilder,
