@@ -201,6 +201,13 @@ public class MainFragment extends BaseFragment
 
         updateTabsIconAndDescription();
         updateTitleForTab(binding.pager.getCurrentItem());
+        tabsManager.observeGroups(getViewLifecycleOwner(), tabsList, () -> {
+            updateTabsIconAndDescription();
+            final int current = binding.pager.getCurrentItem();
+            if (tabsList.get(current) instanceof Tab.ChannelGroupTab) {
+                updateTitleForTab(current);
+            }
+        });
 
         hasTabsChanged = false;
     }

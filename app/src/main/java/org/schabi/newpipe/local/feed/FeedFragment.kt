@@ -193,6 +193,13 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
         playlistControlBinding = PlaylistControlBinding.bind(feedBinding.playlistControl.root)
         feedBinding.playlistControl.root.configure(getString(R.string.list_control_page_feed))
         super.onViewCreated(rootView, savedInstanceState)
+        if (groupId != FeedGroupEntity.GROUP_ALL_ID) {
+            NewPipeDatabase.getInstance(requireContext()).feedGroupDAO().observeGroup(groupId)
+                .observe(viewLifecycleOwner) { group ->
+                    groupName = group?.name.orEmpty()
+                    if (isResumed) updateGroupTitle()
+                }
+        }
         updatePullToRefreshState()
 
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
@@ -409,17 +416,15 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
     private fun Menu.isItemVisible(@IdRes itemId: Int): Boolean =
         findItem(itemId)?.let { it.isVisible } ?: false
 
+    private fun updateGroupTitle() {
+        activity.supportActionBar?.title = groupName.ifEmpty { getString(R.string.fragment_feed_title) }
+    }
+
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         super.onCreateOptionsMenu(menu, inflater)
 
         activity.supportActionBar?.setDisplayShowTitleEnabled(true)
-        if (groupName == ""){
-            activity.supportActionBar?.setTitle(R.string.fragment_feed_title)
-        } else {
-            activity.supportActionBar?.title = groupName
-        }
-
-//        activity.supportActionBar?.subtitle = groupName
+        updateGroupTitle()
 
         inflater.inflate(R.menu.menu_feed_fragment, menu)
         inflater.inflate(R.menu.menu_multi_select, menu)

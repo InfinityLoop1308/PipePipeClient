@@ -4,16 +4,22 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.widget.Toast;
 
+import androidx.lifecycle.LifecycleOwner;
+import androidx.lifecycle.LiveData;
 import androidx.preference.PreferenceManager;
 
+import org.schabi.newpipe.NewPipeDatabase;
 import org.schabi.newpipe.R;
+import org.schabi.newpipe.database.feed.model.FeedGroupEntity;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public final class TabsManager {
     private final SharedPreferences sharedPreferences;
     private final String savedTabsKey;
     private final Context context;
+    private final List<LiveData<FeedGroupEntity>> groupSources = new ArrayList<>();
     private SavedTabsChangeListener savedTabsChangeListener;
     private SharedPreferences.OnSharedPreferenceChangeListener preferenceChangeListener;
 
@@ -34,6 +40,27 @@ public final class TabsManager {
         } catch (final TabsJsonHelper.InvalidJsonException e) {
             Toast.makeText(context, R.string.saved_tabs_invalid_json, Toast.LENGTH_SHORT).show();
             return getDefaultTabs();
+        }
+    }
+
+    public void observeGroups(final LifecycleOwner owner, final List<Tab> tabs,
+                              final Runnable onChanged) {
+        for (final LiveData<FeedGroupEntity> source : groupSources) {
+            source.removeObservers(owner);
+        }
+        groupSources.clear();
+        for (final Tab tab : tabs) {
+            if (tab instanceof Tab.ChannelGroupTab) {
+                final Tab.ChannelGroupTab groupTab = (Tab.ChannelGroupTab) tab;
+                final LiveData<FeedGroupEntity> source = NewPipeDatabase.getInstance(context)
+                        .feedGroupDAO().observeGroup(groupTab.getGroupId());
+                groupSources.add(source);
+                source.observe(owner, group -> {
+                    groupTab.updateGroup(group == null ? null : group.getName(),
+                            group == null ? 0 : group.getIcon().getDrawableRes());
+                    onChanged.run();
+                });
+            }
         }
     }
 

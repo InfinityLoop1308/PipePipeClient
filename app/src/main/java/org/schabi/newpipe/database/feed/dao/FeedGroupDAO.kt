@@ -1,5 +1,6 @@
 package org.schabi.newpipe.database.feed.dao
 
+import androidx.lifecycle.LiveData
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -13,6 +14,9 @@ import org.schabi.newpipe.database.feed.model.FeedGroupSubscriptionEntity
 
 @Dao
 abstract class FeedGroupDAO {
+
+    @Query("SELECT * FROM feed_group WHERE uid = :groupId")
+    abstract fun observeGroup(groupId: Long): LiveData<FeedGroupEntity?>
 
     @Query("SELECT * FROM feed_group ORDER BY sort_order ASC")
     abstract fun getAll(): Flowable<List<FeedGroupEntity>>
