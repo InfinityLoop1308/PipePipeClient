@@ -406,6 +406,9 @@ abstract class BasePlayerGestureListener(
         return true
     }
 
+    private var speedBeforeLongPress = 1f
+    private var longPressSpeed = 1f
+
     override fun onLongPress(e: MotionEvent) {
         if (player.popupPlayerSelected()) {
             player.updateScreenSize()
@@ -413,15 +416,20 @@ abstract class BasePlayerGestureListener(
             player.changePopupSize(player.screenWidth.toInt())
         } else {
             gestureController.longPressSpeedingEnabled = true
-            player.playbackSpeed *= gestureController.longPressSpeedingFactor
+            speedBeforeLongPress = player.playbackSpeed
+            player.playbackSpeed = speedBeforeLongPress * gestureController.longPressSpeedingFactor
+            longPressSpeed = player.playbackSpeed
             val display = gestureController.swipeSpeedDisplay
-            display.text = String.format(java.util.Locale.getDefault(), "%.1fx", player.playbackSpeed)
+            display.text = String.format(java.util.Locale.getDefault(), "%.1fx", longPressSpeed)
             display.animate(true, Player.DEFAULT_CONTROLS_DURATION.toLong(), AnimationType.SCALE_AND_ALPHA)
         }
     }
 
     private fun stopLongPressSpeeding() {
-        player.playbackSpeed /= gestureController.longPressSpeedingFactor
+        // Reaching the live edge can reset playback to 1x during the gesture.
+        if (player.playbackSpeed == longPressSpeed) {
+            player.playbackSpeed = speedBeforeLongPress
+        }
         gestureController.longPressSpeedingEnabled = false
         gestureController.swipeSpeedDisplay.animate(false, 200, AnimationType.SCALE_AND_ALPHA, 200)
     }
