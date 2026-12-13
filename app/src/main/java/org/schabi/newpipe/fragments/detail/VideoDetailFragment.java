@@ -62,7 +62,6 @@ import org.schabi.newpipe.error.UserAction;
 import org.schabi.newpipe.extractor.InfoItem;
 import org.schabi.newpipe.extractor.NewPipe;
 import org.schabi.newpipe.extractor.StreamingService;
-import org.schabi.newpipe.extractor.exceptions.ContentNotSupportedException;
 import org.schabi.newpipe.extractor.exceptions.ExtractionException;
 import org.schabi.newpipe.extractor.sponsorblock.SponsorBlockAction;
 import org.schabi.newpipe.extractor.sponsorblock.SponsorBlockCategory;
@@ -2138,13 +2137,8 @@ public final class VideoDetailFragment
         }
 
         if (!info.getErrors().isEmpty()) {
-            final java.util.List<Throwable> errors = new java.util.ArrayList<>(info.getErrors());
-            errors.removeIf(error -> error instanceof ContentNotSupportedException
-                    && "Fan pages are not supported".equals(error.getMessage()));
-            if (!errors.isEmpty()) {
-                showSnackBarError(ErrorInfo.fromExtraction(errors, UserAction.REQUESTED_STREAM,
-                        info.getUrl(), info.getServiceId(), true));
-            }
+            showSnackBarError(new ErrorInfo(info.getErrors(), UserAction.REQUESTED_STREAM,
+                    info.getUrl(), info).asWarning());
         }
 
         binding.detailControlsDownload.setVisibility(info.getStreamType() == StreamType.LIVE_STREAM
