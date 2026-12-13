@@ -7,7 +7,6 @@ import kotlinx.parcelize.Parcelize
 import org.schabi.newpipe.extractor.Info
 import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.ServiceList
-import org.schabi.newpipe.ktx.isInterruptedCaused
 import java.io.PrintWriter
 import java.io.StringWriter
 import kotlin.math.min
@@ -34,7 +33,8 @@ class ErrorInfo private constructor(
         request: String,
         @StringRes messageStringId: Int
     ) : this(
-        stackTraces, userAction, serviceName, request, ErrorPresentation(messageStringId), ErrorImpact.ERROR
+        stackTraces, userAction, serviceName, request,
+        ErrorPresentation(messageStringId, RetryPolicy.MANUAL), ErrorImpact.ERROR
     )
 
     private constructor(
@@ -46,7 +46,7 @@ class ErrorInfo private constructor(
         throwableListToStringList(errors), userAction,
         serviceId?.let { getServiceNameFromId(it) } ?: SERVICE_NONE, request,
         ErrorResolver.resolve(errors.firstOrNull(), userAction, serviceId),
-        if (errors.firstOrNull()?.isInterruptedCaused == true) ErrorImpact.SILENT else ErrorImpact.ERROR
+        ErrorImpact.ERROR
     )
 
     // constructors with single throwable

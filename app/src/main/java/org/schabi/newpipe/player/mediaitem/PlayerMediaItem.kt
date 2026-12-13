@@ -42,7 +42,7 @@ data class PlayerMediaItem(
     val streamType: StreamType,
     val isRoundPlayStream: Boolean = false,
     val startAt: Long = 0,
-    val errors: List<Exception> = emptyList(),
+    val errors: List<Throwable> = emptyList(),
     val extras: Extras = Extras.EMPTY,
 ) : Serializable {
 
@@ -51,7 +51,7 @@ data class PlayerMediaItem(
     fun <T> withExtra(key: Extras.Key<T>, value: T?): PlayerMediaItem =
         copy(extras = extras.plus(key, value))
 
-    fun withErrors(newErrors: List<Exception>): PlayerMediaItem = copy(errors = newErrors)
+    fun withErrors(newErrors: List<Throwable>): PlayerMediaItem = copy(errors = newErrors)
 
     override fun equals(other: Any?): Boolean =
         this === other || (other is PlayerMediaItem && uuid == other.uuid)
@@ -87,7 +87,7 @@ data class PlayerMediaItem(
         private var streamType: StreamType = StreamType.NONE
         private var isRoundPlayStream: Boolean = false
         private var startAt: Long = 0
-        private var errors: List<Exception> = emptyList()
+        private var errors: List<Throwable> = emptyList()
         private var extras: Extras = Extras.EMPTY
 
         constructor()
@@ -130,7 +130,7 @@ data class PlayerMediaItem(
 
         fun startAt(value: Long) = apply { startAt = value }
 
-        fun errors(value: List<Exception>) = apply { errors = value }
+        fun errors(value: List<Throwable>) = apply { errors = value }
 
         fun extras(value: Extras) = apply { extras = value }
 

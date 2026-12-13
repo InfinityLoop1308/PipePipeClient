@@ -13,31 +13,6 @@ import org.schabi.newpipe.extractor.exceptions.ReCaptchaException
  */
 object AntiBotHints {
 
-    /** Bound on the cause chain walk, as protection against unusual exception graphs. */
-    private const val MAX_CAUSE_DEPTH = 16
-
-    /**
-     * @return the [AntiBotException] found in [throwable] or its causes, or null if there is none.
-     * Errors often reach the UI wrapped in other exceptions, so the whole chain is searched.
-     */
-    @JvmStatic
-    fun find(throwable: Throwable?): AntiBotException? {
-        var current = throwable
-        var depth = 0
-        while (current != null && depth < MAX_CAUSE_DEPTH) {
-            if (current is AntiBotException) {
-                return current
-            }
-            val cause = current.cause
-            if (cause === current) {
-                return null
-            }
-            current = cause
-            depth++
-        }
-        return null
-    }
-
     @StringRes
     @JvmStatic
     fun hintRes(exception: AntiBotException): Int = when (exception) {

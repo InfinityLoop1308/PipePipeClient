@@ -12,7 +12,6 @@ import com.google.android.exoplayer2.source.MediaSource;
 
 import org.reactivestreams.Subscriber;
 import org.reactivestreams.Subscription;
-import org.schabi.newpipe.extractor.exceptions.ExtractionException;
 import org.schabi.newpipe.player.mediaitem.ExoMediaItems;
 import org.schabi.newpipe.player.mediaitem.ExtractorStreamInfoResolver;
 import org.schabi.newpipe.player.mediaitem.PlayerMediaItem;
@@ -45,7 +44,6 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
 import static org.schabi.newpipe.player.mediasource.FailedMediaSource.MediaSourceResolutionException;
-import static org.schabi.newpipe.player.mediasource.FailedMediaSource.StreamInfoLoadException;
 import static org.schabi.newpipe.player.playqueue.PlayQueue.DEBUG;
 
 public class MediaSourceManager {
@@ -450,20 +448,7 @@ public class MediaSourceManager {
             final long expiration = System.currentTimeMillis()
                     + ServiceHelper.getCacheExpirationMillis(streamInfo.getServiceId());
             return new LoadedMediaSource(source, item, stream, expiration);
-        }).onErrorReturn(throwable -> {
-            // ExtractionException = stream info load failure; IllegalStateException = a resolver
-            // source-build failure (e.g. SABR probe / session creation), thrown by sourceOf. Both are
-            // source errors: keep the real cause so the report says where it came from, and don't
-            // auto-retry them as if they were transient (which would loop on a permanent failure).
-            if (throwable instanceof ExtractionException
-                    || throwable instanceof IllegalStateException) {
-                return FailedMediaSource.of(stream, new StreamInfoLoadException(throwable));
-            }
-            // Non-source related error expected here (e.g. network),
-            // should allow retry shortly after the error.
-            return FailedMediaSource.of(stream, new Exception(throwable),
-                    /*allowRetryIn=*/TimeUnit.MILLISECONDS.convert(3, TimeUnit.SECONDS));
-        });
+        }).onErrorReturn(throwable -> FailedMediaSource.of(stream, throwable));
     }
 
     private void onMediaSourceReceived(@NonNull final PlayerMediaItem item,

@@ -8,19 +8,28 @@ import kotlinx.parcelize.Parcelize
 import org.schabi.newpipe.R
 import org.schabi.newpipe.settings.SettingsActivity
 
+/** AUTOMATIC also permits an explicit retry from the error panel. */
+enum class RetryPolicy { NEVER, MANUAL, AUTOMATIC }
+
 /** Keep resource IDs and action arguments, not localized text, exceptions or callbacks. */
 @Parcelize
 data class ErrorPresentation(
     @StringRes val messageId: Int,
-    val actions: List<ErrorAction> = listOf(ErrorAction.Report, ErrorAction.Retry),
+    val retryPolicy: RetryPolicy,
     val kind: Kind = Kind.OTHER,
     val serviceName: String? = null,
-    val explanation: String? = null
+    val explanation: String? = null,
+    val recovery: ErrorAction.Recovery? = null,
+    val reportable: Boolean = true
 ) : Parcelable {
     enum class Kind { NETWORK, CONTENT, ACCESS, UNSUPPORTED, ENVIRONMENT, ANTI_BOT, OTHER }
 
-    val recovery: ErrorAction.Recovery?
-        get() = actions.firstNotNullOfOrNull { it as? ErrorAction.Recovery }
+    val actions: List<ErrorAction>
+        get() = buildList {
+            if (recovery != null) add(recovery) else if (reportable) add(ErrorAction.Report)
+            if (retryPolicy != RetryPolicy.NEVER) add(ErrorAction.Retry)
+            if (recovery != null && reportable) add(ErrorAction.Report)
+        }
 
     fun getMessage(context: Context): String = if (kind == Kind.ANTI_BOT) {
         context.getString(messageId, serviceName ?: context.getString(R.string.anti_bot_unknown_service))

@@ -2,13 +2,12 @@ package org.schabi.newpipe.error
 
 import androidx.annotation.StringRes
 import org.schabi.newpipe.R
-import org.schabi.newpipe.error.ErrorAction.Report
-import org.schabi.newpipe.error.ErrorAction.Retry
 import org.schabi.newpipe.error.ErrorPresentation.Kind
 import org.schabi.newpipe.extractor.ServiceList
 import org.schabi.newpipe.extractor.exceptions.AccessRestrictedException
 import org.schabi.newpipe.extractor.exceptions.AccountTerminatedException
 import org.schabi.newpipe.extractor.exceptions.AgeRestrictedContentException
+import org.schabi.newpipe.extractor.exceptions.AntiBotException
 import org.schabi.newpipe.extractor.exceptions.AntiBotLoginRequiredException
 import org.schabi.newpipe.extractor.exceptions.ContentNotAvailableException
 import org.schabi.newpipe.extractor.exceptions.ContentNotSupportedException
@@ -30,6 +29,17 @@ import org.schabi.newpipe.ktx.isNetworkRelated
 import org.schabi.newpipe.player.PlayerError
 
 object ErrorResolver {
+    /** Only the failure supplied by the caller determines retry eligibility. */
+    @JvmStatic
+    fun retryPolicy(error: Throwable?): RetryPolicy = when (error) {
+        is NeedLoginException -> RetryPolicy.MANUAL
+        is ContentNotAvailableException, is ContentNotSupportedException,
+        is AccessRestrictedException -> RetryPolicy.NEVER
+        is WebViewUnavailableException ->
+            if (error.isRetryable) RetryPolicy.MANUAL else RetryPolicy.NEVER
+        else -> if (error?.isNetworkRelated == true) RetryPolicy.AUTOMATIC else RetryPolicy.MANUAL
+    }
+
     @JvmStatic
     @JvmOverloads
     fun resolve(
@@ -37,43 +47,36 @@ object ErrorResolver {
         action: UserAction? = null,
         serviceId: Int? = null
     ): ErrorPresentation {
-        AntiBotHints.find(throwable)?.let { block ->
-            val actions = when (block) {
-                is ReCaptchaException -> listOf(ErrorAction.Verify(block.challengeUrl), Retry, Report)
-                is AntiBotLoginRequiredException -> listOf(ErrorAction.Login(block.serviceId), Retry, Report)
-                else -> listOf(Report, Retry)
-            }
-            return ErrorPresentation(
-                AntiBotHints.hintRes(block), actions, Kind.ANTI_BOT, AntiBotHints.serviceName(block)
+        val retry = retryPolicy(throwable)
+        return when (throwable) {
+            is AntiBotException -> ErrorPresentation(
+                AntiBotHints.hintRes(throwable), retry, Kind.ANTI_BOT,
+                serviceName = AntiBotHints.serviceName(throwable),
+                recovery = when (throwable) {
+                    is ReCaptchaException -> ErrorAction.Verify(throwable.challengeUrl)
+                    is AntiBotLoginRequiredException -> ErrorAction.Login(throwable.serviceId)
+                    else -> null
+                }
             )
-        }
-        return when {
-            throwable is AccountTerminatedException -> ErrorPresentation(
-                R.string.account_terminated, emptyList(), Kind.CONTENT,
+            is AccountTerminatedException -> ErrorPresentation(
+                R.string.account_terminated, retry, Kind.CONTENT,
                 serviceName = serviceId?.let { ServiceList.getById(it)?.serviceInfo?.name },
-                explanation = throwable.message?.takeIf { it.isNotEmpty() }
+                explanation = throwable.message?.takeIf { it.isNotEmpty() },
+                reportable = false
             )
-            throwable is ContentNotAvailableException -> ErrorPresentation(
-                contentMessage(throwable), listOf(Report), Kind.CONTENT
-            )
-            throwable is AccessRestrictedException -> ErrorPresentation(
-                accessMessage(throwable),
-                if (throwable is NeedLoginException) listOf(Report, Retry) else listOf(Report),
-                Kind.ACCESS
-            )
-            throwable is ContentNotSupportedException -> ErrorPresentation(
-                R.string.content_not_supported_new, listOf(Report), Kind.UNSUPPORTED
-            )
-            throwable is WebViewUnavailableException -> ErrorPresentation(
-                R.string.webview_unavailable_youtube_hint,
-                if (throwable.isRetryable) listOf(Report, Retry) else listOf(Report),
-                Kind.ENVIRONMENT
-            )
-            throwable is EnvironmentException ->
-                ErrorPresentation(R.string.error_snackbar_message, kind = Kind.ENVIRONMENT)
-            throwable?.isNetworkRelated == true ->
-                ErrorPresentation(R.string.network_error, kind = Kind.NETWORK)
-            else -> ErrorPresentation(message(throwable, action))
+            is ContentNotAvailableException -> ErrorPresentation(contentMessage(throwable), retry, Kind.CONTENT)
+            is AccessRestrictedException -> ErrorPresentation(accessMessage(throwable), retry, Kind.ACCESS)
+            is ContentNotSupportedException ->
+                ErrorPresentation(R.string.content_not_supported_new, retry, Kind.UNSUPPORTED)
+            is WebViewUnavailableException ->
+                ErrorPresentation(R.string.webview_unavailable_youtube_hint, retry, Kind.ENVIRONMENT)
+            is EnvironmentException ->
+                ErrorPresentation(R.string.error_snackbar_message, retry, Kind.ENVIRONMENT)
+            else -> if (throwable?.isNetworkRelated == true) {
+                ErrorPresentation(R.string.network_error, retry, Kind.NETWORK)
+            } else {
+                ErrorPresentation(message(throwable, action), retry)
+            }
         }
     }
 
