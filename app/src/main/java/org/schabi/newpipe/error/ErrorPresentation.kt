@@ -17,7 +17,7 @@ data class ErrorPresentation(
     val serviceName: String? = null,
     val explanation: String? = null
 ) : Parcelable {
-    enum class Kind { NETWORK, CONTENT, ANTI_BOT, OTHER }
+    enum class Kind { NETWORK, CONTENT, ACCESS, UNSUPPORTED, ENVIRONMENT, ANTI_BOT, OTHER }
 
     val recovery: ErrorAction.Recovery?
         get() = actions.firstNotNullOfOrNull { it as? ErrorAction.Recovery }

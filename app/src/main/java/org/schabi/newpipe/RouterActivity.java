@@ -199,7 +199,10 @@ public class RouterActivity extends AppCompatActivity {
     private static void handleError(final Context context, final ErrorInfo errorInfo) {
         final ErrorPresentation.Kind kind = errorInfo.getPresentation().getKind();
         if (errorInfo.getImpact() != ErrorImpact.SILENT) {
-            if (kind == ErrorPresentation.Kind.NETWORK || kind == ErrorPresentation.Kind.CONTENT) {
+            if (kind == ErrorPresentation.Kind.NETWORK
+                    || kind == ErrorPresentation.Kind.CONTENT
+                    || kind == ErrorPresentation.Kind.ACCESS
+                    || kind == ErrorPresentation.Kind.UNSUPPORTED) {
                 Toast.makeText(context, errorInfo.getMessage(context), Toast.LENGTH_LONG).show();
             } else {
                 ErrorUtil.createNotification(context, errorInfo);
