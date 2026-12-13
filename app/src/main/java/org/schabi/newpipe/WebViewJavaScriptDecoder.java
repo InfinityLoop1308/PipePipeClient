@@ -7,6 +7,7 @@ import android.util.Log;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.schabi.newpipe.extractor.exceptions.AntiBotException;
 import org.schabi.newpipe.extractor.exceptions.ParsingException;
 import org.schabi.newpipe.extractor.services.youtube.YoutubeApiDecoder;
 import org.schabi.newpipe.extractor.services.youtube.YoutubeJavaScriptDecoder;
@@ -15,6 +16,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -80,7 +82,7 @@ public final class WebViewJavaScriptDecoder implements YoutubeJavaScriptDecoder 
                     Collections.emptyList());
             Log.i(TAG, "prewarm=" + (SystemClock.elapsedRealtime() - start) + "ms"
                     + " player=" + playerData.getPlayerId());
-        } catch (final ParsingException e) {
+        } catch (final IOException | AntiBotException | ParsingException | RuntimeException e) {
             Log.w(TAG, "Could not prewarm local decoder", e);
         } finally {
             prewarming = false;
@@ -90,7 +92,7 @@ public final class WebViewJavaScriptDecoder implements YoutubeJavaScriptDecoder 
     @Nonnull
     @Override
     public synchronized PlayerData getPlayerData(@Nonnull final String videoId)
-            throws ParsingException {
+            throws IOException, AntiBotException, ParsingException {
         final long start = SystemClock.elapsedRealtime();
         final String cachedPlayerId = preferences.getString("playerId", null);
         final int cachedTimestamp = preferences.getInt("signatureTimestamp", 0);
@@ -104,7 +106,7 @@ public final class WebViewJavaScriptDecoder implements YoutubeJavaScriptDecoder 
         }
         try {
             return refreshPlayerData(videoId, start);
-        } catch (final ParsingException e) {
+        } catch (final IOException | AntiBotException | ParsingException | RuntimeException e) {
             if (!playerOnDisk) {
                 throw e;
             }
@@ -113,7 +115,7 @@ public final class WebViewJavaScriptDecoder implements YoutubeJavaScriptDecoder 
             Log.w(TAG, "Could not refresh player metadata, reusing player " + cachedPlayerId, e);
             try {
                 prepareCachedPlayer(cachedPlayerId);
-            } catch (final ParsingException cachedFailure) {
+            } catch (final IOException | RuntimeException cachedFailure) {
                 cachedFailure.addSuppressed(e);
                 throw cachedFailure;
             }
@@ -122,14 +124,14 @@ public final class WebViewJavaScriptDecoder implements YoutubeJavaScriptDecoder 
         }
     }
 
-    private void prepareCachedPlayer(@Nonnull final String playerId) throws ParsingException {
+    private void prepareCachedPlayer(@Nonnull final String playerId) throws IOException {
         preparedPlayerCode = readFile(playerFile(playerId));
         preparedPlayerId = playerId;
     }
 
     @Nonnull
     private PlayerData refreshPlayerData(@Nonnull final String videoId, final long start)
-            throws ParsingException {
+            throws IOException, AntiBotException, ParsingException {
         try {
             final String playerId = findPlayerId(videoId);
             final File playerFile = playerFile(playerId);
@@ -151,10 +153,8 @@ public final class WebViewJavaScriptDecoder implements YoutubeJavaScriptDecoder 
             logMetadata(start, diskCached ? "disk-refresh" : "network",
                     playerId, playerCode.length());
             return new PlayerData(playerId, signatureTimestamp);
-        } catch (final ParsingException e) {
-            throw e;
-        } catch (final Exception e) {
-            throw new ParsingException("Could not load local player metadata", e);
+        } catch (final NumberFormatException e) {
+            throw new ParsingException("Invalid signature timestamp", e);
         }
     }
 
@@ -170,14 +170,15 @@ public final class WebViewJavaScriptDecoder implements YoutubeJavaScriptDecoder 
      * </p>
      */
     @Nonnull
-    private String findPlayerId(@Nonnull final String videoId) throws ParsingException {
+    private String findPlayerId(@Nonnull final String videoId)
+            throws IOException, AntiBotException, ParsingException {
         final List<String> urls = new ArrayList<>();
         for (final String format : EMBED_URL_FORMATS) {
             urls.add(String.format(format, videoId));
         }
         urls.add(IFRAME_URL);
 
-        ParsingException failure = null;
+        Exception failure = null;
         for (final String url : urls) {
             try {
                 final String body = DownloaderImpl.getInstance().get(url).responseBody();
@@ -186,24 +187,25 @@ public final class WebViewJavaScriptDecoder implements YoutubeJavaScriptDecoder 
                 if (matcher.find()) {
                     return matcher.group(1);
                 }
-                failure = accumulate(failure,
-                        new ParsingException("Could not find YouTube player ID in " + url));
-            } catch (final Exception e) {
-                failure = accumulate(failure, new ParsingException("Could not fetch " + url, e));
+                throw new ParsingException("Could not find YouTube player ID in " + url);
+            } catch (final IOException | AntiBotException | ParsingException | RuntimeException e) {
+                if (failure == null) {
+                    failure = e;
+                } else if (failure != e) {
+                    failure.addSuppressed(e);
+                }
             }
         }
-        throw failure;
-    }
-
-    @Nonnull
-    private static ParsingException accumulate(@Nullable final ParsingException failure,
-                                               @Nonnull final Exception next) {
-        if (failure == null) {
-            return next instanceof ParsingException
-                    ? (ParsingException) next : new ParsingException(next.getMessage(), next);
+        if (failure instanceof IOException) {
+            throw (IOException) failure;
         }
-        failure.addSuppressed(next);
-        return failure;
+        if (failure instanceof AntiBotException) {
+            throw (AntiBotException) failure;
+        }
+        if (failure instanceof RuntimeException) {
+            throw (RuntimeException) failure;
+        }
+        throw (ParsingException) failure;
     }
 
     private File playerFile(final String playerId) {
@@ -221,7 +223,8 @@ public final class WebViewJavaScriptDecoder implements YoutubeJavaScriptDecoder 
     public synchronized YoutubeApiDecoder.BatchDecodeResult decodeBatch(
             @Nonnull final String playerId,
             @Nullable final List<String> signatures,
-            @Nullable final List<String> throttlingParameters) throws ParsingException {
+            @Nullable final List<String> throttlingParameters)
+            throws IOException, AntiBotException, ParsingException {
         ensureReady();
         final JSONObject request = new JSONObject();
         final JSONArray requests = new JSONArray();
@@ -258,7 +261,7 @@ public final class WebViewJavaScriptDecoder implements YoutubeJavaScriptDecoder 
                     + " local=" + localMs + "ms");
 
             return local;
-        } catch (final ParsingException e) {
+        } catch (final IOException | AntiBotException | ParsingException | RuntimeException e) {
             Log.e(TAG, "decode failed for player=" + playerId, e);
             throw e;
         } catch (final Exception e) {
@@ -347,28 +350,24 @@ public final class WebViewJavaScriptDecoder implements YoutubeJavaScriptDecoder 
         }
     }
 
-    private String fetchPlayer(final String playerId) throws ParsingException {
-        try {
-            return DownloaderImpl.getInstance().get(String.format(PLAYER_URL, playerId))
-                    .responseBody();
-        } catch (final Exception e) {
-            throw new ParsingException("Could not fetch YouTube player", e);
-        }
+    private String fetchPlayer(final String playerId) throws IOException, AntiBotException {
+        return DownloaderImpl.getInstance().get(String.format(PLAYER_URL, playerId))
+                .responseBody();
     }
 
     private String fetchAndCachePlayer(final String playerId, final File playerFile)
-            throws ParsingException {
+            throws IOException, AntiBotException {
         final String playerCode = fetchPlayer(playerId);
         final File temporaryFile = new File(playerFile.getPath() + ".tmp");
         try (FileOutputStream output = new FileOutputStream(temporaryFile)) {
             output.write(playerCode.getBytes(StandardCharsets.UTF_8));
-        } catch (final Exception e) {
+        } catch (final IOException | RuntimeException e) {
             temporaryFile.delete();
-            throw new ParsingException("Could not cache YouTube player", e);
+            throw e;
         }
         if (!temporaryFile.renameTo(playerFile)) {
             temporaryFile.delete();
-            throw new ParsingException("Could not replace cached YouTube player");
+            throw new IOException("Could not replace cached YouTube player");
         }
         final File[] files = context.getFilesDir().listFiles();
         if (files != null) {
@@ -382,7 +381,7 @@ public final class WebViewJavaScriptDecoder implements YoutubeJavaScriptDecoder 
         return playerCode;
     }
 
-    private static String readFile(final File file) throws ParsingException {
+    private static String readFile(final File file) throws IOException {
         try (FileInputStream input = new FileInputStream(file);
              ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             final byte[] buffer = new byte[8192];
@@ -391,8 +390,6 @@ public final class WebViewJavaScriptDecoder implements YoutubeJavaScriptDecoder 
                 output.write(buffer, 0, read);
             }
             return output.toString(StandardCharsets.UTF_8.name());
-        } catch (final Exception e) {
-            throw new ParsingException("Could not read cached YouTube player", e);
         }
     }
 
