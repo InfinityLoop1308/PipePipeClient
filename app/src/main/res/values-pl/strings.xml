@@ -1277,4 +1277,10 @@
 <string name="plugin_revoked_reason">Wycofano przez opiekunów repozytorium: %1$s. Odinstaluj.</string>
 <string name="youtube_drc_title">Stabilna głośność (DRC)</string>
 <string name="youtube_drc_summary">Zmniejsza różnice między cichymi a głośnymi dźwiękami. Dostępne tylko w przypadku niektórych filmów z YouTube.</string>
+<string name="feed_use_dedicated_fetch_method_title">Włącz kanał RSS dla YouTube</string>
+<string name="feed_use_dedicated_fetch_method_summary">Pobiera najnowsze filmy, transmisje na żywo i shorts kanału za pośrednictwem jego kanału RSS. Jest szybsza niż domyślna metoda.</string>
+<string name="plugin_token_title">Token dostępu</string>
+<string name="plugin_token_summary">Wprowadź token dostępu dostarczony przez usługę.</string>
+<string name="feed_check_livestreams_title">Sprawdzaj transmisje na żywo podczas aktualizacji kanału</string>
+<string name="feed_check_livestreams_summary">Ładuje także kartę Na żywo w usługach, które nie korzystają z RSS. Ostrzeżenie: podwaja to czas ładowania i zwiększa ryzyko zablokowania przez usługę.</string>
 </resources>

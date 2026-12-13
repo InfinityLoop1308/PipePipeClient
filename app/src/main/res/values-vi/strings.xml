@@ -1304,4 +1304,10 @@ nSự khác biệt giữa hai loại này là cái nào nhanh thường thiếu 
 <string name="plugin_revoked_reason">Đã bị người duy trì kho lưu trữ thu hồi: %1$s. Hãy gỡ cài đặt.</string>
 <string name="youtube_drc_title">Âm lượng ổn định (DRC)</string>
 <string name="youtube_drc_summary">Giảm sự chênh lệch giữa âm thanh nhỏ và lớn. Chỉ khả dụng cho một số video YouTube.</string>
+<string name="feed_use_dedicated_fetch_method_title">Bật nguồn cấp RSS cho YouTube</string>
+<string name="feed_use_dedicated_fetch_method_summary">Tải các video gần đây, luồng trực tiếp và Shorts của kênh thông qua nguồn cấp RSS. Nhanh hơn phương thức mặc định.</string>
+<string name="plugin_token_title">Mã truy cập</string>
+<string name="plugin_token_summary">Nhập mã truy cập do dịch vụ cung cấp.</string>
+<string name="feed_check_livestreams_title">Kiểm tra luồng trực tiếp khi cập nhật nguồn cấp</string>
+<string name="feed_check_livestreams_summary">Cũng tải tab Live đối với các dịch vụ không sử dụng RSS. Cảnh báo: Việc này làm tăng gấp đôi thời gian tải và làm tăng nguy cơ bị dịch vụ chặn.</string>
 </resources>

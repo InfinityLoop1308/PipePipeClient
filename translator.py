@@ -61,7 +61,7 @@ class Translator:
     def translate(self, content, language):
         extra_note = ""
         response = self.client.chat.completions.create(
-            model="gemini-3.8-flash",
+            model="claude-haiku-5-5",
             response_format={"type": "json_object"},
             messages=[
                 {

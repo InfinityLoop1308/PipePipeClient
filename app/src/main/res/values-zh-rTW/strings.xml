@@ -1255,4 +1255,6 @@
 <string name="plugin_revoked_reason">已由儲存庫維護者撤回：%1$s。請將其解除安裝。</string>
 <string name="feed_check_livestreams_title">更新 Feed 時同時檢查直播</string>
 <string name="feed_check_livestreams_summary">對不使用 RSS 的服務額外載入頻道的直播分頁。警告：這會使載入時間加倍，也更容易觸發平台風控。</string>
+<string name="plugin_token_title">存取權杖</string>
+<string name="plugin_token_summary">請輸入服務提供的存取權杖。</string>
 </resources>

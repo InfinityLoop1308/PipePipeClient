@@ -1249,4 +1249,10 @@
 <string name="plugin_revoked_reason">Von den Repository-Maintainern zurückgezogen: %1$s. Deinstallieren.</string>
 <string name="youtube_drc_title">Stabile Lautstärke (DRC)</string>
 <string name="youtube_drc_summary">Verringert Unterschiede zwischen leisen und lauten Tönen. Nur für einige YouTube-Videos verfügbar.</string>
+<string name="feed_use_dedicated_fetch_method_title">RSS-Feed für YouTube aktivieren</string>
+<string name="feed_use_dedicated_fetch_method_summary">Ruft aktuelle Videos, Livestreams und Shorts eines Kanals über dessen RSS-Feed ab. Schneller als die Standardmethode.</string>
+<string name="plugin_token_title">Zugriffstoken</string>
+<string name="plugin_token_summary">Geben Sie das vom Dienst bereitgestellte Zugriffstoken ein.</string>
+<string name="feed_check_livestreams_title">Beim Aktualisieren des Feeds auf Livestreams prüfen</string>
+<string name="feed_check_livestreams_summary">Lädt zusätzlich den Live-Tab für Dienste, die kein RSS verwenden. Warnung: Dies verdoppelt die Ladezeit und erhöht das Risiko, vom Dienst blockiert zu werden.</string>
 </resources>

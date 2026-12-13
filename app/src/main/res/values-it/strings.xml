@@ -1191,4 +1191,10 @@
 <string name="plugin_revoked_reason">Revocato dai manutentori del repository: %1$s. Disinstallalo.</string>
 <string name="youtube_drc_title">Volume stabile (DRC)</string>
 <string name="youtube_drc_summary">Riduce le differenze tra suoni deboli e forti. Disponibile solo per alcuni video di YouTube.</string>
+<string name="feed_use_dedicated_fetch_method_title">Abilita feed RSS per YouTube</string>
+<string name="feed_use_dedicated_fetch_method_summary">Recupera video recenti, dirette e shorts di un canale tramite il suo feed RSS. Più veloce del metodo predefinito.</string>
+<string name="plugin_token_title">Token di accesso</string>
+<string name="plugin_token_summary">Inserisci il token di accesso fornito dal servizio.</string>
+<string name="feed_check_livestreams_title">Controlla le dirette durante l\'aggiornamento del feed</string>
+<string name="feed_check_livestreams_summary">Carica anche la scheda Live per i servizi che non usano RSS. Attenzione: questo raddoppia il tempo di caricamento e aumenta il rischio di essere bloccati dal servizio.</string>
 </resources>

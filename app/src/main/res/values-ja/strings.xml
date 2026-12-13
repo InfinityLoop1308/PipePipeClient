@@ -1220,4 +1220,10 @@
 <string name="plugin_revoked_reason">リポジトリのメンテナーによって取り下げられました: %1$s。アンインストールしてください。</string>
 <string name="youtube_drc_title">安定した音量 (DRC)</string>
 <string name="youtube_drc_summary">小さい音と大きい音の差を抑えます。一部のYouTube動画でのみ利用可能です。</string>
+<string name="feed_use_dedicated_fetch_method_title">YouTubeのRSSフィードを有効にする</string>
+<string name="feed_use_dedicated_fetch_method_summary">RSSフィードを介して、チャンネルの最新動画、ライブ配信、ショートを取得します。デフォルトの方法より高速です。</string>
+<string name="plugin_token_title">アクセストークン</string>
+<string name="plugin_token_summary">サービスから提供されたアクセストークンを入力してください。</string>
+<string name="feed_check_livestreams_title">フィードを更新するときにライブ配信を確認する</string>
+<string name="feed_check_livestreams_summary">RSSを使用しないサービスのために、ライブタブも読み込みます。警告: これにより読み込み時間が2倍になり、サービスによるブロックのリスクが高まります。</string>
 </resources>
