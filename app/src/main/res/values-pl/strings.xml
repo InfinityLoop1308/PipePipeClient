@@ -481,8 +481,6 @@
 <string name="feed_use_dedicated_fetch_method_help_text">Czy uważasz, że ładowanie kanałów jest zbyt powolne\\? Jeśli tak, spróbuj włączyć szybkie ładowanie (możesz je zmienić w ustawieniach lub naciskając przycisk poniżej).    NewPipe oferuje dwie strategie ładowania kanału:  • Pobieranie całego kanału subskrypcji, co jest powolne, ale kompletne.  • Korzystanie z dedykowanego punktu końcowego usługi, co jest szybkie, ale zwykle nie jest kompletne.    Różnica między nimi polega na tym, że w szybkim zwykle brakuje pewnych informacji, takich jak czas trwania lub typ pozycji (nie można odróżnić wideo na żywo od zwykłych), i może zwrócić mniej pozycji.    YouTube jest przykładem usługi, która oferuje tę szybką metodę z kanałem RSS.    Tak więc wybór sprowadza się do tego, co wolisz: szybkość czy precyzyjne informacje.</string>
 <string name="feed_use_dedicated_fetch_method_disable_button">Wyłącz tryb szybki</string>
 <string name="feed_use_dedicated_fetch_method_enable_button">Włącz tryb szybki</string>
-<string name="feed_use_dedicated_fetch_method_summary">Dostępne w niektórych usługach. Jest zwykle znacznie szybsze, ale może zwrócić ograniczoną liczbę pozycji i często niekompletne informacje (np. brak czasu trwania, typu pozycji, statusu na żywo)</string>
-<string name="feed_use_dedicated_fetch_method_title">Pobieraj z dedykowanego kanału, jeśli jest dostępny</string>
 <string name="feed_update_threshold_option_always_update">Zawsze aktualizuj</string>
 <string name="feed_update_threshold_summary">Czas od ostatniej aktualizacji, zanim subskrypcja zostanie uznana za nieaktualną — %s</string>
 <string name="feed_update_threshold_title">Próg aktualizacji kanału</string>

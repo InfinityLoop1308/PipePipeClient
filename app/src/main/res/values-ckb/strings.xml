@@ -219,7 +219,6 @@
     <string name="watch_history_states_deleted">شوێنی کارپێکراوەکان سڕانەوە</string>
     <string name="app_update_notification_channel_description">پەیامەکانی وەشانە نوێیەکانی نیوپایپ</string>
     <string name="notification_channel_description">پەیامەکانی لێدەری نیوپایپ</string>
-    <string name="feed_use_dedicated_fetch_method_summary">لەهەندێ خزمەتگوزاریدا بەردەستە، بەزۆری خێراترینە بەڵام ڕەنگە هەندێک لە بابەتەکان زانیارییەکانیان ناتەواو بێت (وەک نەبوونی ماوە، جۆری بابەت ، نەبوونی پەخش)</string>
     <plurals name="seconds">
         <item quantity="one">%d چرکە</item>
         <item quantity="other">%d چرکان</item>
@@ -353,7 +352,6 @@
     <string name="playback_reset">ڕێکخستنەوە</string>
     <string name="export_data_title">هەناردە کردنی داتابه‌یس</string>
     <string name="dark_theme_title">تاریک</string>
-    <string name="feed_use_dedicated_fetch_method_title">تێکەڵکردن لە فییدی تەرخانکراوەوە کاتێ بەردەست بوو</string>
     <string name="download_failed">ناتوانرێت داببه‌زێنرێت</string>
     <string name="error_connect_host">ناتوانرێت بە ڕاژەكه‌وە پەیوەست ببیت</string>
     <string name="detail_thumbnail_view_description">لێدانی ڤیدیۆ، مه‌ودا:</string>

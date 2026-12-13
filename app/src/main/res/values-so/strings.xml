@@ -432,8 +432,6 @@
 \nSidaa darteed dookhu wuxuu ku xidhanyahay kolba kaad rabto: adeeg dagdag ah ama wax saxan oo dhamaystiran.</string>
     <string name="feed_use_dedicated_fetch_method_disable_button">Xidh qaabka dagdaga</string>
     <string name="feed_use_dedicated_fetch_method_enable_button">Fur qaabka dagdaga ah</string>
-    <string name="feed_use_dedicated_fetch_method_summary">Laga heli karo adeegyada qaar, inta badana wuu ka dagdag badanyahay laakiin wuu ka natiijooyin yar yahay inta badana xogtu ma dhamaystirna (tusaale intuu shaygu soconayo ma tusayo, nooca shayga sidoo kale, mana sheegayo inuu muuqaalku toos yahay)</string>
-    <string name="feed_use_dedicated_fetch_method_title">Qaabka dagdaga ah</string>
     <string name="feed_update_threshold_option_always_update">Marwalba cusboonaysii</string>
     <string name="feed_update_threshold_summary">Wakhtiga cusboonaysiinta udambaysa ee bandhigga, ka hor intaan rukunka laga sooqaadin mid duug ah — %s</string>
     <string name="feed_update_threshold_title">Xadka cusboonaysiinta</string>

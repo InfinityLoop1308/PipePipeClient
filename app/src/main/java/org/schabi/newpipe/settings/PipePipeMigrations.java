@@ -80,6 +80,16 @@ public final class PipePipeMigrations {
         }
     };
 
+    public static final Migration MIGRATION_8_9 = new Migration(8, 9) {
+        @Override
+        protected void migrate(final Context context, final SharedPreferences preferences) {
+            preferences.edit()
+                    .putBoolean(context.getString(R.string.feed_use_dedicated_fetch_method_key),
+                            true)
+                    .apply();
+        }
+    };
+
     private static final Migration[] PIPEPIPE_MIGRATIONS = {
             MIGRATION_0_1,
             MIGRATION_1_2,
@@ -89,9 +99,10 @@ public final class PipePipeMigrations {
             MIGRATION_5_6,
             MIGRATION_6_7,
             MIGRATION_7_8,
+            MIGRATION_8_9,
     };
 
-    public static final int VERSION = 8;
+    public static final int VERSION = 9;
 
     public static void initMigrations(final Context context, final boolean isFirstRun) {
         final SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);

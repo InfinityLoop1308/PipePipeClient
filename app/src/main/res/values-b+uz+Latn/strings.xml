@@ -319,8 +319,6 @@
 \nShunday qilib, tanlov siz afzal ko\'rgan narsaga bog\'liq: tezlik yoki aniq ma\'lumot.</string>
     <string name="feed_use_dedicated_fetch_method_disable_button">Tez rejimni o\'chirish</string>
     <string name="feed_use_dedicated_fetch_method_enable_button">Tez rejimni yoqish</string>
-    <string name="feed_use_dedicated_fetch_method_summary">Ba\'zi xizmatlarda mavjud bo\'lib, u tezroq bo\'ladi, lekin cheklangan miqdordagi narsalar va ko\'pincha to\'liq bo\'lmagan ma\'lumotlarni qaytarishi mumkin (masalan, davomiyligi, element turi, jonli holatda bo\'lmagan).</string>
-    <string name="feed_use_dedicated_fetch_method_title">Agar mavjud bo\'lsa, maxsus lentadan oling</string>
     <string name="feed_update_threshold_option_always_update">Har doim yangilab turish</string>
     <string name="feed_update_threshold_summary">Obunadan oldingi, so\'nggi yangilanishdan keyingi vaqt eskirgan hisoblanadi - %s</string>
     <string name="feed_update_threshold_title">Tasmani yangilash chegarasi</string>

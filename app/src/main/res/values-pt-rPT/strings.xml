@@ -424,7 +424,6 @@
     <string name="feed_use_dedicated_fetch_method_enable_button">Ativar modo rápido</string>
     <string name="detail_sub_channel_thumbnail_view_description">Miniatura do avatar do canal</string>
     <string name="popup_player">Reprodutor \'popup\'</string>
-    <string name="feed_use_dedicated_fetch_method_summary">Disponível em alguns serviços, é geralmente muito mais rápido, mas pode devolver uma quantidade limitada de itens e muitas vezes informações incompletas (por exemplo, sem duração, tipo de item, sem estado ativo)</string>
     <string name="watch_history_states_deleted">Posições de reprodução removidas</string>
     <string name="downloads_storage_ask_title">Perguntar para onde transferir</string>
     <string name="show_info">Mostrar informação</string>
@@ -433,7 +432,6 @@
     <string name="checksum">Checksum</string>
     <string name="enable_playback_resume_summary">Restaurar última posição de reprodução</string>
     <string name="minimize_on_exit_popup_description">Ativar reprodutor \'popup\'</string>
-    <string name="feed_use_dedicated_fetch_method_title">Se possível, obter de uma fonte dedicada</string>
     <string name="feed_group_dialog_select_subscriptions">Selecionar subscrições</string>
     <string name="playlist_add_stream_success">Adicionado à lista de reprodução</string>
     <string name="choose_instance_prompt">Escolha uma instância</string>

@@ -21,10 +21,12 @@ import org.schabi.newpipe.extractor.feed.FeedInfo
 import org.schabi.newpipe.extractor.ListInfo
 import org.schabi.newpipe.extractor.exceptions.ContentNotAvailableException
 import org.schabi.newpipe.extractor.exceptions.ContentNotSupportedException
+import org.schabi.newpipe.extractor.linkhandler.ChannelTabs
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import org.schabi.newpipe.local.feed.FeedDatabaseManager
 import org.schabi.newpipe.local.subscription.SubscriptionManager
 import org.schabi.newpipe.util.ExtractorHelper.getChannelInfo
+import org.schabi.newpipe.util.ExtractorHelper.getChannelTab
 import org.schabi.newpipe.util.ExtractorHelper.getMoreChannelItems
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
@@ -74,6 +76,11 @@ class FeedLoadManager(private val context: Context) {
         val defaultSharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         val useFeedExtractor = defaultSharedPreferences.getBoolean(
             context.getString(R.string.feed_use_dedicated_fetch_method_key),
+            true
+        )
+
+        val checkLivestreams = defaultSharedPreferences.getBoolean(
+            context.getString(R.string.feed_check_livestreams_key),
             false
         )
 
@@ -180,7 +187,7 @@ class FeedLoadManager(private val context: Context) {
                                     errors.addAll(channelInfo.errors)
                                     originalInfo = channelInfo
 
-                                    streams = if (channelInfo.relatedItems.isEmpty() && channelInfo.nextPage != null) {
+                                    val videos = if (channelInfo.relatedItems.isEmpty() && channelInfo.nextPage != null) {
                                         val infoItemsPage = getMoreChannelItems(
                                             subscriptionEntity.serviceId,
                                             subscriptionEntity.url, channelInfo.nextPage
@@ -190,6 +197,22 @@ class FeedLoadManager(private val context: Context) {
                                         infoItemsPage.items
                                     } else {
                                         channelInfo.relatedItems
+                                    }
+                                    streams = videos
+                                    if (checkLivestreams) {
+                                        channelInfo.tabs.firstOrNull {
+                                            it.contentFilters.firstOrNull()?.name == ChannelTabs.LIVESTREAMS
+                                        }?.let { tab ->
+                                            val liveInfo = getChannelTab(channelInfo.serviceId, tab, true)
+                                                .doOnError { errors.add(it) }
+                                                .onErrorComplete()
+                                                .blockingGet()
+                                            if (liveInfo != null) {
+                                                errors.addAll(liveInfo.errors)
+                                                val liveItems = liveInfo.relatedItems.filterIsInstance<StreamInfoItem>()
+                                                streams = (videos + liveItems).distinctBy { it.url }
+                                            }
+                                        }
                                     }
                                 }
                                 streams = streams?.filterNot { it.isRoundPlayStream || (filterFutureItems && it.uploadDate != null && it.uploadDate!!.offsetDateTime().isAfter(OffsetDateTime.now())) }

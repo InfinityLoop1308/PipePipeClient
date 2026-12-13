@@ -366,8 +366,6 @@
 \nShpresojmë se do të mbështetet në një version të ardhshëm.</string>
     <string name="feed_use_dedicated_fetch_method_disable_button">Çaktivizo</string>
     <string name="feed_use_dedicated_fetch_method_enable_button">Aktivizo modalitetin e shpejtë</string>
-    <string name="feed_use_dedicated_fetch_method_summary">E disponueshme në disa shërbime, zakonisht është shumë më e shpejtë por mund të kthejë një numër të limituar objektesh dhe shpesh informacion të paplotë (psh. pa kohëzgjatje, lloj objekti, status në kohë reale)</string>
-    <string name="feed_use_dedicated_fetch_method_title">Merr nga një listë e dedikuar kur është e mundur</string>
     <string name="feed_update_threshold_option_always_update">Përditëso gjithnjë</string>
     <string name="feed_update_threshold_summary">Koha pas një përditësimi të fundit para se një abonim të konsiderohet i vjetëruar — %s</string>
     <string name="feed_update_threshold_title">Pragu i përditësimit të listës</string>

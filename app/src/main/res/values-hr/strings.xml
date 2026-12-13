@@ -463,7 +463,6 @@
     <string name="notification_actions_at_most_three">U kompaktnom prikazu obavijesti mogu se odabrati najviše 3 radnje!</string>
     <string name="video_detail_by">Od %s</string>
     <string name="detail_sub_channel_thumbnail_view_description">Minijatura avatara kanala</string>
-    <string name="feed_use_dedicated_fetch_method_title">Dohvati iz određenog feeda kad je dostupno</string>
     <string name="feed_update_threshold_summary">Vrijeme nakon zadnjeg aktualiziranja prije nego što se pretplata smatra zastarjelom – %s</string>
     <string name="feed_update_threshold_title">Prag aktualiziranja feedova</string>
     <string name="settings_category_feed_title">Feed</string>
@@ -529,7 +528,6 @@
     <string name="show_original_time_ago_title">Prikaži izvorno vrijeme elemenata</string>
     <string name="downloads_storage_use_saf_summary">„Okvir za pristup spremištu” omogućuje preuzimanje na SD karticu</string>
     <string name="show_original_time_ago_summary">Izvorni tekstovi usluga bit će vidljivi u elementima prijenosa</string>
-    <string name="feed_use_dedicated_fetch_method_summary">Dostupno je u nekim uslugama. Obično je puno brže, ali može dohvatiti ograničenu količinu stavki i često nepotpune podatke (npr. bez trajanja, vrste stavke, bez stanja uživo)</string>
     <string name="feed_use_dedicated_fetch_method_help_text">Mislite li da je učitavanje feeda prespor\? Ako je to slučaj, pokušajte omogućiti brzo učitavanje (možete ga promijeniti u postavkama ili pritiskom na donji gumb).
 \n
 \nNewPipe nudi dvije strategije ulaganja feeda:

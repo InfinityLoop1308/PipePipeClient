@@ -473,8 +473,6 @@
 <string name="feed_load_error_account_info">Impossibile caricare il feed per \'%s\'.</string>
 <string name="feed_load_error_terminated_new">L\'account dell\'autore è stato terminato.\nPipePipe non sarà in grado di caricare questo feed in futuro.\nVuoi annullare l\'abbonamento a questo canale?</string>
 <string name="feed_load_error_fast_unknown">La modalità feed veloce non fornisce ulteriori informazioni su questo.</string>
-<string name="feed_use_dedicated_fetch_method_title">Scarica dal feed dedicato quando disponibile</string>
-<string name="feed_use_dedicated_fetch_method_summary">Disponibile in alcuni servizi, è generalmente molto più veloce ma può restituire un numero limitato di elementi e informazioni spesso incomplete (es. nessuna durata, tipo di elemento, nessun live status)</string>
 <string name="feed_use_dedicated_fetch_method_enable_button">Abilita modalità veloce</string>
 <string name="feed_use_dedicated_fetch_method_disable_button">Disabilita modalità veloce</string>
 <string name="feed_use_dedicated_fetch_method_help_text_new">Pensi che il caricamento del feed sia troppo lento\? Se sì, prova ad abilitare il caricamento veloce (puoi cambiarlo nelle impostazioni o premendo il pulsante qui sotto).

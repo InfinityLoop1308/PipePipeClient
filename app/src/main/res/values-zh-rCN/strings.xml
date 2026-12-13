@@ -583,8 +583,8 @@
 <string name="feed_load_error_account_info">无法加载“%s”的推送</string>
 <string name="feed_load_error_terminated_new">作者的帐户已被终止。\nPipePipe 以后将无法加载此推送。\n您要取消订阅此频道吗？</string>
 <string name="feed_load_error_fast_unknown">快速推送模式不提供更多信息。</string>
-<string name="feed_use_dedicated_fetch_method_title">可用时从专用推送中获取</string>
-<string name="feed_use_dedicated_fetch_method_summary">在某些服务中可用，通常要快得多，但可能会返回有限数量的项目和通常不完整的信息（例如，没有持续时间、项目类型、没有直播状态）</string>
+<string name="feed_use_dedicated_fetch_method_title">为 YouTube 启用 RSS feed</string>
+<string name="feed_use_dedicated_fetch_method_summary">通过 RSS feed 返回频道近期的视频、直播和短视频，速度更快</string>
 <string name="feed_use_dedicated_fetch_method_enable_button">开启快速模式</string>
 <string name="feed_use_dedicated_fetch_method_disable_button">关闭快速模式</string>
 <string name="feed_use_dedicated_fetch_method_help_text_new">您是否认为推送加载太慢\？如果是这样，请尝试启用快速加载（您可以在设置中更改或点击下方按钮）。
@@ -1299,4 +1299,6 @@
 <string name="sponsor_block_download_chapters_summary">在下载的 YouTube 视频（MP4 和 WebM）中将 SponsorBlock 片段标记为章节</string>
 <string name="plugin_revoked">已被仓库维护者撤回。请卸载它。</string>
 <string name="plugin_revoked_reason">已被仓库维护者撤回：%1$s。请卸载它。</string>
+<string name="feed_check_livestreams_title">更新推送时同时检查直播</string>
+<string name="feed_check_livestreams_summary">对不使用 RSS 的服务额外加载频道的直播标签页。警告：这会使加载时间翻倍，也更容易触发平台风控。</string>
 </resources>

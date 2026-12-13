@@ -148,6 +148,28 @@
 
     <PreferenceCategory
             android:layout="@layout/settings_category_header_layout"
+            android:title="@string/settings_category_feed_title"
+            app:singleLineTitle="false"
+            app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+                android:defaultValue="true"
+                android:key="@string/feed_use_dedicated_fetch_method_key"
+                android:summary="@string/feed_use_dedicated_fetch_method_summary"
+                android:title="@string/feed_use_dedicated_fetch_method_title"
+                app:singleLineTitle="false"
+                app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+                android:defaultValue="false"
+                android:key="@string/feed_check_livestreams_key"
+                android:summary="@string/feed_check_livestreams_summary"
+                android:title="@string/feed_check_livestreams_title"
+                app:singleLineTitle="false"
+                app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+            android:layout="@layout/settings_category_header_layout"
             android:title="@string/settings_category_behavior_title"
             app:singleLineTitle="false"
             app:iconSpaceReserved="false">
@@ -182,14 +204,6 @@
                 android:key="@string/remember_search_filters_key"
                 android:summary="@string/remember_search_filters_summary"
                 android:title="@string/remember_search_filters_title"
-                app:singleLineTitle="false"
-                app:iconSpaceReserved="false" />
-
-        <SwitchPreferenceCompat
-                android:defaultValue="false"
-                android:key="@string/feed_use_dedicated_fetch_method_key"
-                android:summary="@string/feed_use_dedicated_fetch_method_summary"
-                android:title="@string/feed_use_dedicated_fetch_method_title"
                 app:singleLineTitle="false"
                 app:iconSpaceReserved="false" />
 

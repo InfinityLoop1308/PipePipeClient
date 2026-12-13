@@ -323,7 +323,6 @@
     <string name="start_here_on_background">পটভূমিতে প্লে শুরু করো</string>
     <string name="app_description">অ্যান্ড্রয়েডে মুক্তভাবে ও সহজে প্রচার দেখার অ্যাপ।</string>
     <string name="export_data_summary">ইতিহাস, সদস্যতা, চালুতালিকা এবং পছন্দসমূহ রপ্তানি করুন</string>
-    <string name="feed_use_dedicated_fetch_method_title">উপলব্ধ হলে আলাদা ফিড থেকে এনো</string>
     <string name="error_http_no_content">সার্ভার ডেটা পাঠায় না</string>
     <string name="error_connect_host">সার্ভারে সংযোগ করা যাচ্ছে না</string>
     <string name="import_title">আমদানি</string>

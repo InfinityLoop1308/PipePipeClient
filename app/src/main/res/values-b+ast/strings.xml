@@ -277,8 +277,6 @@
 \nPolo que tu escueyes según lo que prefieras, si velocidá o información precisa.</string>
     <string name="feed_use_dedicated_fetch_method_disable_button">Desactivar el mou rápidu</string>
     <string name="feed_use_dedicated_fetch_method_enable_button">Activar el mou rápidu</string>
-    <string name="feed_use_dedicated_fetch_method_summary">Disponible en dalgunos preseos, suel ser muncho más rápido mas podría devolver un númberu llendáu d\'elementos y davezu información completa (por exemplu, falta de la duración, el tipu d\'elementu o l\'estáu de la tresmisión).</string>
-    <string name="feed_use_dedicated_fetch_method_title">Dir en cata de feeds dedicaos cuando seya posible</string>
     <string name="feed_update_threshold_option_always_update">Anovar siempres</string>
     <string name="feed_update_threshold_summary">Tiempu que tarda (dende l\'últimu anovamientu) en considerase una soscripción ensin anovar — %s</string>
     <string name="feed_update_threshold_title">Llende del anovamientu del feed</string>

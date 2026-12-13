@@ -468,8 +468,6 @@
 \nВибір за вами: швидкість або точність.</string>
     <string name="feed_use_dedicated_fetch_method_disable_button">Звичайний режим</string>
     <string name="feed_use_dedicated_fetch_method_enable_button">Швидкий режим</string>
-    <string name="feed_use_dedicated_fetch_method_summary">Доступно для деяких служб, швидке, але може повертати не весь вміст каналу і часто неповну інформацію (тривалість, тип елемента, статус трансляції)</string>
-    <string name="feed_use_dedicated_fetch_method_title">Оновлення з RSS, коли воно є</string>
     <string name="feed_update_threshold_option_always_update">Оновлювати постійно</string>
     <string name="feed_update_threshold_summary">Період актуальності підписок після поновлення — %s</string>
     <string name="feed_update_threshold_title">Поріг оновлення підписок</string>

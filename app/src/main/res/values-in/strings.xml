@@ -446,7 +446,6 @@
     <string name="feed_update_threshold_title">Rentang pembaruan langganan</string>
     <string name="feed_update_threshold_summary">Waktu setelah pembaruan terakhir sebelum langganan dianggap kedaluwarsa — %s</string>
     <string name="feed_update_threshold_option_always_update">Selalu perbarui</string>
-    <string name="feed_use_dedicated_fetch_method_summary">Tersedia pada beberapa layanan, biasanya lebih cepat tetapi memperbarui lebih sedikit item dan sering kali dengan informasi yang tidak lengkap (mis. tanpa durasi, tanpa tipe item, tanpa status live)</string>
     <string name="feed_use_dedicated_fetch_method_enable_button">Aktifkan mode cepat</string>
     <string name="feed_use_dedicated_fetch_method_disable_button">Nonaktifkan mode cepat</string>
     <string name="infinite_videos">∞ video</string>
@@ -454,7 +453,6 @@
     <string name="artists">Artis</string>
     <string name="albums">Album</string>
     <string name="songs">Lagu</string>
-    <string name="feed_use_dedicated_fetch_method_title">Ambil dari langganan aslinya jika tersedia</string>
     <string name="remove_watched_popup_title">Buang video yang sudah ditonton\?</string>
     <string name="remove_watched">Buang ditonton</string>
     <string name="restricted_video">Video ini dibatasi usia.

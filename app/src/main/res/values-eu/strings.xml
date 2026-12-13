@@ -438,8 +438,6 @@
 \nBeraz aukerak zure nahietara murrizten dira: abiadura edo informazio zehatza.</string>
     <string name="feed_use_dedicated_fetch_method_disable_button">Desgaitu modu azkarra</string>
     <string name="feed_use_dedicated_fetch_method_enable_button">Gaitu modu azkarra</string>
-    <string name="feed_use_dedicated_fetch_method_summary">Zenbait zerbitzuetan eskuragarri, normalean askoz azkarragoa da, baina elementu kopuru mugatua eta osatu gabeko informazioa itzuli dezake (adib. iraupenik ez, elementu mota, zuzeneko egoera)</string>
-    <string name="feed_use_dedicated_fetch_method_title">Eskuratu jario dedikatutik eskuragarri dagoenean</string>
     <string name="feed_update_threshold_option_always_update">Eguneratu beti</string>
     <string name="feed_update_threshold_summary">Pasatzen den denbora harpidetza bat zaharkituta dagoela kontuan hartzen den arte — %s</string>
     <string name="feed_update_threshold_title">Jarioaren eguneratze atalasea</string>

@@ -397,8 +397,6 @@
     <string name="error_unable_to_load_comments">Det gick inte att läsa in kommentarerna</string>
     <string name="feed_use_dedicated_fetch_method_disable_button">Inaktivera snabbläge</string>
     <string name="feed_use_dedicated_fetch_method_enable_button">Aktivera snabbläge</string>
-    <string name="feed_use_dedicated_fetch_method_summary">Tillgängligt för vissa tjänster och vanligtvis mycket snabbare, men antalet objekt kan vara begränsat och informationen ofullständig (t.ex. saknad längd, objekttyp eller livestatus)</string>
-    <string name="feed_use_dedicated_fetch_method_title">Hämta från dedikerat flöde när det finns tillgängligt</string>
     <string name="feed_update_threshold_option_always_update">Uppdatera alltid</string>
     <string name="feed_update_threshold_summary">Tid efter senaste uppdatering innan en prenumeration anses vara föråldrad — %s</string>
     <string name="feed_update_threshold_title">Tidsgräns för flödesuppdatering</string>

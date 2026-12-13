@@ -284,8 +284,6 @@
 \nTātad izvēle sakrīt ar vēlamo: ātrums vai precīza informācija.</string>
     <string name="feed_use_dedicated_fetch_method_disable_button">Izslēgt ātro režīmu</string>
     <string name="feed_use_dedicated_fetch_method_enable_button">Ieslēgt ātro režīmu</string>
-    <string name="feed_use_dedicated_fetch_method_summary">Pieejams dažos pakalpojumos, tas parasti ir daudz ātrāk, taču var atgriezt ierobežotu daudzumu informācijas un bieži arī nepilnīgu informāciju (piemēram, nav video ilguma, vienuma veida, nav tiešraides statusa)</string>
-    <string name="feed_use_dedicated_fetch_method_title">Iegūt no īpašās plūsmas, kad tas ir pieejams</string>
     <string name="feed_update_threshold_option_always_update">Vienmēr atjauniniet</string>
     <string name="feed_update_threshold_summary">Laiks pēc pēdējās atjaunināšanas, pirms abonements tiek uzskatīts par novecojušu — %s</string>
     <string name="feed_update_threshold_title">Plūsmas atjaunināšanas biežuma slieksnis</string>

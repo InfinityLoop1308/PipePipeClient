@@ -524,8 +524,6 @@
 \nДакле, избор се своди на оно шта желите: брзину или прецизне информације.</string>
     <string name="feed_use_dedicated_fetch_method_disable_button">Искључи брзи режим</string>
     <string name="feed_use_dedicated_fetch_method_enable_button">Укључи брзи режим</string>
-    <string name="feed_use_dedicated_fetch_method_summary">Доступно у неким услугама. Обично је много брже али може вратити мање ставки и често непотпуне информације (нпр. нема трајања, врсте предмета, нема статуса уживо)</string>
-    <string name="feed_use_dedicated_fetch_method_title">Преузми из наменског довода када је доступан</string>
     <string name="feed_update_threshold_option_always_update">Увек ажурна</string>
     <string name="feed_update_threshold_summary">Време након којег се претплата сматра застарелом — %s</string>
     <string name="feed_update_threshold_title">Праг освежавања довода</string>

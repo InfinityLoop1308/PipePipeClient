@@ -436,8 +436,6 @@
 \nत्यसो भए छनौटमा तपाईको प्राथमिकतामा निर्भर छ: गति वा सटीक जानकारी।</string>
     <string name="feed_use_dedicated_fetch_method_disable_button">द्रुत मोड असक्षम गर्नुहोस्</string>
     <string name="feed_use_dedicated_fetch_method_enable_button">फास्ट मोड सक्षम पार्नुहोस्</string>
-    <string name="feed_use_dedicated_fetch_method_summary">केहि सेवाहरूमा उपलब्ध छ, यो प्राय: धेरै छिटो हुन्छ तर सीमित वस्तुहरू र अक्सर अपूर्ण जानकारी फिर्ता गर्न सक्दछ (उदाहरणका लागि कुनै अवधि, वस्तुको प्रकार, कुनै लाइभ स्थिति)।</string>
-    <string name="feed_use_dedicated_fetch_method_title">जब उपलब्ध हुन्छ समर्पित फिडबाट अपडेट गर्नुहोस</string>
     <string name="feed_update_threshold_option_always_update">सँधै अपडेट गर्नुहोस्</string>
     <string name="feed_update_threshold_summary">पछिल्लो अपडेट पछिको समय अबधी जस पछि फिड पुरानो भएको मानिन्छ — %s</string>
     <string name="feed_update_threshold_title">फिड अपडेट अबधि</string>

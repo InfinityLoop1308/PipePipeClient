@@ -433,8 +433,8 @@
 <string name="feed_update_threshold_title">Feed 更新閾值</string>
 <string name="feed_update_threshold_summary">上次更新後，訂閱被視為過時的時間 — %s</string>
 <string name="feed_update_threshold_option_always_update">總是更新</string>
-<string name="feed_use_dedicated_fetch_method_title">在可用時從專用 feed 擷取</string>
-<string name="feed_use_dedicated_fetch_method_summary">其在某些服務中可用，且通常較快速，但可能只會回傳有限的項目，而且資訊通常不完整（例如：沒有持續時間、項目類型、沒有即時狀態）</string>
+<string name="feed_use_dedicated_fetch_method_title">為 YouTube 啟用 RSS feed</string>
+<string name="feed_use_dedicated_fetch_method_summary">透過 RSS feed 回傳頻道近期的影片、直播和短影片，速度更快</string>
 <string name="feed_use_dedicated_fetch_method_enable_button">啟用快速模式</string>
 <string name="feed_use_dedicated_fetch_method_disable_button">停用快速模式</string>
 <string name="feed_use_dedicated_fetch_method_help_text_new">您覺得 feed 載入太慢了嗎？如果是的話，試著啟用快速載入（您可以在設定中變更或按下下方的按鈕）。
@@ -1253,4 +1253,6 @@
 <string name="sponsor_block_download_chapters_summary">在下載的 YouTube 影片 (MP4 和 WebM) 中將 SponsorBlock 片段標記為章節</string>
 <string name="plugin_revoked">已由儲存庫維護者撤回。請將其解除安裝。</string>
 <string name="plugin_revoked_reason">已由儲存庫維護者撤回：%1$s。請將其解除安裝。</string>
+<string name="feed_check_livestreams_title">更新 Feed 時同時檢查直播</string>
+<string name="feed_check_livestreams_summary">對不使用 RSS 的服務額外載入頻道的直播分頁。警告：這會使載入時間加倍，也更容易觸發平台風控。</string>
 </resources>

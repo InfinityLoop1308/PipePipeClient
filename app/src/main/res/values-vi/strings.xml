@@ -640,8 +640,6 @@ của YouTube
 <string name="feed_load_error_account_info">Không thể tải nguồn cấp cho \'%s\'.</string>
 <string name="feed_load_error_terminated_new">Tài khoản của tác giả đã bị chấm dứt.\nPipePipe sẽ không thể tải nguồn cấp này trong tương lai.\nBạn có muốn hủy đăng ký kênh này không?</string>
 <string name="feed_load_error_fast_unknown">Chế độ nạp nhanh không cung cấp thêm thông tin về điều này.</string>
-<string name="feed_use_dedicated_fetch_method_title">Tìm nạp từ nguồn cấp chuyên dụng khi có sẵn</string>
-<string name="feed_use_dedicated_fetch_method_summary">Có sẵn trong một số dịch vụ, nó thường nhanh hơn nhiều nhưng có thể trả về một số lượng mục hạn chế và thông tin thường không đầy đủ (ví dụ: không có thời lượng, loại mục, không có trạng thái hoạt động)</string>
 <string name="feed_use_dedicated_fetch_method_enable_button">Bật chế độ nhanh</string>
 <string name="feed_use_dedicated_fetch_method_disable_button">Tắt chế độ nhanh</string>
 <string name="feed_use_dedicated_fetch_method_help_text_new">Bạn có nghĩ rằng tải nguồn cấp quá chậm\? Nếu vậy, hãy thử bật tải nhanh (bạn có thể thay đổi nó trong thiết đặt hoặc bằng cách nhấn nút bên dưới).

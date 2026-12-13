@@ -455,8 +455,6 @@
     <string name="feed_update_threshold_title">Drempel voor feedupdate</string>
     <string name="feed_update_threshold_summary">Tijd na de laatste update voordat een abonnement als verouderd wordt beschouwd — %s</string>
     <string name="feed_update_threshold_option_always_update">Altijd updaten</string>
-    <string name="feed_use_dedicated_fetch_method_title">Uit speciale feed ophalen indien beschikbaar</string>
-    <string name="feed_use_dedicated_fetch_method_summary">Beschikbaar in sommige services, het is meestal veel sneller, maar kan een beperkte hoeveelheid items en vaak onvolledige informatie (bijv. geen duur, itemtype, of livestatus) bevatten</string>
     <string name="feed_use_dedicated_fetch_method_enable_button">Snelle modus inschakelen</string>
     <string name="feed_use_dedicated_fetch_method_disable_button">Snelle modus uitschakelen</string>
     <string name="feed_use_dedicated_fetch_method_help_text">Denk je dat het laden van de feed te sloom is\? Zo ja, probeer snel laden in te schakelen (in de instellingen of door op onderstaande knop te drukken).

@@ -548,7 +548,6 @@
 \nA PipePipe nem fogja tudni betölteni ezt a listát a jövőben.
 \nLeiratkozik erről a csatornáról\?</string>
     <string name="feed_load_error_fast_unknown">A gyors listamód nem ad ennél több információt.</string>
-    <string name="feed_use_dedicated_fetch_method_title">Lekérés egy dedikált listából, ha lehetséges</string>
     <string name="feed_use_dedicated_fetch_method_enable_button">Gyors mód engedélyezése</string>
     <string name="feed_use_dedicated_fetch_method_help_text">Úgy gondolja, hogy a lista betöltése lassú\? Ha így van, akkor próbálja engedélyezni a gyors betöltést (ezt a beállításokban változtathatja meg, vagy a lenti gomb megnyomásával).
 \n
@@ -580,7 +579,6 @@
         <item quantity="other">%s letöltés befejezve</item>
     </plurals>
     <string name="feed_processing_message">Lista feldolgozása…</string>
-    <string name="feed_use_dedicated_fetch_method_summary">Egyes szolgáltatásoknál érhető el, általában sokkal gyorsabb, és korlátozott számú elemet adhat vissza, gyakran hiányos információkkal (például nincs hossz, elemtípus, vagy élő videó állapot)</string>
     <string name="account_terminated">Fiók eltávolítva</string>
     <string name="mark_as_watched">Megjelölés megtekintettként</string>
     <string name="no_dir_yet">Még nincs letöltési mappa beállítva, válassza ki az alapértelmezett letöltési mappát most</string>

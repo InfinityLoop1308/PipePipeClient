@@ -1912,4 +1912,5 @@
     <string name="youtube_drc_key" translatable="false">youtube_drc</string>
     <string name="plugin_override_cookies_key" translatable="false">pipepipe_override_cookies</string>
     <string name="plugin_override_cookies_value_key" translatable="false">pipepipe_override_cookies_value</string>
+    <string name="feed_check_livestreams_key" translatable="false">feed_check_livestreams</string>
 </resources>

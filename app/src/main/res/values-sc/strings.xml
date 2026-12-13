@@ -241,8 +241,6 @@
 \n Isperamus chi at a èssere suportadu in una versione benidora.</string>
     <string name="feed_use_dedicated_fetch_method_disable_button">Disabìlita sa modalidade lestra</string>
     <string name="feed_use_dedicated_fetch_method_enable_button">Abìlita sa modalidade lestra</string>
-    <string name="feed_use_dedicated_fetch_method_summary">A disponimentu in unos cantos servìtzios, de sòlitu est meda prus lestru ma diat pòdere frunire unu nùmeru limitadu de elementos e, fatu-fatu, informatziones no intreas (es. peruna longària, casta de elementu, indicadore de istadu in direta)</string>
-    <string name="feed_use_dedicated_fetch_method_title">Recùperu dae una fonte de cuntenutos dedicada, cando est a disponimentu</string>
     <string name="feed_update_threshold_option_always_update">Agiorna semper</string>
     <string name="feed_update_threshold_summary">Tempus chi depet colare a pustis de s\'ùrtimu agiornamentu, in antis chi un\'abbonamentu bèngiat cunsideradu tropu betzu — %s</string>
     <string name="feed_update_threshold_title">Lìmite de agiornamentu de sa fonte de cuntenutos</string>
