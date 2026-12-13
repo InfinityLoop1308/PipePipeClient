@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.widget.ImageView
 import android.widget.TextView
+import com.squareup.picasso.Callback
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -88,6 +89,7 @@ object DeArrowBinder {
         fun attach() {
             titleView.setTag(R.id.dearrow_binding, this)
             ownsImage = thumbnailView != null && row.ownsThumbnail
+            if (ownsImage) thumbnailView?.scaleType = ImageView.ScaleType.CENTER_CROP
             val config = DeArrowSettings.read(titleView.context)
             val active = config.enabled && row.videoId != null
                 && row.serviceId == ServiceList.YouTube.serviceId
@@ -166,6 +168,14 @@ object DeArrowBinder {
             // paint over it when it finishes.
             PicassoHelper.cancelRequest(view)
             view.setImageBitmap(frame)
+            if (ownsImage) view.fitPortraitThumbnail()
+        }
+
+        private fun ImageView.fitPortraitThumbnail() {
+            val image = drawable ?: return
+            if (image.intrinsicHeight > image.intrinsicWidth) {
+                scaleType = ImageView.ScaleType.FIT_CENTER
+            }
         }
 
         private fun showPlaceholder() {
@@ -183,7 +193,14 @@ object DeArrowBinder {
             PicassoHelper.cancelRequest(view)
             val url = row.originalThumbnailUrl
             if (url != null) {
-                PicassoHelper.loadScaledDownThumbnail(view.context, url).into(view)
+                PicassoHelper.loadScaledDownThumbnail(view.context, url)
+                    .into(view, object : Callback {
+                        override fun onSuccess() {
+                            if (isCurrent()) view.fitPortraitThumbnail()
+                        }
+
+                        override fun onError(e: Exception?) = Unit
+                    })
             } else {
                 view.setImageResource(R.drawable.dummy_thumbnail)
             }
