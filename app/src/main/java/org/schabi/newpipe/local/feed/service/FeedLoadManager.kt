@@ -19,6 +19,8 @@ import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.ServiceList
 import org.schabi.newpipe.extractor.feed.FeedInfo
 import org.schabi.newpipe.extractor.ListInfo
+import org.schabi.newpipe.error.ErrorDisplayPolicy
+import org.schabi.newpipe.error.ErrorImpact
 import org.schabi.newpipe.extractor.exceptions.ContentNotAvailableException
 import org.schabi.newpipe.extractor.exceptions.ContentNotSupportedException
 import org.schabi.newpipe.extractor.linkhandler.ChannelTabs
@@ -341,12 +343,15 @@ class FeedLoadManager(private val context: Context) {
                                     Log.w(TAG, "  Error ${index + 1}: ${error.javaClass.simpleName}: ${error.message}", error)
                                 }
 
+                                val warningsOnly = ErrorDisplayPolicy.extractionImpact(
+                                    reportableErrors, info.streams.isNotEmpty()
+                                ) == ErrorImpact.WARNING
                                 feedResultsHolder.addErrors(
                                     reportableErrors.map {
                                         FeedLoadService.RequestException(
                                             info.uid,
                                             "${info.serviceId}:${info.url}",
-                                            it
+                                            it, isWarning = warningsOnly
                                         )
                                     }
                                 )

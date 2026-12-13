@@ -1,6 +1,8 @@
 package org.schabi.newpipe.player
 
 import android.app.AlertDialog
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import com.google.android.exoplayer2.ExoPlaybackException
 import com.google.android.exoplayer2.PlaybackException
@@ -42,6 +44,34 @@ import java.util.Locale
  * with, the notification, and the listener fan-out), so it no longer holds any error policy.
  */
 class PlayerErrorHandler(private val player: Player) {
+    private val recoveryHandler = Handler(Looper.getMainLooper())
+    private var recoveryItemId: String? = null
+
+    fun clearRecoveryReport() {
+        recoveryHandler.removeCallbacksAndMessages(null)
+        recoveryItemId = null
+    }
+
+    private fun reportIfRecoveryStalls(error: PlaybackException) {
+        val itemId = player.playQueue?.item?.uuid
+        if (itemId == null) {
+            clearRecoveryReport()
+            createErrorNotification(toPlayerError(error))
+            return
+        }
+        // Repeated attempts must neither extend the deadline nor report the same stall twice.
+        if (recoveryItemId == itemId) return
+        clearRecoveryReport()
+        recoveryItemId = itemId
+        val report = buildErrorInfo(toPlayerError(error))
+        recoveryHandler.postDelayed({
+            if (player.playQueue?.item?.uuid == itemId) {
+                ErrorUtil.createNotification(player.context, report)
+            } else {
+                recoveryItemId = null
+            }
+        }, RECOVERY_GRACE_MS)
+    }
 
     // Cooldown between automatic recoveries from a surface-released decoder-init failure, so a
     // genuinely broken surface can't loop recover->fail forever.
@@ -77,7 +107,7 @@ class PlayerErrorHandler(private val player: Player) {
      *    [ERROR_CODE_DECODER_INIT_FAILED]: terminate the playback.
      *  * For any other unspecified issue internal: set a recovery and try to restart the playback.
      *
-     * For any error above that is **not** explicitly **catchable**, the player will create a
+     * For non-catchable errors, the player reports a stalled recovery or a terminal failure via a
      * notification so users are aware.
      *
      * Any error code not explicitly covered here is either unrelated to the app's use case (e.g.
@@ -90,6 +120,8 @@ class PlayerErrorHandler(private val player: Player) {
             player.saveStreamProgressState()
         }
         var isCatchableException = false
+        var handledByRecovery = false
+        var dialogShown = false
 
         if (containsTerminalSabrException(error)) {
             // Attestation retries are handled inside the media bridge. An attestation exception
@@ -127,7 +159,8 @@ class PlayerErrorHandler(private val player: Player) {
                     if (causeMessage != null && causeMessage.contains("Response code: 403")) {
                         player.onPlaybackShutdown()
                     } else {
-                        recoverFromNetworkError()
+                        handledByRecovery = true
+                        recoverWithGracePeriod(error)
                     }
                 }
 
@@ -136,7 +169,10 @@ class PlayerErrorHandler(private val player: Player) {
                 ERROR_CODE_TIMEOUT,
                 ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
                 ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
-                ERROR_CODE_UNSPECIFIED -> recoverFromNetworkError()
+                ERROR_CODE_UNSPECIFIED -> {
+                    handledByRecovery = true
+                    recoverWithGracePeriod(error)
+                }
 
                 ERROR_CODE_DECODER_INIT_FAILED -> {
                     val surfaceReleased = isSurfaceReleasedError(error)
@@ -149,8 +185,8 @@ class PlayerErrorHandler(private val player: Player) {
                         // the misleading "no hardware decoder, use VLC" dialog. Cooldown-bounded
                         // so a genuinely broken surface still falls through to shutdown below.
                         lastSurfaceErrorRecoveryMs = System.currentTimeMillis()
-                        player.setRecovery()
-                        player.reloadPlayQueueManager()
+                        handledByRecovery = true
+                        recoverWithGracePeriod(error)
                     } else {
                         // Only show the dialog when a hosting activity exists AND the failure is
                         // really about decoding capability. getParentActivity() is null in the
@@ -158,12 +194,15 @@ class PlayerErrorHandler(private val player: Player) {
                         // crashed on a decoder-init failure while backgrounded. The error
                         // notification below still surfaces it.
                         val parentActivity = player.getParentActivity()
-                        if (parentActivity != null && !surfaceReleased) {
+                        if (parentActivity != null && !parentActivity.isFinishing
+                            && !parentActivity.isDestroyed && !surfaceReleased
+                        ) {
                             AlertDialog.Builder(parentActivity)
                                 .setTitle(R.string.decoder_init_failure)
                                 .setMessage(R.string.unable_to_decode_summary)
                                 .setPositiveButton(R.string.ok) { _, _ -> }
                                 .show()
+                            dialogShown = true
                         }
                         player.onPlaybackShutdown()
                     }
@@ -175,15 +214,18 @@ class PlayerErrorHandler(private val player: Player) {
         }
 
         val playerError = toPlayerError(error)
-        if (!isCatchableException) {
-            showMediaCodecWorkaroundHint(error)
-            createErrorNotification(playerError)
+        if (!handledByRecovery) {
+            clearRecoveryReport()
+            if (!isCatchableException && !dialogShown && !showMediaCodecWorkaroundHint(error)) {
+                createErrorNotification(playerError)
+            }
         }
 
         player.listeners.onPlayerError(playerError, isCatchableException)
     }
 
-    private fun recoverFromNetworkError() {
+    private fun recoverWithGracePeriod(error: PlaybackException) {
+        reportIfRecoveryStalls(error)
         player.setRecovery()
         player.reloadPlayQueueManager()
     }
@@ -270,12 +312,14 @@ class PlayerErrorHandler(private val player: Player) {
         return false
     }
 
-    private fun showMediaCodecWorkaroundHint(error: PlaybackException) {
+    private fun showMediaCodecWorkaroundHint(error: PlaybackException): Boolean {
         if (error.errorCode != ERROR_CODE_DECODING_FAILED
             && error.errorCode != ERROR_CODE_FAILED_RUNTIME_CHECK
         ) {
-            return
+            return false
         }
+        val activity = player.getParentActivity() ?: return false
+        if (activity.isFinishing || activity.isDestroyed) return false
         try {
             val stackTrace = Log.getStackTraceString(error)
             val hasSetOutputSurface = stackTrace.contains("setOutputSurface")
@@ -298,16 +342,18 @@ class PlayerErrorHandler(private val player: Player) {
             ) {
                 message = R.string.media_codec_async_workaround_hint
             } else {
-                return
+                return false
             }
 
-            AlertDialog.Builder(player.getParentActivity())
+            AlertDialog.Builder(activity)
                 .setTitle(R.string.media_codec_workaround_hint_title)
                 .setMessage(message)
                 .setPositiveButton(R.string.ok, null)
                 .show()
+            return true
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.w(Player.TAG, "Could not show decoder hint", e)
+            return false
         }
     }
 
@@ -347,8 +393,12 @@ class PlayerErrorHandler(private val player: Player) {
     }
 
     private fun createErrorNotification(error: PlayerError) {
+        ErrorUtil.createNotification(player.context, buildErrorInfo(error))
+    }
+
+    private fun buildErrorInfo(error: PlayerError): ErrorInfo {
         val currentMetadata = player.currentMetadata
-        val errorInfo = if (currentMetadata == null) {
+        return if (currentMetadata == null) {
             ErrorInfo(
                 error, UserAction.PLAY_STREAM,
                 "Player error[type=" + error.errorCodeName
@@ -362,10 +412,10 @@ class PlayerErrorHandler(private val player: Player) {
                 currentMetadata.serviceId
             )
         }
-        ErrorUtil.createNotification(player.getContext(), errorInfo)
     }
 
     companion object {
+        private const val RECOVERY_GRACE_MS = 8_000L
         private const val SURFACE_ERROR_RECOVERY_COOLDOWN_MS = 10_000L
 
         // Recoveries further apart than this are independent lags, not a failing recovery, so the

@@ -752,11 +752,7 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
                 // Blocking on the processor's thread keeps order and surfaces errors as failures
                 manager.appendToPlaylist(targetPlaylistId, entityList)
                     .subscribeOn(Schedulers.io())
-                    .blockingSubscribe(
-                        longs -> { /* Success handled by progress notification */ },
-                        throwable -> Log.e(TAG, "Failed to add stream to playlist: "
-                                + streamInfo.getUrl(), throwable)
-                    );
+                    .blockingGet();
             }
         );
     }
