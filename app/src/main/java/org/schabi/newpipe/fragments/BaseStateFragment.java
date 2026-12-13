@@ -11,7 +11,7 @@ import androidx.fragment.app.Fragment;
 
 import org.schabi.newpipe.BaseFragment;
 import org.schabi.newpipe.R;
-import org.schabi.newpipe.error.ErrorDisplayPolicy;
+import org.schabi.newpipe.error.ErrorImpact;
 import org.schabi.newpipe.error.ErrorInfo;
 import org.schabi.newpipe.error.ErrorPanelHelper;
 import org.schabi.newpipe.error.ErrorUtil;
@@ -174,7 +174,12 @@ public abstract class BaseStateFragment<I> extends BaseFragment implements ViewC
     //////////////////////////////////////////////////////////////////////////*/
 
     public final void showError(final ErrorInfo errorInfo) {
-        if (!ErrorDisplayPolicy.shouldDisplay(getContext(), errorInfo.getImpact())) {
+        // Enabling diagnostics must never turn a warning into a page transition.
+        if (errorInfo.getImpact() == ErrorImpact.WARNING) {
+            showSnackBarError(errorInfo);
+            return;
+        }
+        if (errorInfo.getImpact() == ErrorImpact.SILENT) {
             return;
         }
         handleError();
@@ -186,8 +191,8 @@ public abstract class BaseStateFragment<I> extends BaseFragment implements ViewC
             return;
         }
 
-        errorPanelHelper.showError(errorInfo);
-        lastPanelError = errorInfo;
+        lastPanelError = errorInfo.asBlocking();
+        errorPanelHelper.showError(lastPanelError);
     }
 
     public final void showTextError(@NonNull final String errorString) {

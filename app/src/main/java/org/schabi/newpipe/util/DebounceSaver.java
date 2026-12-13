@@ -53,7 +53,7 @@ public class DebounceSaver {
                 .debounce(saveDebounceMillis, TimeUnit.MILLISECONDS)
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(ignored -> debounceSavable.saveImmediate(), throwable ->
-                        debounceSavable.showError(new ErrorInfo(throwable,
+                        debounceSavable.showSnackBarError(new ErrorInfo(throwable,
                                 UserAction.SOMETHING_ELSE, "Debounced saver")));
     }
 

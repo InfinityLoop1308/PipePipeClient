@@ -11,5 +11,5 @@ public interface DebounceSavable {
      */
     void saveImmediate();
 
-    void showError(ErrorInfo errorInfo);
+    void showSnackBarError(ErrorInfo errorInfo);
 }

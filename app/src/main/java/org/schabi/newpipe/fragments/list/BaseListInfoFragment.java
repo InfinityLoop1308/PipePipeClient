@@ -203,9 +203,12 @@ public abstract class BaseListInfoFragment<I extends InfoItem, L extends ListInf
                 .subscribe(infoItemsPage -> {
                     isLoading.set(false);
                     handleNextItems(infoItemsPage);
-                }, (@NonNull Throwable throwable) ->
-                        dynamicallyShowErrorPanelOrSnackbar(new ErrorInfo(throwable,
-                                errorUserAction, "Loading more items: " + url, serviceId)));
+                }, (@NonNull Throwable throwable) -> {
+                    isLoading.set(false);
+                    showListFooter(false);
+                    dynamicallyShowErrorPanelOrSnackbar(new ErrorInfo(throwable,
+                            errorUserAction, "Loading more items: " + url, serviceId));
+                });
     }
 
     private void forbidDownwardFocusScroll() {
@@ -304,11 +307,10 @@ public abstract class BaseListInfoFragment<I extends InfoItem, L extends ListInf
     }
 
     private void dynamicallyShowErrorPanelOrSnackbar(final ErrorInfo errorInfo) {
-        if (infoListAdapter.getItemCount() == 0) {
+        if (infoListAdapter.getItemsList().isEmpty()) {
             // show error panel only if no items already visible
             showError(errorInfo);
         } else {
-            isLoading.set(false);
             showSnackBarError(errorInfo);
         }
     }

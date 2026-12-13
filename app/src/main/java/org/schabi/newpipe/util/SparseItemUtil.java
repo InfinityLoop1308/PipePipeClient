@@ -120,7 +120,8 @@ public final class SparseItemUtil {
                             .subscribe(() -> { }, throwable ->
                                     ErrorUtil.createNotification(context,
                                             new ErrorInfo(throwable, UserAction.REQUESTED_STREAM,
-                                                    "Saving stream info to database", result)));
+                                                    "Saving stream info to database", result)
+                                                    .asWarning()));
 
                     // call callback on main thread with the obtained result
                     callback.accept(result);

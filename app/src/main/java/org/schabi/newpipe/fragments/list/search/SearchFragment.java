@@ -971,10 +971,12 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
                                     && !ExceptionUtils.isInterruptedCaused(
                                             listNotification.getError())) {
                                 showSnackBarError(new ErrorInfo(listNotification.getError(),
-                                        UserAction.GET_SUGGESTIONS, searchString, serviceId));
+                                        UserAction.GET_SUGGESTIONS, searchString, serviceId)
+                                        .asWarning());
                             }
                         }, throwable -> showSnackBarError(new ErrorInfo(
-                            throwable, UserAction.GET_SUGGESTIONS, searchString, serviceId)));
+                                throwable, UserAction.GET_SUGGESTIONS, searchString, serviceId)
+                                .asWarning()));
     }
 
     @Override
@@ -1086,7 +1088,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
                     .doOnEvent((nextItemsResult, throwable) -> isLoading.set(false))
-                    .subscribe(this::handleNextItems, this::onItemError);
+                    .subscribe(this::handleNextItems, this::onNextPageError);
             return;
         }
         searchDisposable = ExtractorHelper.getMoreSearchItems(
@@ -1098,7 +1100,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .doOnEvent((nextItemsResult, throwable) -> isLoading.set(false))
-                .subscribe(this::handleNextItems, this::onItemError);
+                .subscribe(this::handleNextItems, this::onNextPageError);
     }
 
     @Override
@@ -1110,6 +1112,17 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     protected void onItemSelected(final InfoItem selectedItem) {
         super.onItemSelected(selectedItem);
         hideKeyboardSearch();
+    }
+
+    private void onNextPageError(final Throwable exception) {
+        showListFooter(false);
+        if (infoListAdapter.getItemsList().isEmpty()) {
+            onItemError(exception);
+        } else if (exception instanceof SearchExtractor.NothingFoundException) {
+            nextPage = null;
+        } else {
+            showSnackBarError(new ErrorInfo(exception, UserAction.SEARCHED, searchString, serviceId));
+        }
     }
 
     private void onItemError(final Throwable exception) {

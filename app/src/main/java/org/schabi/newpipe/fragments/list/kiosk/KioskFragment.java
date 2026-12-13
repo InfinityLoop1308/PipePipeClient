@@ -124,7 +124,8 @@ public class KioskFragment extends BaseListInfoFragment<StreamInfoItem, KioskInf
             try {
                 setTitle(kioskTranslatedName);
             } catch (final Exception e) {
-                showSnackBarError(new ErrorInfo(e, UserAction.UI_ERROR, "Setting kiosk title"));
+            showSnackBarError(new ErrorInfo(e, UserAction.UI_ERROR, "Setting kiosk title")
+                    .asWarning());
             }
         }
     }

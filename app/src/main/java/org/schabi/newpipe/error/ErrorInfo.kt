@@ -47,6 +47,16 @@ class ErrorInfo @JvmOverloads constructor(
     @IgnoredOnParcel
     var throwable: Throwable? = null
 
+    // Keep the exception for in-process actions without formatting the report twice.
+    private fun withImpact(value: ErrorImpact): ErrorInfo =
+        if (impact == value) this else ErrorInfo(
+            stackTraces, userAction, serviceName, request, messageStringId, messageServiceName, value
+        ).also { it.throwable = throwable }
+
+    fun asWarning(): ErrorInfo = withImpact(ErrorImpact.WARNING)
+
+    fun asBlocking(): ErrorInfo = withImpact(ErrorImpact.BLOCKING)
+
     private constructor(
         throwable: Throwable,
         userAction: UserAction,

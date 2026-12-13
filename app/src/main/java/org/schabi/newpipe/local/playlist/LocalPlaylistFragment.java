@@ -931,8 +931,12 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
 
                     hideLoading();
                     isRemovingWatched = false;
-                }, throwable -> showError(new ErrorInfo(throwable, UserAction.REQUESTED_BOOKMARK,
-                        "Removing watched videos, partially watched=" + removePartiallyWatched))));
+                }, throwable -> {
+                    isRemovingWatched = false;
+                    hideLoading();
+                    showSnackBarError(new ErrorInfo(throwable, UserAction.REQUESTED_BOOKMARK,
+                            "Removing watched videos, partially watched=" + removePartiallyWatched));
+                }));
     }
 
     @Override
@@ -1015,7 +1019,7 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
                             streamEntities,
                             dialog -> dialog.show(getParentFragmentManager(), TAG)
                     ));
-                }, throwable -> showError(new ErrorInfo(throwable, UserAction.REQUESTED_BOOKMARK,
+                }, throwable -> showSnackBarError(new ErrorInfo(throwable, UserAction.REQUESTED_BOOKMARK,
                         "Loading local playlist for append to other playlist"))));
     }
 
@@ -1058,7 +1062,7 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
         final Disposable disposable = playlistManager.renamePlaylist(playlistId, title)
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(longs -> { /*Do nothing on success*/ }, throwable ->
-                        showError(new ErrorInfo(throwable, UserAction.REQUESTED_BOOKMARK,
+                        showSnackBarError(new ErrorInfo(throwable, UserAction.REQUESTED_BOOKMARK,
                                 "Renaming playlist")));
         disposables.add(disposable);
     }
@@ -1081,7 +1085,7 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
                 .changePlaylistThumbnail(playlistId, thumbnailUrl)
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(ignore -> successToast.show(), throwable ->
-                        showError(new ErrorInfo(throwable, UserAction.REQUESTED_BOOKMARK,
+                        showSnackBarError(new ErrorInfo(throwable, UserAction.REQUESTED_BOOKMARK,
                                 "Changing playlist thumbnail")));
         disposables.add(disposable);
     }
@@ -1179,7 +1183,7 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
                 .debounce(SAVE_DEBOUNCE_MILLIS, TimeUnit.MILLISECONDS)
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(ignored -> saveImmediate(), throwable ->
-                        showError(new ErrorInfo(throwable, UserAction.SOMETHING_ELSE,
+                        showSnackBarError(new ErrorInfo(throwable, UserAction.SOMETHING_ELSE,
                                 "Debounced saver")));
     }
 
@@ -1226,7 +1230,7 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
                             }
                             joinIndexesRenumbered = true;
                         },
-                        throwable -> showError(new ErrorInfo(throwable,
+                        throwable -> showSnackBarError(new ErrorInfo(throwable,
                                 UserAction.REQUESTED_BOOKMARK, "Saving playlist"))
                 );
         disposables.add(disposable);

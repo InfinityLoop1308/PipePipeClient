@@ -859,7 +859,7 @@ public final class VideoDetailFragment
                     @Override
                     public void onError(final Exception e) {
                         showSnackBarError(new ErrorInfo(e, UserAction.LOAD_IMAGE,
-                                info.getThumbnailUrl(), info));
+                                info.getThumbnailUrl(), info).asWarning());
                     }
                 });
 
