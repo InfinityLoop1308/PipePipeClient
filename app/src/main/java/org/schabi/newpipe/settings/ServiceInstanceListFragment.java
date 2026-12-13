@@ -108,8 +108,10 @@ public class ServiceInstanceListFragment extends Fragment {
     public View onCreateView(@NonNull final LayoutInflater inflater, final ViewGroup container,
                              final Bundle savedInstanceState) {
         if (provider == null) {
-            Toast.makeText(requireContext(), R.string.general_error, Toast.LENGTH_SHORT).show();
-            return new View(requireContext());
+            final TextView message = new TextView(requireContext());
+            message.setGravity(android.view.Gravity.CENTER);
+            message.setText(R.string.service_instances_unavailable);
+            return message;
         }
         return inflater.inflate(R.layout.fragment_instance_list, container, false);
     }

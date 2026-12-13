@@ -49,7 +49,7 @@ public class VideoAudioSettingsFragment extends BasePreferenceFragment {
             try {
                 startActivity(new Intent(Settings.ACTION_CAPTIONING_SETTINGS));
             } catch (final ActivityNotFoundException e) {
-                Toast.makeText(getActivity(), R.string.general_error, Toast.LENGTH_SHORT).show();
+                Toast.makeText(getActivity(), R.string.no_app_to_open_intent, Toast.LENGTH_SHORT).show();
             }
         }
 

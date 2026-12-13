@@ -18,12 +18,15 @@ import com.xwray.groupie.viewbinding.GroupieViewHolder
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.disposables.CompositeDisposable
+import io.reactivex.rxjava3.disposables.SerialDisposable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import org.schabi.newpipe.NewPipeDatabase
 import org.schabi.newpipe.R
 import org.schabi.newpipe.database.feed.model.FeedGroupEntity
 import org.schabi.newpipe.databinding.DialogTitleBinding
 import org.schabi.newpipe.databinding.FragmentSubscriptionListBinding
+import org.schabi.newpipe.error.ErrorInfo
+import org.schabi.newpipe.error.UserAction
 import org.schabi.newpipe.extractor.channel.ChannelInfoItem
 import org.schabi.newpipe.fragments.BaseStateFragment
 import org.schabi.newpipe.local.feed.FeedState
@@ -41,6 +44,8 @@ class SubscriptionListFragment : BaseStateFragment<FeedState>() {
 
     private lateinit var subscriptionManager: SubscriptionManager
     private val disposables: CompositeDisposable = CompositeDisposable()
+    private val listQuery = SerialDisposable()
+    private var hasChannels = false
 
     private val groupAdapter = GroupAdapter<GroupieViewHolder<*>>()
     private val subscriptionsSection = Section()
@@ -88,14 +93,19 @@ class SubscriptionListFragment : BaseStateFragment<FeedState>() {
         return binding.root
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
+    override fun doInitialLoadLogic() {
         setupActionBar()
         setupRecyclerView()
         loadSubscriptions()
     }
 
+    override fun onRetryButtonClicked() {
+        loadSubscriptions()
+    }
+
     override fun onDestroyView() {
+        listQuery.set(null)
+        disposables.clear()
         super.onDestroyView()
         _binding = null
     }
@@ -169,9 +179,10 @@ class SubscriptionListFragment : BaseStateFragment<FeedState>() {
 
 
     private fun loadSubscriptions() {
-        disposables.clear()
+        if (_binding == null) return
+        hideErrorPanel()
 
-        disposables.add(
+        listQuery.set(
             subscriptionManager.getSubscriptionsForGroup(
                 currentGroupId = groupId,
                 filterQuery = currentQuery
@@ -187,14 +198,18 @@ class SubscriptionListFragment : BaseStateFragment<FeedState>() {
                                 ChannelItem.ItemVersion.MINI
                             )
                         }
+                        hasChannels = channelItems.isNotEmpty()
+                        binding.recyclerView.visibility = View.VISIBLE
                         updateSubscriptions(channelItems)
                     },
                     { error ->
-                        Toast.makeText(
-                            context,
-                            "Error loading subscriptions: ${error.message}",
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        val info = ErrorInfo(error, UserAction.SUBSCRIPTION_GET, "Loading subscriptions")
+                        if (!hasChannels) {
+                            binding.recyclerView.visibility = View.GONE
+                            showError(info)
+                        } else {
+                            showSnackBarError(info)
+                        }
                     }
                 )
         )
@@ -318,11 +333,8 @@ class SubscriptionListFragment : BaseStateFragment<FeedState>() {
                         loadSubscriptions()
                     },
                     { error ->
-                        Toast.makeText(
-                            requireContext(),
-                            "Error removing from group: ${error.message}",
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        showSnackBarError(ErrorInfo(error, UserAction.SUBSCRIPTION_CHANGE,
+                            "Removing channel from group", channel.serviceId))
                     }
                 )
         )
@@ -342,11 +354,8 @@ class SubscriptionListFragment : BaseStateFragment<FeedState>() {
                         loadSubscriptions()
                     },
                     { error ->
-                        Toast.makeText(
-                            requireContext(),
-                            "Error unsubscribing: ${error.message}",
-                            Toast.LENGTH_SHORT
-                        ).show()
+                        showSnackBarError(ErrorInfo(error, UserAction.SUBSCRIPTION_CHANGE,
+                            "Unsubscribing from channel", channel.serviceId))
                     }
                 )
         )

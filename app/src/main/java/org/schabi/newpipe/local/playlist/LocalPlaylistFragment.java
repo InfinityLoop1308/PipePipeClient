@@ -400,7 +400,7 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
                 })
                 .subscribeOn(io.reactivex.rxjava3.schedulers.Schedulers.io())
                 .observeOn(io.reactivex.rxjava3.android.schedulers.AndroidSchedulers.mainThread())
-                .subscribe(bitmap -> {
+                .map(bitmap -> {
                     final androidx.core.graphics.drawable.IconCompat icon = bitmap.isPresent()
                             ? androidx.core.graphics.drawable.IconCompat
                                     .createWithAdaptiveBitmap(bitmap.get())
@@ -417,13 +417,14 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
                                     .setIcon(icon)
                                     .setIntent(launch)
                                     .build();
-                    if (!androidx.core.content.pm.ShortcutManagerCompat.requestPinShortcut(
-                            context, info, null)) {
-                        Toast.makeText(context, R.string.general_error, Toast.LENGTH_SHORT)
-                                .show();
+                    return androidx.core.content.pm.ShortcutManagerCompat.requestPinShortcut(
+                            context, info, null);
+                }).subscribe(requested -> {
+                    if (!requested) {
+                        Toast.makeText(context, R.string.playlist_shortcut_unavailable,
+                                Toast.LENGTH_SHORT).show();
                     }
-                }, throwable -> Toast.makeText(context, R.string.general_error,
-                        Toast.LENGTH_SHORT).show()));
+                }, throwable -> showUiErrorSnackbar(this, "Pinning playlist shortcut", throwable)));
     }
 
     @Override
@@ -688,19 +689,22 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
             return;
         }
 
-        Single.fromCallable(() -> readUrlsFromFile(uri))
+        disposables.add(Single.fromCallable(() -> readUrlsFromFile(uri))
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(
                         this::processUrls,
-                        throwable -> showImportError(throwable.getMessage())
-                );
+                        this::showImportError
+                ));
     }
 
     private List<String> readUrlsFromFile(Uri uri) throws Exception {
         List<String> urls = new ArrayList<>();
-        try (InputStream inputStream = requireContext().getContentResolver().openInputStream(uri);
-             BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
+        final InputStream inputStream = requireContext().getContentResolver().openInputStream(uri);
+        if (inputStream == null) {
+            throw new java.io.IOException("Cannot open playlist file");
+        }
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
             
             String line;
             while ((line = reader.readLine()) != null) {
@@ -776,10 +780,14 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
         return null;
     }
 
-    private void showImportError(String message) {
-        Toast.makeText(requireContext(), 
-                getString(R.string.import_urls_error, message), 
-                Toast.LENGTH_LONG).show();
+    private void showImportError(final Throwable error) {
+        if (error instanceof java.io.IOException || error instanceof SecurityException) {
+            Toast.makeText(requireContext(), getString(R.string.import_urls_error,
+                    getString(R.string.invalid_file)), Toast.LENGTH_LONG).show();
+        } else {
+            showSnackBarError(new ErrorInfo(error, UserAction.REQUESTED_PLAYLIST,
+                    "Reading playlist URLs"));
+        }
     }
 
     public void removeDuplicateStreams() {

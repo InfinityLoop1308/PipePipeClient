@@ -1316,4 +1316,6 @@ Only add repositories you trust.</string>
     <string name="feed_check_livestreams_summary">Also loads the Live tab for services that do not use RSS. Warning: This doubles loading time and increases the risk of being blocked by the service.</string>
     <string name="show_error_warnings_summary">Show warnings about incomplete data or failed background tasks, such as loading thumbnails and search suggestions.</string>
     <string name="show_error_warnings">Show non-critical warnings</string>
+    <string name="playlist_shortcut_unavailable">Could not add the playlist shortcut to your home screen.</string>
+    <string name="service_instances_unavailable">Instance settings are unavailable for this service.</string>
 </resources>

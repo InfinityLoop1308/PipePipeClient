@@ -330,6 +330,10 @@ public class MissionsFragment extends Fragment {
 
         try {
             Uri fileUri = result.getData().getData();
+            if (fileUri == null) {
+                Toast.makeText(mContext, R.string.invalid_file, Toast.LENGTH_LONG).show();
+                return;
+            }
             if (fileUri.getAuthority() != null && FilePickerActivityHelper.isOwnFileUri(mContext, fileUri)) {
                 fileUri = Uri.fromFile(Utils.getFileForUri(fileUri));
             }
@@ -337,8 +341,8 @@ public class MissionsFragment extends Fragment {
             String tag = unsafeMissionTarget.storage.getTag();
             unsafeMissionTarget.storage = new StoredFileHelper(mContext, null, fileUri, tag);
             mAdapter.recoverMission(unsafeMissionTarget);
-        } catch (IOException e) {
-            Toast.makeText(mContext, R.string.general_error, Toast.LENGTH_LONG).show();
+        } catch (IOException | SecurityException e) {
+            Toast.makeText(mContext, R.string.invalid_file, Toast.LENGTH_LONG).show();
         }
     }
 }
