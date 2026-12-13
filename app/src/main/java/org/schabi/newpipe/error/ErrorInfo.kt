@@ -77,16 +77,14 @@ class ErrorInfo @JvmOverloads constructor(
         throwable: List<Throwable>,
         userAction: UserAction,
         serviceName: String,
-        request: String,
-        impact: ErrorImpact = ErrorImpact.ERROR
+        request: String
     ) : this(
         throwableListToStringList(throwable),
         userAction,
         serviceName,
         request,
         getMessageStringId(throwable.firstOrNull(), userAction),
-        AntiBotHints.find(throwable.firstOrNull())?.let(AntiBotHints::serviceName),
-        impact
+        AntiBotHints.find(throwable.firstOrNull())?.let(AntiBotHints::serviceName)
     ) {
         this.throwable = throwable.firstOrNull()
     }
@@ -109,16 +107,6 @@ class ErrorInfo @JvmOverloads constructor(
 
     companion object {
         const val SERVICE_NONE = "none"
-
-        @JvmStatic
-        fun fromExtraction(
-            errors: List<Throwable>,
-            action: UserAction,
-            request: String,
-            serviceId: Int,
-            hasContent: Boolean
-        ) = ErrorInfo(errors, action, getServiceNameFromId(serviceId), request,
-            ErrorDisplayPolicy.extractionImpact(errors, hasContent))
 
         private fun getStackTrace(throwable: Throwable): String {
             StringWriter().use { stringWriter ->

@@ -236,8 +236,13 @@ public abstract class BaseListInfoFragment<I extends InfoItem, L extends ListInf
         updateFilterStatus(hidden, visible.isEmpty(), false);
 
         if (!result.getErrors().isEmpty()) {
-            dynamicallyShowErrorPanelOrSnackbar(ErrorInfo.fromExtraction(result.getErrors(),
-                    errorUserAction, "Get next items of: " + url, serviceId, !visible.isEmpty()));
+            final ErrorInfo error = new ErrorInfo(result.getErrors(), errorUserAction,
+                    "Get next items of: " + url, serviceId);
+            if (visible.isEmpty()) {
+                dynamicallyShowErrorPanelOrSnackbar(error);
+            } else {
+                showSnackBarError(error.asWarning());
+            }
         }
     }
 
@@ -278,8 +283,13 @@ public abstract class BaseListInfoFragment<I extends InfoItem, L extends ListInf
             errors.removeIf(ContentNotSupportedException.class::isInstance);
 
             if (!errors.isEmpty()) {
-                dynamicallyShowErrorPanelOrSnackbar(ErrorInfo.fromExtraction(errors,
-                        errorUserAction, "Start loading: " + url, serviceId, !visible.isEmpty()));
+                final ErrorInfo error = new ErrorInfo(errors, errorUserAction,
+                        "Start loading: " + url, serviceId);
+                if (visible.isEmpty()) {
+                    dynamicallyShowErrorPanelOrSnackbar(error);
+                } else {
+                    showSnackBarError(error.asWarning());
+                }
             }
         }
     }

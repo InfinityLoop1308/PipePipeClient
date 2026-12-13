@@ -8,7 +8,8 @@ Changing the debug setting must not change content, navigation or retry state.
 | --- | --- | --- |
 | No failure to act on | Cancelled suggestion, end of pagination, successful fallback | Silent. End pagination without clearing earlier pages. |
 | Auxiliary failure | Search suggestions, thumbnail, kiosk title, detached cache write after a successful fetch | Warning. Only show when enabled. |
-| Partial extraction | Usable results and only simple parsing errors | Warning. Empty results, mixed failures or actionable restrictions are not warnings. |
+| Partial extraction | Loaded stream details, visible list items, search hits or streams for a feed channel | Attached errors are warnings. Judge each page or channel independently, regardless of exception type or cause. |
+| No usable items and errors | Empty page or channel with reportable errors | Keep errors visible even if earlier pages or other channels succeeded. Normal empty results are not failures. |
 | Failed user action | Save, rename, bookmark, remove watched, delete history, subscribe, share, open link, download, import or export | Error. Keep useful content and unsaved edits. Use a local message or snackbar. |
 | Failed next page | Search, channel search, ordinary lists | Error when earlier items remain. Stop the spinner. Preserve the continuation for retry unless exhausted. |
 | Unusable page | Initial stream, list, channel, search, feed, subscriptions, history or playlist load | Blocking. Show the page error and its recovery action. |

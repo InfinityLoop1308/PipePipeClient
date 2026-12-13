@@ -1471,8 +1471,9 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
 
     private void handleChannelSearchResult(@NonNull final ChannelTabInfo result) {
         if (!result.getErrors().isEmpty()) {
-            showSnackBarError(ErrorInfo.fromExtraction(result.getErrors(), UserAction.SEARCHED,
-                    searchString, serviceId, !result.getRelatedItems().isEmpty()));
+            final ErrorInfo error = new ErrorInfo(result.getErrors(), UserAction.SEARCHED,
+                    searchString, serviceId);
+            showSnackBarError(result.getRelatedItems().isEmpty() ? error : error.asWarning());
         }
 
         nextPage = result.getNextPage();
@@ -1495,8 +1496,9 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         if (!exceptions.isEmpty()
                 && !(exceptions.size() == 1
                 && exceptions.get(0) instanceof SearchExtractor.NothingFoundException)) {
-            showSnackBarError(ErrorInfo.fromExtraction(exceptions, UserAction.SEARCHED,
-                    searchString, serviceId, !result.getRelatedItems().isEmpty()));
+            final ErrorInfo error = new ErrorInfo(exceptions, UserAction.SEARCHED,
+                    searchString, serviceId);
+            showSnackBarError(result.getRelatedItems().isEmpty() ? error : error.asWarning());
         }
 
         searchSuggestion = result.getSearchSuggestion();
@@ -1566,9 +1568,9 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         nextPage = result.getNextPage();
 
         if (!result.getErrors().isEmpty()) {
-            showSnackBarError(ErrorInfo.fromExtraction(result.getErrors(), UserAction.SEARCHED,
-                    "\"" + searchString + "\" → page: " + nextPage,
-                    serviceId, !result.getItems().isEmpty()));
+            final ErrorInfo error = new ErrorInfo(result.getErrors(), UserAction.SEARCHED,
+                    "\"" + searchString + "\" → page: " + nextPage, serviceId);
+            showSnackBarError(result.getItems().isEmpty() ? error : error.asWarning());
         }
         super.handleNextItems(result);
         updateFilterStatus(result.getFilteredCount(), result.getItems().isEmpty(), false);

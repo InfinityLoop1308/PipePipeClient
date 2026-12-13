@@ -852,7 +852,7 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
 
     private fun handleItemsErrors(errors: List<Throwable>) {
         errors.forEachIndexed { i, t ->
-            if (t is FeedLoadService.RequestException &&
+            if (t is FeedLoadService.RequestException && !t.isWarning &&
                 t.cause is ContentNotAvailableException
             ) {
                 Single.fromCallable {
