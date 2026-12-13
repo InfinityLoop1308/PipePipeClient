@@ -355,11 +355,6 @@ public class PlaylistFragment extends BaseListInfoFragment<StreamInfoItem, Playl
 
         isInfinitePlayList = result.getStreamCount() == ITEM_COUNT_INFINITE;
 
-        if (!result.getErrors().isEmpty()) {
-            showSnackBarError(new ErrorInfo(result.getErrors(), UserAction.REQUESTED_PLAYLIST,
-                    result.getUrl(), result));
-        }
-
         remotePlaylistManager.getPlaylist(result)
                 .flatMap(lists -> getUpdateProcessor(lists, result), (lists, id) -> lists)
                 .onBackpressureLatest()

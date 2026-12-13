@@ -1458,8 +1458,8 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
 
     private void handleChannelSearchResult(@NonNull final ChannelTabInfo result) {
         if (!result.getErrors().isEmpty()) {
-            showSnackBarError(new ErrorInfo(result.getErrors(), UserAction.SEARCHED,
-                    searchString, serviceId));
+            showSnackBarError(ErrorInfo.fromExtraction(result.getErrors(), UserAction.SEARCHED,
+                    searchString, serviceId, !result.getRelatedItems().isEmpty()));
         }
 
         nextPage = result.getNextPage();
@@ -1482,8 +1482,8 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         if (!exceptions.isEmpty()
                 && !(exceptions.size() == 1
                 && exceptions.get(0) instanceof SearchExtractor.NothingFoundException)) {
-            showSnackBarError(new ErrorInfo(result.getErrors(), UserAction.SEARCHED,
-                    searchString, serviceId));
+            showSnackBarError(ErrorInfo.fromExtraction(exceptions, UserAction.SEARCHED,
+                    searchString, serviceId, !result.getRelatedItems().isEmpty()));
         }
 
         searchSuggestion = result.getSearchSuggestion();
@@ -1553,9 +1553,9 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         nextPage = result.getNextPage();
 
         if (!result.getErrors().isEmpty()) {
-            showSnackBarError(new ErrorInfo(result.getErrors(), UserAction.SEARCHED,
+            showSnackBarError(ErrorInfo.fromExtraction(result.getErrors(), UserAction.SEARCHED,
                     "\"" + searchString + "\" → page: " + nextPage,
-                    serviceId));
+                    serviceId, !result.getItems().isEmpty()));
         }
         super.handleNextItems(result);
         updateFilterStatus(result.getFilteredCount(), result.getItems().isEmpty(), false);

@@ -1314,4 +1314,6 @@ Only add repositories you trust.</string>
     <string name="plugin_token_summary">Enter the access token provided by the service.</string>
     <string name="feed_check_livestreams_title">Check for livestreams when updating the feed</string>
     <string name="feed_check_livestreams_summary">Also loads the Live tab for services that do not use RSS. Warning: This doubles loading time and increases the risk of being blocked by the service.</string>
+    <string name="show_error_warnings_summary">Show error reports for parsing problems even when content loads successfully.</string>
+    <string name="show_error_warnings">Show non-critical warnings</string>
 </resources>

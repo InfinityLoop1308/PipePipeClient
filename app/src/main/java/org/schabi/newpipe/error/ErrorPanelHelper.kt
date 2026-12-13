@@ -87,6 +87,7 @@ class ErrorPanelHelper(
     }
 
     fun showError(errorInfo: ErrorInfo) {
+        if (!ErrorDisplayPolicy.shouldDisplay(context, errorInfo.impact)) return
 
         if (errorInfo.throwable != null && errorInfo.throwable!!.isInterruptedCaused) {
             if (DEBUG) {

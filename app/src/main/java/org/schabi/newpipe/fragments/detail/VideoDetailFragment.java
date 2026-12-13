@@ -2138,18 +2138,12 @@ public final class VideoDetailFragment
         }
 
         if (!info.getErrors().isEmpty()) {
-            // Bandcamp fan pages are not yet supported and thus a ContentNotAvailableException is
-            // thrown. This is not an error and thus should not be shown to the user.
-            for (final Throwable throwable : info.getErrors()) {
-                if (throwable instanceof ContentNotSupportedException
-                        && "Fan pages are not supported".equals(throwable.getMessage())) {
-                    info.getErrors().remove(throwable);
-                }
-            }
-
-            if (!info.getErrors().isEmpty()) {
-                showSnackBarError(new ErrorInfo(info.getErrors(),
-                        UserAction.REQUESTED_STREAM, info.getUrl(), info));
+            final java.util.List<Throwable> errors = new java.util.ArrayList<>(info.getErrors());
+            errors.removeIf(error -> error instanceof ContentNotSupportedException
+                    && "Fan pages are not supported".equals(error.getMessage()));
+            if (!errors.isEmpty()) {
+                showSnackBarError(ErrorInfo.fromExtraction(errors, UserAction.REQUESTED_STREAM,
+                        info.getUrl(), info.getServiceId(), true));
             }
         }
 

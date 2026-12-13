@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment;
 
 import org.schabi.newpipe.BaseFragment;
 import org.schabi.newpipe.R;
+import org.schabi.newpipe.error.ErrorDisplayPolicy;
 import org.schabi.newpipe.error.ErrorInfo;
 import org.schabi.newpipe.error.ErrorPanelHelper;
 import org.schabi.newpipe.error.ErrorUtil;
@@ -173,6 +174,9 @@ public abstract class BaseStateFragment<I> extends BaseFragment implements ViewC
     //////////////////////////////////////////////////////////////////////////*/
 
     public final void showError(final ErrorInfo errorInfo) {
+        if (!ErrorDisplayPolicy.shouldDisplay(getContext(), errorInfo.getImpact())) {
+            return;
+        }
         handleError();
 
         if (isDetached() || isRemoving()) {

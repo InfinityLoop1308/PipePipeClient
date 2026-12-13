@@ -30,7 +30,8 @@ class ErrorInfo @JvmOverloads constructor(
     val request: String,
     val messageStringId: Int,
     /** Service or site named by [messageStringId] when it is an anti-bot hint, null if unknown */
-    val messageServiceName: String? = null
+    val messageServiceName: String? = null,
+    val impact: ErrorImpact = ErrorImpact.ERROR
 ) : Parcelable {
 
     /** @return the user-facing message, with any placeholder filled in */
@@ -66,14 +67,16 @@ class ErrorInfo @JvmOverloads constructor(
         throwable: List<Throwable>,
         userAction: UserAction,
         serviceName: String,
-        request: String
+        request: String,
+        impact: ErrorImpact = ErrorImpact.ERROR
     ) : this(
         throwableListToStringList(throwable),
         userAction,
         serviceName,
         request,
         getMessageStringId(throwable.firstOrNull(), userAction),
-        AntiBotHints.find(throwable.firstOrNull())?.let(AntiBotHints::serviceName)
+        AntiBotHints.find(throwable.firstOrNull())?.let(AntiBotHints::serviceName),
+        impact
     ) {
         this.throwable = throwable.firstOrNull()
     }
@@ -96,6 +99,16 @@ class ErrorInfo @JvmOverloads constructor(
 
     companion object {
         const val SERVICE_NONE = "none"
+
+        @JvmStatic
+        fun fromExtraction(
+            errors: List<Throwable>,
+            action: UserAction,
+            request: String,
+            serviceId: Int,
+            hasContent: Boolean
+        ) = ErrorInfo(errors, action, getServiceNameFromId(serviceId), request,
+            ErrorDisplayPolicy.extractionImpact(errors, hasContent))
 
         private fun getStackTrace(throwable: Throwable): String {
             StringWriter().use { stringWriter ->
