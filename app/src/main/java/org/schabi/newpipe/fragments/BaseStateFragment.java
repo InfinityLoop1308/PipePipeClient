@@ -191,8 +191,8 @@ public abstract class BaseStateFragment<I> extends BaseFragment implements ViewC
             return;
         }
 
-        lastPanelError = errorInfo.asBlocking();
-        errorPanelHelper.showError(lastPanelError);
+        lastPanelError = errorInfo;
+        errorPanelHelper.showError(errorInfo);
     }
 
     public final void showTextError(@NonNull final String errorString) {

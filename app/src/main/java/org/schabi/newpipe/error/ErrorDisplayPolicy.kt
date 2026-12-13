@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.preference.PreferenceManager
 import org.schabi.newpipe.R
 
-enum class ErrorImpact { SILENT, WARNING, ERROR, BLOCKING }
+enum class ErrorImpact { SILENT, WARNING, ERROR }
 
 object ErrorDisplayPolicy {
     @JvmStatic
@@ -13,6 +13,6 @@ object ErrorDisplayPolicy {
         ErrorImpact.WARNING -> context != null && PreferenceManager
             .getDefaultSharedPreferences(context)
             .getBoolean(context.getString(R.string.show_error_warnings_key), false)
-        ErrorImpact.ERROR, ErrorImpact.BLOCKING -> true
+        ErrorImpact.ERROR -> true
     }
 }
