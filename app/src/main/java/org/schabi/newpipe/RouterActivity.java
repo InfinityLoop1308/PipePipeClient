@@ -41,7 +41,8 @@ import org.schabi.newpipe.error.ErrorInfo;
 import org.schabi.newpipe.error.ErrorUtil;
 import org.schabi.newpipe.error.UserAction;
 import org.schabi.newpipe.extractor.Info;
-import org.schabi.newpipe.error.AntiBotHints;
+import org.schabi.newpipe.error.ErrorImpact;
+import org.schabi.newpipe.error.ErrorPresentation;
 import org.schabi.newpipe.extractor.NewPipe;
 import org.schabi.newpipe.extractor.StreamingService;
 import org.schabi.newpipe.extractor.StreamingService.LinkType;
@@ -49,7 +50,6 @@ import org.schabi.newpipe.extractor.channel.ChannelInfo;
 import org.schabi.newpipe.extractor.exceptions.*;
 import org.schabi.newpipe.extractor.playlist.PlaylistInfo;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
-import org.schabi.newpipe.ktx.ExceptionUtils;
 import org.schabi.newpipe.local.dialog.PlaylistDialog;
 import org.schabi.newpipe.player.PlayerService;
 import org.schabi.newpipe.player.helper.PlayerHelper;
@@ -197,41 +197,13 @@ public class RouterActivity extends AppCompatActivity {
      * @param errorInfo the error information
      */
     private static void handleError(final Context context, final ErrorInfo errorInfo) {
-        Throwable throwable = errorInfo.getThrowable();
-        if (throwable != null) {
-            throwable.printStackTrace();
-        }
-
-        if (AntiBotHints.find(throwable) != null) {
-            ErrorUtil.createNotification(context, errorInfo);
-        } else if (throwable != null
-                && ExceptionUtils.isNetworkRelated(throwable)) {
-            Toast.makeText(context, R.string.network_error, Toast.LENGTH_LONG).show();
-        } else if (throwable instanceof AgeRestrictedContentException) {
-            Toast.makeText(context, R.string.restricted_video_no_stream_new,
-                    Toast.LENGTH_LONG).show();
-        } else if (throwable instanceof GeographicRestrictionException) {
-            Toast.makeText(context, R.string.georestricted_content, Toast.LENGTH_LONG).show();
-        } else if (throwable instanceof LiveNotStartException) {
-            Toast.makeText(context, R.string.live_not_started, Toast.LENGTH_LONG).show();
-        } else if (throwable instanceof VideoNotReleaseException) {
-            Toast.makeText(context, R.string.video_not_released, Toast.LENGTH_LONG).show();
-        } else if (throwable instanceof PaidContentException) {
-            Toast.makeText(context, R.string.paid_content_new, Toast.LENGTH_LONG).show();
-        } else if (throwable instanceof PrivateContentException) {
-            Toast.makeText(context, R.string.private_content_new, Toast.LENGTH_LONG).show();
-        } else if (throwable instanceof SoundCloudGoPlusContentException) {
-            Toast.makeText(context, R.string.soundcloud_go_plus_content_new,
-                    Toast.LENGTH_LONG).show();
-        } else if (throwable instanceof YoutubeMusicPremiumContentException) {
-            Toast.makeText(context, R.string.youtube_music_premium_content_new,
-                    Toast.LENGTH_LONG).show();
-        } else if (throwable instanceof ContentNotAvailableException) {
-            Toast.makeText(context, R.string.content_not_available, Toast.LENGTH_LONG).show();
-        } else if (throwable instanceof ContentNotSupportedException) {
-            Toast.makeText(context, R.string.content_not_supported_new, Toast.LENGTH_LONG).show();
-        } else {
-            ErrorUtil.createNotification(context, errorInfo);
+        final ErrorPresentation.Kind kind = errorInfo.getPresentation().getKind();
+        if (errorInfo.getImpact() != ErrorImpact.SILENT) {
+            if (kind == ErrorPresentation.Kind.NETWORK || kind == ErrorPresentation.Kind.CONTENT) {
+                Toast.makeText(context, errorInfo.getMessage(context), Toast.LENGTH_LONG).show();
+            } else {
+                ErrorUtil.createNotification(context, errorInfo);
+            }
         }
 
         if (context instanceof RouterActivity) {

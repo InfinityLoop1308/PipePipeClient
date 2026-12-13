@@ -102,7 +102,7 @@ class ErrorUtil {
          *
          * @param context the context to use to show the notification
          * @param errorInfo the error info to be reported; the error message
-         *                  [ErrorInfo.messageStringId] will be shown in the notification
+         *                  [ErrorInfo.getMessage] will be shown in the notification
          *                  description
          */
         @JvmStatic
@@ -154,39 +154,22 @@ class ErrorUtil {
             if (rootView == null || findSuitableParent(rootView) == null) {
                 // fallback to showing a notification if no root view is available
                 createNotification(context, errorInfo)
-            } else if (!showAntiBotSnackbar(context, rootView, errorInfo)) {
-                Snackbar.make(rootView, R.string.error_snackbar_message, Snackbar.LENGTH_LONG)
-                    .setActionTextColor(Color.YELLOW)
-                    .setAction(context.getString(R.string.error_snackbar_action).uppercase()) {
-                        openActivity(context, errorInfo)
-                    }.show()
+                return
             }
-        }
-
-        /**
-         * Shows the anti-bot hint with the action that resolves it, as reporting such a block
-         * as a bug does not help the user.
-         *
-         * @return whether [errorInfo] is an anti-bot block and the snackbar was shown
-         */
-        private fun showAntiBotSnackbar(
-            context: Context,
-            rootView: View,
-            errorInfo: ErrorInfo
-        ): Boolean {
-            val antiBot = AntiBotHints.find(errorInfo.throwable) ?: return false
-            val snackbar = Snackbar.make(
-                rootView, AntiBotHints.message(context, antiBot), Snackbar.LENGTH_LONG
-            ).setActionTextColor(Color.YELLOW)
-            val actionRes = AntiBotHints.actionRes(antiBot)
-            val actionIntent = AntiBotHints.actionIntent(context, antiBot)
-            if (actionRes != null && actionIntent != null) {
-                snackbar.setAction(context.getString(actionRes).uppercase()) {
-                    context.startActivity(actionIntent)
+            val error = errorInfo.presentation
+            val snackbar = Snackbar.make(rootView, error.getMessage(context), Snackbar.LENGTH_LONG)
+                .setActionTextColor(Color.YELLOW)
+            val recovery = error.recovery
+            if (recovery != null) {
+                snackbar.setAction(context.getString(recovery.label).uppercase()) {
+                    context.startActivity(recovery.intent(context))
+                }
+            } else if (error.kind != ErrorPresentation.Kind.ANTI_BOT && ErrorAction.Report in error.actions) {
+                snackbar.setAction(context.getString(ErrorAction.Report.label).uppercase()) {
+                    openActivity(context, errorInfo)
                 }
             }
             snackbar.show()
-            return true
         }
 
         private fun findSuitableParent(passedView: View): ViewGroup? {
