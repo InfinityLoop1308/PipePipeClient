@@ -45,13 +45,32 @@ import java.io.IOException
 /** Owns playback recovery, engine error translation and when to surface a failure. */
 class PlayerErrorHandler(private val player: Player) {
     private val recoveryHandler = Handler(Looper.getMainLooper())
-    private var recoveryItemId: String? = null
-    private var recoveryHttpStatus: Int? = null
+    private var recovery: Recovery? = null
+
+    private class Recovery(val itemId: String) {
+        private var refreshed = false
+        private var lastStatus: Int? = null
+
+        fun recordAttempt(status: Int?) {
+            // A timeout breaks the 403 streak but does not grant another URL refresh.
+            if (status != null) refreshed = true
+            lastStatus = status
+        }
+
+        fun repeatedRejection(status: Int, youtube: Boolean): Type? {
+            if (!refreshed) return null
+            return if (youtube && lastStatus == 403 && status == 403) Type.ANTI_BOT else Type.SOURCE
+        }
+    }
+
+    fun onItemSynchronized(itemId: String) {
+        val pending = recovery ?: return
+        if (pending.itemId != itemId) clearRecoveryReport()
+    }
 
     fun clearRecoveryReport() {
         recoveryHandler.removeCallbacksAndMessages(null)
-        recoveryItemId = null
-        recoveryHttpStatus = null
+        recovery = null
     }
 
     private fun recoverWithGracePeriod(error: PlayerError, httpStatus: Int? = null) {
@@ -62,9 +81,9 @@ class PlayerErrorHandler(private val player: Player) {
             return
         }
         // Repeated attempts must neither extend the deadline nor report the same stall twice.
-        if (recoveryItemId != item.uuid) {
+        if (recovery?.itemId != item.uuid) {
             clearRecoveryReport()
-            recoveryItemId = item.uuid
+            recovery = Recovery(item.uuid)
             val report = buildErrorInfo(error)
             recoveryHandler.postDelayed({
                 if (player.playQueue?.item?.uuid == item.uuid) {
@@ -74,7 +93,7 @@ class PlayerErrorHandler(private val player: Player) {
                 }
             }, RECOVERY_GRACE_MS)
         }
-        recoveryHttpStatus = httpStatus
+        recovery?.recordAttempt(httpStatus)
         if (httpStatus != null) {
             // A rebuilt source would otherwise reuse the same cached, possibly expired URL.
             InfoCache.getInstance().removeInfo(item.serviceId, item.url, InfoItem.InfoType.STREAM)
@@ -101,11 +120,12 @@ class PlayerErrorHandler(private val player: Player) {
         Log.e(Player.TAG, "ExoPlayer - onPlayerError() called with:", error)
         val causes = generateSequence(error.cause) { it.cause }.take(16).toList()
         val item = player.playQueue?.item
-        val status = (causes.firstOrNull { it is InvalidResponseCodeException } as? InvalidResponseCodeException)
+        val status = causes.filterIsInstance<InvalidResponseCodeException>().firstOrNull()
             ?.responseCode?.takeIf { it == 403 || it == 429 }
-        // Share one refresh between 403 and 429, even when the status changes. READY resets it.
-        val rejectedAgain = status != null && item != null && item.uuid == recoveryItemId &&
-            recoveryHttpStatus != null
+        val rejection = if (status != null && item != null && recovery?.itemId == item.uuid) {
+            recovery?.repeatedRejection(status, item.serviceId == ServiceList.YouTube.serviceId)
+        } else null
+        val rejectedAgain = rejection != null
         val sabrLogicFailure = causes.any { it is SabrLogicException }
         val issue = when (error.errorCode) {
             ERROR_CODE_DECODING_FAILED, ERROR_CODE_FAILED_RUNTIME_CHECK -> codecIssue(error)
@@ -114,8 +134,7 @@ class PlayerErrorHandler(private val player: Player) {
         val type = when {
             causes.any { it is SabrAttestationException } -> Type.ANTI_BOT
             sabrLogicFailure -> Type.SOURCE
-            rejectedAgain && status == 403 && recoveryHttpStatus == 403 &&
-                item?.serviceId == ServiceList.YouTube.serviceId -> Type.ANTI_BOT
+            rejection != null -> rejection
             status != null -> Type.SOURCE
             issue != null -> Type.RENDERER
             else -> classify(error, causes)

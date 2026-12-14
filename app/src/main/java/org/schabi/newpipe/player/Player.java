@@ -1065,6 +1065,7 @@ public final class Player {
     }
 
     void onPlaybackSynchronize(@NonNull final PlayerMediaItem item, final boolean wasBlocked) {
+        playerErrorHandler.onItemSynchronized(item.getUuid());
         transportController.onPlaybackSynchronize(item, wasBlocked);
     }
 
