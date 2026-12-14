@@ -69,6 +69,7 @@ public class SettingsActivity extends AppCompatActivity implements
         PreferenceSearchResultListener {
     public static final String EXTRA_CONTENT_FILTER = "content_filter";
     public static final String EXTRA_PLUGINS = "plugins";
+    public static final String EXTRA_EXOPLAYER = "exoplayer";
     /** Opens the account settings of the service with this id. */
     public static final String EXTRA_ACCOUNT_SERVICE_ID = "account_service_id";
     private static final String TAG = "SettingsActivity";
@@ -123,6 +124,8 @@ public class SettingsActivity extends AppCompatActivity implements
                         getIntent().getIntExtra(EXTRA_ACCOUNT_SERVICE_ID, -1));
             } else if (getIntent().getBooleanExtra(EXTRA_PLUGINS, false)) {
                 initialFragment = new PluginSettingsFragment();
+            } else if (getIntent().getBooleanExtra(EXTRA_EXOPLAYER, false)) {
+                initialFragment = new ExoPlayerSettingsFragment();
             } else if (getIntent().getBooleanExtra(EXTRA_CONTENT_FILTER, false)) {
                 initialFragment = new FilterSettingsFragment();
             } else {

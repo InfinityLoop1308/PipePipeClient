@@ -28,6 +28,9 @@ import org.schabi.newpipe.player.PlayerError
 import org.schabi.newpipe.settings.SettingsActivity
 
 object ErrorResolver {
+    private fun isNetworkError(error: Throwable?): Boolean = error?.isNetworkRelated == true ||
+        (error is PlayerError && error.type == PlayerError.Type.NETWORK)
+
     /** Only the failure supplied by the caller determines retry eligibility. */
     @JvmStatic
     fun retryPolicy(error: Throwable?): RetryPolicy = when (error) {
@@ -35,7 +38,7 @@ object ErrorResolver {
         is AccessRestrictedException -> RetryPolicy.MANUAL
         is WebViewUnavailableException ->
             if (error.isRetryable) RetryPolicy.MANUAL else RetryPolicy.NEVER
-        else -> if (error?.isNetworkRelated == true) RetryPolicy.AUTOMATIC else RetryPolicy.MANUAL
+        else -> if (isNetworkError(error)) RetryPolicy.AUTOMATIC else RetryPolicy.MANUAL
     }
 
     @JvmStatic
@@ -47,16 +50,7 @@ object ErrorResolver {
     ): ErrorPresentation {
         val retry = retryPolicy(throwable)
         return when (throwable) {
-            is AntiBotException -> ErrorPresentation(
-                AntiBotHints.hintRes(throwable), retry, Kind.ANTI_BOT,
-                serviceName = AntiBotHints.serviceName(throwable),
-                recovery = when (throwable) {
-                    is ReCaptchaException -> ErrorAction.Verify(throwable.challengeUrl)
-                    is AntiBotLoginRequiredException -> loginAction(throwable.serviceId)
-                    else -> null
-                },
-                reportable = throwable !is AntiBotLoginRequiredException && throwable !is ReCaptchaException
-            )
+            is AntiBotException -> antiBotPresentation(retry, AntiBotHints.serviceName(throwable), throwable)
             is AccountTerminatedException -> ErrorPresentation(
                 R.string.account_terminated, retry, Kind.CONTENT,
                 serviceName = serviceId?.let { ServiceList.getById(it)?.serviceInfo?.name },
@@ -73,11 +67,51 @@ object ErrorResolver {
             }
             is EnvironmentException ->
                 ErrorPresentation(R.string.error_snackbar_message, retry, Kind.ENVIRONMENT)
-            else -> if (throwable?.isNetworkRelated == true) {
-                ErrorPresentation(R.string.network_error, retry, Kind.NETWORK, reportable = false)
-            } else {
-                ErrorPresentation(message(throwable, action), retry)
+            else -> when {
+                isNetworkError(throwable) ->
+                    ErrorPresentation(R.string.network_error, retry, Kind.NETWORK, reportable = false)
+                throwable is PlayerError -> playerPresentation(throwable, retry, serviceId)
+                else -> ErrorPresentation(message(throwable, action), retry)
             }
+        }
+    }
+
+    private fun antiBotPresentation(
+        retry: RetryPolicy,
+        serviceName: String?,
+        error: AntiBotException? = null
+    ) = ErrorPresentation(
+        error?.let(AntiBotHints::hintRes) ?: R.string.anti_bot_hint, retry, Kind.ANTI_BOT,
+        serviceName = serviceName,
+        recovery = when (error) {
+            is ReCaptchaException -> ErrorAction.Verify(error.challengeUrl)
+            is AntiBotLoginRequiredException -> loginAction(error.serviceId)
+            else -> null
+        },
+        reportable = error !is AntiBotLoginRequiredException && error !is ReCaptchaException
+    )
+
+    private fun playerPresentation(error: PlayerError, retry: RetryPolicy, serviceId: Int?): ErrorPresentation {
+        if (error.type == PlayerError.Type.ANTI_BOT) {
+            return antiBotPresentation(retry, serviceId?.let { ServiceList.getById(it)?.serviceInfo?.name })
+        }
+        error.codecIssue?.let { issue ->
+            val hint = when (issue) {
+                PlayerError.CodecIssue.OUTPUT_SURFACE -> R.string.media_codec_surface_workaround_hint
+                PlayerError.CodecIssue.ASYNC_QUEUEING -> R.string.media_codec_async_workaround_hint
+            }
+            return ErrorPresentation(hint, retry, titleId = R.string.media_codec_workaround_hint_title,
+                recovery = ErrorAction.OpenPlayerSettings)
+        }
+        return when (error.type) {
+            PlayerError.Type.DECODER_INIT -> ErrorPresentation(
+                R.string.player_decoder_hint, retry, titleId = R.string.decoder_init_failure
+            )
+            PlayerError.Type.MEDIA_PARSING -> ErrorPresentation(R.string.player_media_parsing_failure, retry)
+            PlayerError.Type.SURFACE_RELEASED -> ErrorPresentation(R.string.player_surface_failure, retry)
+            PlayerError.Type.RENDERER -> ErrorPresentation(R.string.player_renderer_failure, retry)
+            PlayerError.Type.LIVE_WINDOW -> ErrorPresentation(R.string.player_live_window_failure, retry)
+            else -> ErrorPresentation(R.string.player_stream_failure, retry)
         }
     }
 
@@ -119,12 +153,6 @@ object ErrorResolver {
     private fun message(throwable: Throwable?, action: UserAction?): Int = when (throwable) {
         is ParsingException -> R.string.parsing_error
         is ExtractionException -> R.string.error_snackbar_message
-        is PlayerError -> when (throwable.type) {
-            PlayerError.Type.SOURCE -> R.string.player_stream_failure
-            PlayerError.Type.UNEXPECTED -> R.string.player_recoverable_failure
-            PlayerError.Type.RENDERER -> R.string.decoder_init_failure
-            else -> R.string.player_unrecoverable_failure
-        }
         else -> when (action) {
             UserAction.UI_ERROR -> R.string.ui_operation_failed
             UserAction.SPONSORBLOCK_VOTE -> R.string.sponsor_block_vote_failed

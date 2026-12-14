@@ -20,7 +20,8 @@ data class ErrorPresentation(
     val serviceName: String? = null,
     val explanation: String? = null,
     val recovery: ErrorAction.Recovery? = null,
-    val reportable: Boolean = true
+    val reportable: Boolean = true,
+    @StringRes val titleId: Int? = null
 ) : Parcelable {
     enum class Kind { NETWORK, CONTENT, ACCESS, ENVIRONMENT, ANTI_BOT, OTHER }
 
@@ -54,6 +55,12 @@ sealed class ErrorAction : Parcelable {
     @Parcelize
     sealed class Recovery : ErrorAction() {
         abstract fun intent(context: Context): Intent
+    }
+
+    data object OpenPlayerSettings : Recovery() {
+        override val label get() = R.string.settings_category_exoplayer_title
+        override fun intent(context: Context) = Intent(context, SettingsActivity::class.java)
+            .putExtra(SettingsActivity.EXTRA_EXOPLAYER, true)
     }
 
     data class Login(val serviceId: Int) : Recovery() {

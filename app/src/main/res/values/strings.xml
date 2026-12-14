@@ -1324,4 +1324,9 @@ Only add repositories you trust.</string>
     <string name="webview_provider_missing">Android WebView is required. Make sure it is installed and enabled on your device.</string>
     <string name="sponsor_block_vote_failed">Could not submit your SponsorBlock vote.</string>
     <string name="ui_operation_failed">Could not complete this action.</string>
+<string name="player_decoder_hint">The decoder could not start. Try a different video format or an external player.</string>
+<string name="player_media_parsing_failure">Could not read the media format or stream manifest.</string>
+<string name="player_surface_failure">The video output surface is no longer available.</string>
+<string name="player_renderer_failure">Could not decode or render the media.</string>
+<string name="player_live_window_failure">Could not catch up to the live stream.</string>
 </resources>

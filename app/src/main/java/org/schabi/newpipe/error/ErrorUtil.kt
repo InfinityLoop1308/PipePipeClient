@@ -1,6 +1,7 @@
 package org.schabi.newpipe.error
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -8,6 +9,7 @@ import android.graphics.Color
 import android.os.Build
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.coordinatorlayout.widget.CoordinatorLayout
@@ -93,6 +95,32 @@ class ErrorUtil {
         @JvmStatic
         fun showUiErrorSnackbar(fragment: Fragment, request: String, throwable: Throwable) {
             showSnackbar(fragment, ErrorInfo(throwable, UserAction.UI_ERROR, request))
+        }
+
+        /** Dialogs can offer both recovery and reporting, but cannot replay the failed request. */
+        @JvmStatic
+        fun showDialog(activity: Activity, errorInfo: ErrorInfo) {
+            if (!ErrorDisplayPolicy.shouldDisplay(activity, errorInfo.impact)) return
+            if (activity.isFinishing || activity.isDestroyed) {
+                createNotification(activity.applicationContext, errorInfo)
+                return
+            }
+            val error = errorInfo.presentation
+            val dialog = AlertDialog.Builder(activity)
+                .setTitle(error.titleId ?: R.string.general_error)
+                .setMessage(error.getMessage(activity))
+                .setNegativeButton(R.string.ok, null)
+            error.recovery?.let { action ->
+                dialog.setPositiveButton(action.label) { _, _ -> activity.startActivity(action.intent(activity)) }
+            }
+            if (error.reportable) {
+                dialog.setNeutralButton(ErrorAction.Report.label) { _, _ -> openActivity(activity, errorInfo) }
+            }
+            try {
+                dialog.show()
+            } catch (_: WindowManager.BadTokenException) {
+                createNotification(activity.applicationContext, errorInfo)
+            }
         }
 
         /**
