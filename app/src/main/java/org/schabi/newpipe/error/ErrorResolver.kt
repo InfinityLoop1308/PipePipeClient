@@ -55,9 +55,10 @@ object ErrorResolver {
                 serviceName = AntiBotHints.serviceName(throwable),
                 recovery = when (throwable) {
                     is ReCaptchaException -> ErrorAction.Verify(throwable.challengeUrl)
-                    is AntiBotLoginRequiredException -> ErrorAction.Login(throwable.serviceId)
+                    is AntiBotLoginRequiredException -> loginAction(throwable.serviceId)
                     else -> null
-                }
+                },
+                reportable = throwable !is AntiBotLoginRequiredException && throwable !is ReCaptchaException
             )
             is AccountTerminatedException -> ErrorPresentation(
                 R.string.account_terminated, retry, Kind.CONTENT,
@@ -89,6 +90,10 @@ object ErrorResolver {
         else -> R.string.content_not_available
     }
 
+    private fun loginAction(serviceId: Int?): ErrorAction.Login? =
+        serviceId?.takeIf { it >= 0 && SettingsActivity.hasAccountSettings(it) }
+            ?.let { ErrorAction.Login(it) }
+
     private fun accessPresentation(
         error: AccessRestrictedException,
         retry: RetryPolicy,
@@ -106,8 +111,7 @@ object ErrorResolver {
         }
         val login = when (error) {
             is NeedLoginException, is PaidContentException, is AgeRestrictedContentException ->
-                serviceId?.takeIf { it >= 0 && SettingsActivity.hasAccountSettings(it) }
-                    ?.let { ErrorAction.Login(it) }
+                loginAction(serviceId)
             else -> null
         }
         return ErrorPresentation(message, retry, Kind.ACCESS, recovery = login, reportable = false)

@@ -47,7 +47,7 @@ class ErrorUtil {
         }
 
         /**
-         * Show a bottom snackbar to the user, with a report button that opens the error activity.
+         * Show a snackbar with a recovery or report action when available.
          * Use this method if the exception is not critical and it happens in a place where a root
          * view is available.
          *
@@ -62,7 +62,7 @@ class ErrorUtil {
         }
 
         /**
-         * Show a bottom snackbar to the user, with a report button that opens the error activity.
+         * Show a snackbar with a recovery or report action when available.
          * Use this method if the exception is not critical and it happens in a place where a root
          * view is available.
          *
@@ -96,7 +96,7 @@ class ErrorUtil {
         }
 
         /**
-         * Create an error notification. Only reportable errors link to the error activity. Use
+         * Create an error notification with the same action as the snackbar. Use
          * this method if the exception happens inside a background service (player, subscription
          * import, ...) or there is no activity/fragment from which to extract a root view.
          *
@@ -112,27 +112,30 @@ class ErrorUtil {
                 context, context.getString(R.string.error_report_channel_id)
             ).setContentText(errorInfo.getMessage(context))
 
-            if (errorInfo.presentation.reportable) {
+            val action = errorInfo.singleAction(context)
+            if (action?.first == ErrorAction.Report) {
+                notificationBuilder
+                    .setSmallIcon(R.drawable.ic_bug_report)
+                    .setContentTitle(context.getString(R.string.error_report_notification_title_new))
+            } else {
+                notificationBuilder
+                    .setSmallIcon(android.R.drawable.stat_notify_error)
+                    .setContentTitle(context.getString(action?.first?.label ?: R.string.app_name))
+            }
+
+            if (action != null) {
                 var pendingIntentFlags = PendingIntent.FLAG_UPDATE_CURRENT
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     pendingIntentFlags = pendingIntentFlags or PendingIntent.FLAG_IMMUTABLE
                 }
+                val intent = action.second.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 notificationBuilder
-                    .setSmallIcon(R.drawable.ic_bug_report)
-                    .setContentTitle(context.getString(R.string.error_report_notification_title_new))
                     .setAutoCancel(true)
                     .setContentIntent(
                         PendingIntent.getActivity(
-                            context,
-                            0,
-                            getErrorActivityIntent(context, errorInfo),
-                            pendingIntentFlags
+                            context, ERROR_REPORT_NOTIFICATION_ID, intent, pendingIntentFlags
                         )
                     )
-            } else {
-                notificationBuilder
-                    .setSmallIcon(android.R.drawable.stat_notify_error)
-                    .setContentTitle(context.getString(R.string.app_name))
             }
 
             NotificationManagerCompat.from(context)
@@ -150,6 +153,13 @@ class ErrorUtil {
             return intent
         }
 
+        // Snackbars and notifications have one action and no callback to retry the original request.
+        private fun ErrorInfo.singleAction(context: Context): Pair<ErrorAction, Intent>? {
+            presentation.recovery?.let { return it to it.intent(context) }
+            return if (presentation.reportable) ErrorAction.Report to getErrorActivityIntent(context, this)
+            else null
+        }
+
         private fun showSnackbar(context: Context, rootView: View?, errorInfo: ErrorInfo) {
             if (!ErrorDisplayPolicy.shouldDisplay(context, errorInfo.impact)) return
             if (rootView == null || findSuitableParent(rootView) == null) {
@@ -160,14 +170,9 @@ class ErrorUtil {
             val error = errorInfo.presentation
             val snackbar = Snackbar.make(rootView, error.getMessage(context), Snackbar.LENGTH_LONG)
                 .setActionTextColor(Color.YELLOW)
-            val recovery = error.recovery
-            if (recovery != null) {
-                snackbar.setAction(context.getString(recovery.label).uppercase()) {
-                    context.startActivity(recovery.intent(context))
-                }
-            } else if (error.kind != ErrorPresentation.Kind.ANTI_BOT && ErrorAction.Report in error.actions) {
-                snackbar.setAction(context.getString(ErrorAction.Report.label).uppercase()) {
-                    openActivity(context, errorInfo)
+            errorInfo.singleAction(context)?.let { (action, intent) ->
+                snackbar.setAction(context.getString(action.label).uppercase()) {
+                    context.startActivity(intent)
                 }
             }
             snackbar.show()
