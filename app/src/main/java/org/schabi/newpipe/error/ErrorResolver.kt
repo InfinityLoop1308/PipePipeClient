@@ -16,7 +16,6 @@ import org.schabi.newpipe.extractor.exceptions.GeographicRestrictionException
 import org.schabi.newpipe.extractor.exceptions.LiveNotStartException
 import org.schabi.newpipe.extractor.exceptions.NeedLoginException
 import org.schabi.newpipe.extractor.exceptions.PaidContentException
-import org.schabi.newpipe.extractor.exceptions.ParsingException
 import org.schabi.newpipe.extractor.exceptions.PrivateContentException
 import org.schabi.newpipe.extractor.exceptions.ReCaptchaException
 import org.schabi.newpipe.extractor.exceptions.VideoNotReleaseException
@@ -149,8 +148,7 @@ object ErrorResolver {
 
     @StringRes
     private fun message(throwable: Throwable?, action: UserAction?): Int = when (throwable) {
-        is ParsingException -> R.string.parsing_error
-        is ExtractionException -> R.string.error_snackbar_message
+        is ExtractionException -> R.string.parsing_error
         else -> when (action) {
             UserAction.UI_ERROR -> R.string.ui_operation_failed
             UserAction.SPONSORBLOCK_VOTE -> R.string.sponsor_block_vote_failed
