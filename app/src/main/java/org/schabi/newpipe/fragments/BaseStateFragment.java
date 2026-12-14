@@ -201,6 +201,10 @@ public abstract class BaseStateFragment<I> extends BaseFragment implements ViewC
         if (errorInfo.getImpact() == ErrorImpact.SILENT) {
             return;
         }
+        if (errorPanelHelper.scheduleAutomaticRetry(errorInfo.getPresentation())) {
+            isLoading.set(true);
+            return;
+        }
         handleError();
         lastPanelError = errorInfo;
         errorPanelHelper.show(errorInfo.getPresentation(), isResumed());

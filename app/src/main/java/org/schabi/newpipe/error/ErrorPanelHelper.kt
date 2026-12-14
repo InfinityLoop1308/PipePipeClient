@@ -22,6 +22,22 @@ class ErrorPanelHelper(rootView: View, private val listener: ActionListener) {
         panel.findViewById(R.id.error_report_button)
     )
     private val retry = Runnable { listener.onAction(ErrorAction.Retry) }
+    private var automaticRetryUsed = false
+    private var dispatchingAutomaticRetry = false
+    private val automaticRetry = Runnable {
+        dispatchingAutomaticRetry = true
+        try {
+            retry.run()
+        } finally {
+            dispatchingAutomaticRetry = false
+        }
+    }
+
+    fun scheduleAutomaticRetry(error: ErrorPresentation): Boolean {
+        if (error.retryPolicy != RetryPolicy.AUTOMATIC || automaticRetryUsed) return false
+        automaticRetryUsed = panel.postDelayed(automaticRetry, 1_000)
+        return automaticRetryUsed
+    }
 
     // On TV the list under the panel otherwise traps D-pad focus inside its bounds.
     private val itemsList: View? = rootView.findViewById(R.id.items_list)
@@ -47,6 +63,7 @@ class ErrorPanelHelper(rootView: View, private val listener: ActionListener) {
     }
 
     private fun showActions(actions: List<ErrorAction>, requestFocus: Boolean) {
+        panel.removeCallbacks(automaticRetry)
         panel.removeCallbacks(retry)
         buttons.forEachIndexed { index, button ->
             val action = actions.getOrNull(index)
@@ -57,6 +74,7 @@ class ErrorPanelHelper(rootView: View, private val listener: ActionListener) {
                 button.setText(action.label)
                 button.setOnClickListener {
                     if (action == ErrorAction.Retry) {
+                        automaticRetryUsed = false
                         panel.removeCallbacks(retry)
                         panel.postDelayed(retry, 300)
                     } else {
@@ -72,6 +90,8 @@ class ErrorPanelHelper(rootView: View, private val listener: ActionListener) {
     }
 
     fun hide() {
+        // Starting the automatic retry also hides the panel, but isn't a new request.
+        if (!dispatchingAutomaticRetry) automaticRetryUsed = false
         dispose()
         panel.animate(false, 150)
     }
@@ -79,6 +99,7 @@ class ErrorPanelHelper(rootView: View, private val listener: ActionListener) {
     fun isVisible(): Boolean = panel.isVisible
 
     fun dispose() {
+        panel.removeCallbacks(automaticRetry)
         panel.removeCallbacks(retry)
         buttons.forEach { it.setOnClickListener(null) }
         itemsList?.isFocusable = listWasFocusable

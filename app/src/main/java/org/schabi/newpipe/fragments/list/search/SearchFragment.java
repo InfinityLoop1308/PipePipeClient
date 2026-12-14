@@ -559,6 +559,11 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     //////////////////////////////////////////////////////////////////////////*/
 
     @Override
+    protected void onRetryButtonClicked() {
+        startLoading(true);
+    }
+
+    @Override
     public void reloadContent() {
 
     }
