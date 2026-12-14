@@ -1279,4 +1279,23 @@
 <string name="plugin_token_summary">Wprowadź token dostępu dostarczony przez usługę.</string>
 <string name="feed_check_livestreams_title">Sprawdzaj transmisje na żywo podczas aktualizacji kanału</string>
 <string name="feed_check_livestreams_summary">Ładuje także kartę Na żywo w usługach, które nie korzystają z RSS. Ostrzeżenie: podwaja to czas ładowania i zwiększa ryzyko zablokowania przez usługę.</string>
+<string name="parsing_error">Nie udało się przetworzyć danych.</string>
+<string name="private_content_new">Ta zawartość jest prywatna.</string>
+<string name="webview_unavailable_youtube_hint">Nie udało się zainicjować Android WebView.</string>
+<string name="show_error_warnings_summary">Pokazuj ostrzeżenia o niekompletnych danych lub nieudanych zadaniach w tle, takich jak ładowanie miniatur i podpowiedzi wyszukiwania.</string>
+<string name="show_error_warnings">Pokazuj niekrytyczne ostrzeżenia</string>
+<string name="playlist_shortcut_unavailable">Nie udało się dodać skrótu do playlisty na ekranie głównym.</string>
+<string name="service_instances_unavailable">Ustawienia instancji są niedostępne dla tej usługi.</string>
+<string name="access_restricted">Dostęp do tej zawartości jest ograniczony.</string>
+<string name="paid_access_required">Ta zawartość wymaga zakupu lub płatnego członkostwa.</string>
+<string name="webview_provider_missing">Wymagany jest Android WebView. Upewnij się, że jest zainstalowany i włączony na urządzeniu.</string>
+<string name="sponsor_block_vote_failed">Nie udało się wysłać głosu w SponsorBlock.</string>
+<string name="ui_operation_failed">Nie udało się wykonać tej czynności.</string>
+<string name="player_decoder_hint">Dekoder nie mógł się uruchomić. Spróbuj innego formatu wideo lub zewnętrznego odtwarzacza.</string>
+<string name="player_media_parsing_failure">Nie udało się odczytać formatu mediów ani manifestu strumienia.</string>
+<string name="player_surface_failure">Powierzchnia wyjścia wideo jest już niedostępna.</string>
+<string name="player_renderer_failure">Nie udało się zdekodować ani wyrenderować mediów.</string>
+<string name="player_live_window_failure">Nie udało się nadrobić opóźnienia transmisji na żywo.</string>
+<string name="settings_category_errors_title">Błędy</string>
+<string name="report_all_panel_errors">Zezwalaj na zgłaszanie wszystkich błędów z panelu błędów</string>
 </resources>

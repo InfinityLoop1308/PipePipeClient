@@ -1268,4 +1268,23 @@ Voulez-vous continuer?</string>
 <string name="plugin_token_summary">Saisissez le jeton d\'accès fourni par le service.</string>
 <string name="feed_check_livestreams_title">Rechercher les diffusions en direct lors de la mise à jour du flux</string>
 <string name="feed_check_livestreams_summary">Charge également l\'onglet Live pour les services qui n\'utilisent pas RSS. Attention : cela double le temps de chargement et augmente le risque d\'être bloqué par le service.</string>
+<string name="parsing_error">Impossible de lire les données.</string>
+<string name="private_content_new">Ce contenu est privé.</string>
+<string name="webview_unavailable_youtube_hint">Échec de l\'initialisation d\'Android WebView.</string>
+<string name="show_error_warnings_summary">Afficher les avertissements concernant les données incomplètes ou les tâches en arrière-plan ayant échoué, comme le chargement des miniatures et des suggestions de recherche.</string>
+<string name="show_error_warnings">Afficher les avertissements non critiques</string>
+<string name="playlist_shortcut_unavailable">Impossible d\'ajouter le raccourci de la playlist à votre écran d\'accueil.</string>
+<string name="service_instances_unavailable">Les paramètres d\'instance ne sont pas disponibles pour ce service.</string>
+<string name="access_restricted">L\'accès à ce contenu est restreint.</string>
+<string name="paid_access_required">Ce contenu nécessite un achat ou un abonnement payant.</string>
+<string name="webview_provider_missing">Android WebView est requis. Vérifiez qu\'il est installé et activé sur votre appareil.</string>
+<string name="sponsor_block_vote_failed">Impossible d\'envoyer votre vote SponsorBlock.</string>
+<string name="ui_operation_failed">Impossible de terminer cette action.</string>
+<string name="player_decoder_hint">Le décodeur n\'a pas pu démarrer. Essayez un autre format vidéo ou un lecteur externe.</string>
+<string name="player_media_parsing_failure">Impossible de lire le format multimédia ou le manifeste du flux.</string>
+<string name="player_surface_failure">La surface de sortie vidéo n\'est plus disponible.</string>
+<string name="player_renderer_failure">Impossible de décoder ou d\'afficher le média.</string>
+<string name="player_live_window_failure">Impossible de rattraper le direct.</string>
+<string name="settings_category_errors_title">Erreurs</string>
+<string name="report_all_panel_errors">Autoriser le signalement de toutes les erreurs depuis le panneau d\'erreurs</string>
 </resources>

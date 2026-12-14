@@ -1303,4 +1303,19 @@
 <string name="show_error_warnings">显示非关键警告</string>
 <string name="show_error_warnings_summary">例如数据不完整、缩略图或搜索建议加载失败。</string>
 <string name="report_all_panel_errors">允许在错误面板中报告所有类型的错误</string>
+<string name="parsing_error">无法解析数据。</string>
+<string name="private_content_new">此内容为私密内容。</string>
+<string name="webview_unavailable_youtube_hint">Android WebView 初始化失败。</string>
+<string name="playlist_shortcut_unavailable">无法将播放列表快捷方式添加到主屏幕。</string>
+<string name="service_instances_unavailable">此服务的实例设置不可用。</string>
+<string name="access_restricted">此内容的访问受到限制。</string>
+<string name="paid_access_required">此内容需要购买或付费会员才能观看。</string>
+<string name="webview_provider_missing">需要 Android WebView。请确保已在设备上安装并启用它。</string>
+<string name="sponsor_block_vote_failed">无法提交你的 SponsorBlock 投票。</string>
+<string name="ui_operation_failed">无法完成此操作。</string>
+<string name="player_decoder_hint">解码器无法启动。请尝试其他视频格式或外部播放器。</string>
+<string name="player_media_parsing_failure">无法读取媒体格式或流清单。</string>
+<string name="player_surface_failure">视频输出画面已不可用。</string>
+<string name="player_renderer_failure">无法解码或渲染媒体。</string>
+<string name="player_live_window_failure">无法跟上直播流。</string>
 </resources>

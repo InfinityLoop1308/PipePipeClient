@@ -1193,4 +1193,23 @@
 <string name="plugin_token_summary">Inserisci il token di accesso fornito dal servizio.</string>
 <string name="feed_check_livestreams_title">Controlla le dirette durante l\'aggiornamento del feed</string>
 <string name="feed_check_livestreams_summary">Carica anche la scheda Live per i servizi che non usano RSS. Attenzione: questo raddoppia il tempo di caricamento e aumenta il rischio di essere bloccati dal servizio.</string>
+<string name="parsing_error">Impossible analizzare i dati.</string>
+<string name="private_content_new">Questo contenuto è privato.</string>
+<string name="webview_unavailable_youtube_hint">Android WebView non è riuscito a inizializzarsi.</string>
+<string name="show_error_warnings_summary">Mostra avvisi su dati incompleti o attività in background non riuscite, come il caricamento delle miniature e dei suggerimenti di ricerca.</string>
+<string name="show_error_warnings">Mostra avvisi non critici</string>
+<string name="playlist_shortcut_unavailable">Impossibile aggiungere la scorciatoia della playlist alla schermata Home.</string>
+<string name="service_instances_unavailable">Le impostazioni delle istanze non sono disponibili per questo servizio.</string>
+<string name="access_restricted">L\'accesso a questo contenuto è limitato.</string>
+<string name="paid_access_required">Questo contenuto richiede un acquisto o un abbonamento a pagamento.</string>
+<string name="webview_provider_missing">È necessario Android WebView. Assicurati che sia installato e abilitato sul dispositivo.</string>
+<string name="sponsor_block_vote_failed">Impossibile inviare il tuo voto a SponsorBlock.</string>
+<string name="ui_operation_failed">Impossibile completare questa azione.</string>
+<string name="player_decoder_hint">Il decoder non è riuscito ad avviarsi. Prova un formato video diverso o un lettore esterno.</string>
+<string name="player_media_parsing_failure">Impossibile leggere il formato multimediale o il manifest dello stream.</string>
+<string name="player_surface_failure">La superficie di output video non è più disponibile.</string>
+<string name="player_renderer_failure">Impossibile decodificare o visualizzare il contenuto multimediale.</string>
+<string name="player_live_window_failure">Impossibile recuperare il ritardo rispetto alla diretta.</string>
+<string name="settings_category_errors_title">Errori</string>
+<string name="report_all_panel_errors">Consenti la segnalazione di tutti gli errori dal pannello degli errori</string>
 </resources>

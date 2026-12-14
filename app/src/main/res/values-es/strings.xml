@@ -1255,4 +1255,23 @@
 <string name="plugin_token_summary">Introduce el token de acceso proporcionado por el servicio.</string>
 <string name="feed_check_livestreams_title">Buscar transmisiones en vivo al actualizar el feed</string>
 <string name="feed_check_livestreams_summary">También carga la pestaña En vivo para los servicios que no usan RSS. Advertencia: esto duplica el tiempo de carga y aumenta el riesgo de ser bloqueado por el servicio.</string>
+<string name="parsing_error">No se pudieron analizar los datos.</string>
+<string name="private_content_new">Este contenido es privado.</string>
+<string name="webview_unavailable_youtube_hint">Android WebView no se pudo inicializar.</string>
+<string name="show_error_warnings_summary">Mostrar advertencias sobre datos incompletos o tareas en segundo plano que fallaron, como la carga de miniaturas y sugerencias de búsqueda.</string>
+<string name="show_error_warnings">Mostrar advertencias no críticas</string>
+<string name="playlist_shortcut_unavailable">No se pudo añadir el acceso directo de la lista de reproducción a la pantalla de inicio.</string>
+<string name="service_instances_unavailable">La configuración de instancias no está disponible para este servicio.</string>
+<string name="access_restricted">El acceso a este contenido está restringido.</string>
+<string name="paid_access_required">Este contenido requiere una compra o una membresía de pago.</string>
+<string name="webview_provider_missing">Se requiere Android WebView. Asegúrate de que esté instalado y habilitado en tu dispositivo.</string>
+<string name="sponsor_block_vote_failed">No se pudo enviar tu voto de SponsorBlock.</string>
+<string name="ui_operation_failed">No se pudo completar esta acción.</string>
+<string name="player_decoder_hint">El decodificador no pudo iniciarse. Prueba con un formato de video diferente o con un reproductor externo.</string>
+<string name="player_media_parsing_failure">No se pudo leer el formato multimedia ni el manifiesto de la transmisión.</string>
+<string name="player_surface_failure">La superficie de salida de video ya no está disponible.</string>
+<string name="player_renderer_failure">No se pudo decodificar ni renderizar el contenido multimedia.</string>
+<string name="player_live_window_failure">No se pudo alcanzar la transmisión en vivo.</string>
+<string name="settings_category_errors_title">Errores</string>
+<string name="report_all_panel_errors">Permitir informar de todos los errores desde el panel de errores</string>
 </resources>

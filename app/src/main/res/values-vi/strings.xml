@@ -1306,4 +1306,23 @@ nSự khác biệt giữa hai loại này là cái nào nhanh thường thiếu 
 <string name="plugin_token_summary">Nhập mã truy cập do dịch vụ cung cấp.</string>
 <string name="feed_check_livestreams_title">Kiểm tra luồng trực tiếp khi cập nhật nguồn cấp</string>
 <string name="feed_check_livestreams_summary">Cũng tải tab Live đối với các dịch vụ không sử dụng RSS. Cảnh báo: Việc này làm tăng gấp đôi thời gian tải và làm tăng nguy cơ bị dịch vụ chặn.</string>
+<string name="parsing_error">Não thể phân tích dữ liệu.</string>
+<string name="private_content_new">Nội dung này là riêng tư.</string>
+<string name="webview_unavailable_youtube_hint">Android WebView không thể khởi tạo.</string>
+<string name="show_error_warnings_summary">Hiển thị cảnh báo về dữ liệu chưa đầy đủ hoặc các tác vụ nền bị lỗi, chẳng hạn như tải ảnh thu nhỏ và gợi ý tìm kiếm.</string>
+<string name="show_error_warnings">Hiển thị cảnh báo không nghiêm trọng</string>
+<string name="playlist_shortcut_unavailable">Không thể thêm lối tắt danh sách phát vào màn hình chính của bạn.</string>
+<string name="service_instances_unavailable">Cài đặt phiên bản không khả dụng cho dịch vụ này.</string>
+<string name="access_restricted">Quyền truy cập vào nội dung này bị hạn chế.</string>
+<string name="paid_access_required">Nội dung này yêu cầu mua hoặc đăng ký thành viên trả phí.</string>
+<string name="webview_provider_missing">Cần có Android WebView. Hãy đảm bảo nó đã được cài đặt và bật trên thiết bị của bạn.</string>
+<string name="sponsor_block_vote_failed">Không thể gửi bình chọn SponsorBlock của bạn.</string>
+<string name="ui_operation_failed">Không thể hoàn thành thao tác này.</string>
+<string name="player_decoder_hint">Bộ giải mã không thể khởi động. Hãy thử định dạng video khác hoặc trình phát bên ngoài.</string>
+<string name="player_media_parsing_failure">Không thể đọc định dạng phương tiện hoặc manifest luồng.</string>
+<string name="player_surface_failure">Bề mặt hiển thị video không còn khả dụng.</string>
+<string name="player_renderer_failure">Không thể giải mã hoặc hiển thị phương tiện.</string>
+<string name="player_live_window_failure">Không thể bắt kịp luồng trực tiếp.</string>
+<string name="settings_category_errors_title">Lỗi</string>
+<string name="report_all_panel_errors">Cho phép báo cáo tất cả lỗi từ bảng lỗi</string>
 </resources>

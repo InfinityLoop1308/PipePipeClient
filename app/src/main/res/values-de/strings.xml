@@ -1251,4 +1251,23 @@
 <string name="plugin_token_summary">Geben Sie das vom Dienst bereitgestellte Zugriffstoken ein.</string>
 <string name="feed_check_livestreams_title">Beim Aktualisieren des Feeds auf Livestreams prüfen</string>
 <string name="feed_check_livestreams_summary">Lädt zusätzlich den Live-Tab für Dienste, die kein RSS verwenden. Warnung: Dies verdoppelt die Ladezeit und erhöht das Risiko, vom Dienst blockiert zu werden.</string>
+<string name="parsing_error">Die Daten konnten nicht verarbeitet werden.</string>
+<string name="private_content_new">Dieser Inhalt ist privat.</string>
+<string name="webview_unavailable_youtube_hint">Android WebView konnte nicht initialisiert werden.</string>
+<string name="show_error_warnings_summary">Warnungen zu unvollständigen Daten oder fehlgeschlagenen Hintergrundaufgaben anzeigen, z. B. beim Laden von Miniaturansichten und Suchvorschlägen.</string>
+<string name="show_error_warnings">Unkritische Warnungen anzeigen</string>
+<string name="playlist_shortcut_unavailable">Die Playlist-Verknüpfung konnte nicht zum Startbildschirm hinzugefügt werden.</string>
+<string name="service_instances_unavailable">Die Instanzeinstellungen sind für diesen Dienst nicht verfügbar.</string>
+<string name="access_restricted">Der Zugriff auf diesen Inhalt ist eingeschränkt.</string>
+<string name="paid_access_required">Für diesen Inhalt ist ein Kauf oder eine kostenpflichtige Mitgliedschaft erforderlich.</string>
+<string name="webview_provider_missing">Android WebView ist erforderlich. Stelle sicher, dass es auf deinem Gerät installiert und aktiviert ist.</string>
+<string name="sponsor_block_vote_failed">Deine SponsorBlock-Abstimmung konnte nicht übermittelt werden.</string>
+<string name="ui_operation_failed">Diese Aktion konnte nicht abgeschlossen werden.</string>
+<string name="player_decoder_hint">Der Decoder konnte nicht gestartet werden. Versuche ein anderes Videoformat oder einen externen Player.</string>
+<string name="player_media_parsing_failure">Das Medienformat oder das Stream-Manifest konnte nicht gelesen werden.</string>
+<string name="player_surface_failure">Die Videoausgabefläche ist nicht mehr verfügbar.</string>
+<string name="player_renderer_failure">Die Medien konnten nicht decodiert oder gerendert werden.</string>
+<string name="player_live_window_failure">Der Anschluss an den Livestream konnte nicht wiederhergestellt werden.</string>
+<string name="settings_category_errors_title">Fehler</string>
+<string name="report_all_panel_errors">Das Melden aller Fehler über das Fehlerfeld zulassen</string>
 </resources>
