@@ -57,8 +57,10 @@ object ErrorResolver {
                 explanation = throwable.message?.takeIf { it.isNotEmpty() },
                 reportable = false
             )
-            is ContentNotAvailableException ->
-                ErrorPresentation(contentMessage(throwable), retry, Kind.CONTENT, reportable = false)
+            is ContentNotAvailableException -> ErrorPresentation(
+                contentMessage(throwable), retry, Kind.CONTENT,
+                reportable = throwable.javaClass == ContentNotAvailableException::class.java
+            )
             is AccessRestrictedException -> accessPresentation(throwable, retry, serviceId)
             is WebViewUnavailableException -> if (throwable.isRetryable) {
                 ErrorPresentation(R.string.webview_unavailable_youtube_hint, retry, Kind.ENVIRONMENT)
