@@ -200,18 +200,28 @@ public class SettingsActivity extends AppCompatActivity implements
      * the service has no login screen
      */
     private static Fragment createAccountSettingsFragment(final int serviceId) {
+        final java.util.function.Supplier<Fragment> factory = accountSettingsFactory(serviceId);
+        return factory == null ? new AccountSettingsFragment() : factory.get();
+    }
+
+    public static boolean hasAccountSettings(final int serviceId) {
+        return accountSettingsFactory(serviceId) != null;
+    }
+
+    @Nullable
+    private static java.util.function.Supplier<Fragment> accountSettingsFactory(final int serviceId) {
         if (serviceId == ServiceList.YouTube.getServiceId()) {
-            return new YouTubeAccountSettingsFragment();
+            return YouTubeAccountSettingsFragment::new;
         } else if (serviceId == ServiceList.BiliBili.getServiceId()) {
-            return new BiliBiliAccountSettingsFragment();
+            return BiliBiliAccountSettingsFragment::new;
         } else if (serviceId == ServiceList.NicoNico.getServiceId()) {
-            return new NicoNicoAccountSettingsFragment();
+            return NicoNicoAccountSettingsFragment::new;
         }
         final PluginManifest manifest = PluginManager.INSTANCE.getLoadedManifest(serviceId);
         if (manifest != null && manifest.getLogin() != null) {
-            return PluginAccountSettingsFragment.Companion.newInstance(serviceId);
+            return () -> PluginAccountSettingsFragment.Companion.newInstance(serviceId);
         }
-        return new AccountSettingsFragment();
+        return null;
     }
 
     private Fragment instantiateFragment(@NonNull final String className) {

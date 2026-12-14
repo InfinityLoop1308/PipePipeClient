@@ -1318,4 +1318,7 @@ Only add repositories you trust.</string>
     <string name="show_error_warnings">Show non-critical warnings</string>
     <string name="playlist_shortcut_unavailable">Could not add the playlist shortcut to your home screen.</string>
     <string name="service_instances_unavailable">Instance settings are unavailable for this service.</string>
+    <string name="access_restricted">Access to this content is restricted.</string>
+    <string name="paid_access_required">This content requires a purchase or a paid membership.</string>
+    <string name="youtube_music_premium_required">This video requires a YouTube Music Premium membership.</string>
 </resources>

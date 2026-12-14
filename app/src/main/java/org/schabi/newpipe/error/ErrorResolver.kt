@@ -27,14 +27,15 @@ import org.schabi.newpipe.extractor.exceptions.YoutubeMusicPremiumContentExcepti
 import org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.DeobfuscateException
 import org.schabi.newpipe.ktx.isNetworkRelated
 import org.schabi.newpipe.player.PlayerError
+import org.schabi.newpipe.settings.SettingsActivity
 
 object ErrorResolver {
     /** Only the failure supplied by the caller determines retry eligibility. */
     @JvmStatic
     fun retryPolicy(error: Throwable?): RetryPolicy = when (error) {
-        is NeedLoginException -> RetryPolicy.MANUAL
         is ContentNotAvailableException, is ContentNotSupportedException,
-        is AccessRestrictedException -> RetryPolicy.NEVER
+        is PrivateContentException -> RetryPolicy.NEVER
+        is AccessRestrictedException -> RetryPolicy.MANUAL
         is WebViewUnavailableException ->
             if (error.isRetryable) RetryPolicy.MANUAL else RetryPolicy.NEVER
         else -> if (error?.isNetworkRelated == true) RetryPolicy.AUTOMATIC else RetryPolicy.MANUAL
@@ -66,7 +67,7 @@ object ErrorResolver {
             )
             is ContentNotAvailableException ->
                 ErrorPresentation(contentMessage(throwable), retry, Kind.CONTENT, reportable = false)
-            is AccessRestrictedException -> ErrorPresentation(accessMessage(throwable), retry, Kind.ACCESS)
+            is AccessRestrictedException -> accessPresentation(throwable, retry, serviceId)
             is ContentNotSupportedException ->
                 ErrorPresentation(R.string.content_not_supported_new, retry, Kind.UNSUPPORTED)
             is WebViewUnavailableException ->
@@ -88,16 +89,28 @@ object ErrorResolver {
         else -> R.string.content_not_available
     }
 
-    @StringRes
-    private fun accessMessage(error: AccessRestrictedException): Int = when (error) {
-        is NeedLoginException -> R.string.need_login_hint
-        is AgeRestrictedContentException -> R.string.restricted_video_no_stream_new
-        is GeographicRestrictionException -> R.string.georestricted_content
-        is PrivateContentException -> R.string.private_content_new
-        is SoundCloudGoPlusContentException -> R.string.soundcloud_go_plus_content_new
-        is YoutubeMusicPremiumContentException -> R.string.youtube_music_premium_content_new
-        is PaidContentException -> R.string.paid_content_new
-        else -> R.string.content_not_available
+    private fun accessPresentation(
+        error: AccessRestrictedException,
+        retry: RetryPolicy,
+        serviceId: Int?
+    ): ErrorPresentation {
+        val message = when (error) {
+            is NeedLoginException -> R.string.need_login_hint
+            is AgeRestrictedContentException -> R.string.restricted_video_no_stream_new
+            is GeographicRestrictionException -> R.string.georestricted_content
+            is PrivateContentException -> R.string.private_content_new
+            is SoundCloudGoPlusContentException -> R.string.soundcloud_go_plus_content_new
+            is YoutubeMusicPremiumContentException -> R.string.youtube_music_premium_required
+            is PaidContentException -> R.string.paid_access_required
+            else -> return ErrorPresentation(R.string.access_restricted, retry, Kind.ACCESS)
+        }
+        val login = when (error) {
+            is NeedLoginException, is PaidContentException, is AgeRestrictedContentException ->
+                serviceId?.takeIf { it >= 0 && SettingsActivity.hasAccountSettings(it) }
+                    ?.let { ErrorAction.Login(it) }
+            else -> null
+        }
+        return ErrorPresentation(message, retry, Kind.ACCESS, recovery = login, reportable = false)
     }
 
     @StringRes
