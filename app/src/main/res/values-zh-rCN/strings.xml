@@ -194,7 +194,6 @@
 <string name="network_error">网络错误</string>
 <string name="could_not_load_thumbnails">无法加载所有缩略图</string>
 <string name="youtube_signature_deobfuscation_error">无法对视频 URL 签名进行反混淆处理</string>
-<string name="parsing_error">无法解析网站</string>
 <string name="content_not_available">内容不可用</string>
 <string name="could_not_setup_download_menu">无法加载下载菜单</string>
 <string name="app_ui_crash">App/UI 崩溃</string>
@@ -614,8 +613,6 @@
 <string name="no_appropriate_file_manager_message_android_10">未找到适合此操作的文件管理器。
         \n请安装兼容存储访问框架的文件管理器</string>
 <string name="georestricted_content">此内容在您所在的国家不可用。</string>
-<string name="soundcloud_go_plus_content_new">这是 SoundCloud Go+ 曲目，至少在您所在的国家是这样，因此无法通过 PipePipe 进行流式传输或下载。</string>
-<string name="private_content_new">此内容是私有的，因此无法通过 PipePipe 流式传输或下载。</string>
 <string name="youtube_music_premium_content_new">该视频仅供 YouTube Music Premium 会员观看，因此无法通过 PipePipe 进行流式传输或下载。</string>
 <string name="live_not_started">直播尚未开始。</string>
 <string name="account_terminated">账户已失效</string>
@@ -1021,7 +1018,6 @@
 <string name="error_sabr_download_muxing">无法复用SABR媒体</string>
 <string name="error_sabr_download_storage">无法写入SABR下载内容</string>
 <string name="error_sabr_download_protocol">SABR协议错误</string>
-<string name="webview_unavailable_youtube_hint">WebView 错误。请重试。\n\n如果问题仍然存在，请在我们的 GitHub 上报告。</string>
 <string name="sabr_backoff_notification_channel_name">YouTube 播放等待</string>
 <string name="sabr_backoff_notification_channel_description">YouTube 强制播放请求等待时显示通知</string>
 <string name="sabr_backoff_notification_title">正在等待 YouTube</string>

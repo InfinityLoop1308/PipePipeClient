@@ -47,7 +47,6 @@
     <string name="general_error">లోపం</string>
     <string name="network_error">నెట్వర్క్ లోపం</string>
     <string name="could_not_load_thumbnails">అన్ని సూక్ష్మచిత్రాలను లోడ్ చేయలేకపోయాము</string>
-    <string name="parsing_error">వెబ్సైట్ను అన్వయించడం సాధ్యం కాలేదు</string>
     <string name="content_not_available">కంటెంట్ అందుబాటులో లేదు</string>
     <string name="could_not_setup_download_menu">డౌన్లోడ్ మెనుని సెటప్ చేయడం సాధ్యపడలేదు</string>
     <string name="player_stream_failure">ఈ స్ట్రీమ్ని ప్లే చేయడం విఫలమైంది</string>

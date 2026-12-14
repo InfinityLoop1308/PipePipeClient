@@ -196,7 +196,6 @@
     <string name="mark_as_watched">பார்த்ததாகக் குறி</string>
     <string name="ok">சரி</string>
     <string name="could_not_load_thumbnails">எல்லா சிறுபடங்களையும் ஏற்ற முடியவில்லை</string>
-    <string name="parsing_error">வலைத்தளத்தைப் பாகுபடுத்த முடியவில்லை</string>
     <string name="remote_search_suggestions">தொலைதேடல் பரிந்துரைகள்</string>
     <string name="auto_queue_toggle">தானாக-தாரைபடுத்தல்</string>
     <string name="enable_playback_resume_summary">கடைசியாக மீட்பொலித்த இருப்பிடத்தை மீட்டெடு</string>

@@ -255,7 +255,6 @@
 \n3. Inicie a sessão
 \n4. Copie o URL do seu perfil.</string>
     <string name="metadata_cache_wipe_title">Limpar meta-dados em cache</string>
-    <string name="parsing_error">Não foi possível processar o site</string>
     <string name="no_comments">Sem comentários</string>
     <string name="post_processing">pós-processamento</string>
     <string name="overwrite_failed">não é possível sobrescrever o ficheiro</string>

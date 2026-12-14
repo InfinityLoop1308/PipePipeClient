@@ -50,7 +50,6 @@
 <string name="general_error">錯誤</string>
 <string name="could_not_load_thumbnails">無法載入所有縮圖</string>
 <string name="youtube_signature_deobfuscation_error">無法解析影片 URL 簽章</string>
-<string name="parsing_error">無法解析網站</string>
 <string name="content_not_available">內容無法使用</string>
 <string name="could_not_setup_download_menu">無法設定下載選單</string>
 <string name="app_ui_crash">應用程式或介面已停止運作</string>
@@ -516,7 +515,6 @@
 <string name="no_app_to_open_intent">您的裝置上沒有支援開啟的應用程式</string>
 <string name="crash_the_app">使應用程式崩潰</string>
 <string name="youtube_music_premium_content_new">這部影片僅供 YouTube Music Premium 會員使用，因此無法由 PipePipe 串流或下載。</string>
-<string name="soundcloud_go_plus_content_new">這是 SoundCloud Go+ 的曲目，因此至少在您的國家無法由 PipePipe 串流或下載。</string>
 <string name="georestricted_content">這個內容無法在您的國家使用。</string>
 <string name="restricted_video_no_stream_new">這部影片受到年齡限制。\n如要觀看，請前往設定登入。</string>
 <string name="radio">廣播</string>
@@ -696,7 +694,6 @@
 <string name="sponsor_block_skip_filler_toast">已跳過填充 / 笑話</string>
 <string name="sponsor_block_confirm_reset_colors">您確定要重設分類顏色嗎？</string>
 <string name="content_not_supported_new">PipePipe 尚不支援此內容。\n\n希望未來版本能支援此內容。</string>
-<string name="private_content_new">此內容為私人內容，因此無法透過 PipePipe 進行串流或下載。</string>
 <string name="live_not_started">直播尚未開始。</string>
 <string name="paid_content_new">此內容僅適用於付費用戶，因此無法透過 PipePipe 進行串流或下載。</string>
 <string name="metadata_subscribers">訂閱者</string>
@@ -1011,7 +1008,6 @@
 <string name="error_sabr_download_muxing">無法混流 SABR 媒體</string>
 <string name="error_sabr_download_storage">無法寫入 SABR 下載內容</string>
 <string name="error_sabr_download_protocol">SABR 通訊協定錯誤</string>
-<string name="webview_unavailable_youtube_hint">WebView 錯誤。請再試一次。\n\n如果問題持續發生，請在我們的 GitHub 上回報。</string>
 <string name="sabr_backoff_notification_channel_name">YouTube 播放等待</string>
 <string name="sabr_backoff_notification_channel_description">YouTube 強制播放請求等待時顯示通知</string>
 <string name="sabr_backoff_notification_title">正在等待 YouTube</string>

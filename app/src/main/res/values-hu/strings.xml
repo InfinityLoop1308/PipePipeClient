@@ -50,7 +50,6 @@
     <string name="audio">Hang</string>
     <string name="main_bg_subtitle">A kezdéshez koppintson a nagyítóra.</string>
     <string name="could_not_load_thumbnails">Nem sikerült betölteni az összes bélyegképet</string>
-    <string name="parsing_error">Nem sikerült feldolgozni a weblapot</string>
     <string name="downloads">Letöltések</string>
     <string name="downloads_title">Letöltések</string>
     <string name="error_report_title">Hibajelentés</string>

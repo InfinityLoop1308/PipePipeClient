@@ -211,7 +211,6 @@ của YouTube
 <string name="network_error">Lỗi mạng</string>
 <string name="could_not_load_thumbnails">Không thể tải tất cả hình thu nhỏ</string>
 <string name="youtube_signature_deobfuscation_error">Không thể giải mã chữ ký URL băng hình</string>
-<string name="parsing_error">Không thể phân tích trang web</string>
 <string name="content_not_available">Nội dung không có sẵn</string>
 <string name="could_not_setup_download_menu">Không thể thiết lập thực đơn tải xuống</string>
 <string name="app_ui_crash">Ứng dụng/UI bị hỏng</string>
@@ -692,8 +691,6 @@ nSự khác biệt giữa hai loại này là cái nào nhanh thường thiếu 
 <string name="no_appropriate_file_manager_message_android_10">Không tìm thấy trình quản lý tệp thích hợp cho tác vụ này.
 \nHãy cài đặt trình quản lý tệp tương thích với Khung truy cập lưu trữ</string>
 <string name="georestricted_content">Nội dung này không có ở quốc gia của bạn.</string>
-<string name="soundcloud_go_plus_content_new">Đây là bản nhạc SoundCloud Go+, ít nhất là ở quốc gia của bạn, vì vậy PipePipe không thể phát trực tuyến hoặc tải xuống bản nhạc này.</string>
-<string name="private_content_new">Nội dung này là riêng tư nên PipePipe không thể phát trực tuyến hoặc tải xuống.</string>
 <string name="youtube_music_premium_content_new">Băng hình này chỉ dành cho thành viên YouTube Music Premium nên PipePipe không thể phát trực tuyến hoặc tải xuống.</string>
 <string name="live_not_started">Buổi phát trực tiếp vẫn chưa bắt đầu.</string>
 <string name="account_terminated">Tài khoản bị chấm dứt</string>
@@ -1062,7 +1059,6 @@ nSự khác biệt giữa hai loại này là cái nào nhanh thường thiếu 
 <string name="error_sabr_download_muxing">Không thể mux phương tiện SABR</string>
 <string name="error_sabr_download_storage">Không thể ghi dữ liệu tải xuống SABR</string>
 <string name="error_sabr_download_protocol">Lỗi giao thức SABR</string>
-<string name="webview_unavailable_youtube_hint">Lỗi WebView. Vui lòng thử lại.\n\nNếu sự cố vẫn tiếp diễn, vui lòng báo cáo trên GitHub của chúng tôi.</string>
 <string name="sabr_backoff_notification_channel_name">Đang chờ phát lại YouTube</string>
 <string name="sabr_backoff_notification_channel_description">Thông báo khi YouTube yêu cầu chờ phát lại</string>
 <string name="sabr_backoff_notification_title">Đang chờ YouTube</string>

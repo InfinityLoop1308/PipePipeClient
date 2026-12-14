@@ -209,7 +209,6 @@
 <string name="network_error">Error de red</string>
 <string name="could_not_load_thumbnails">No se pudo cargar todas las miniaturas</string>
 <string name="youtube_signature_deobfuscation_error">No se pudo desofuscar la firma de la URL del vídeo</string>
-<string name="parsing_error">No se pudo analizar el sitio web</string>
 <string name="content_not_available">Contenido no disponible</string>
 <string name="could_not_setup_download_menu">No se pudo configurar el menú de descarga</string>
 <string name="app_ui_crash">App/UI se ha bloqueado</string>
@@ -646,8 +645,6 @@
 <string name="no_appropriate_file_manager_message_android_10">No se encontró un gestor de archivos apropiado para esta acción.
     \nPor favor, instala un gestor de archivos compatible con el marco de acceso a almacenamiento</string>
 <string name="georestricted_content">Este contenido no está disponible en tu país.</string>
-<string name="soundcloud_go_plus_content_new">Esta es una pista de SoundCloud Go+, al menos en tu país, por lo que no se puede transmitir o descargar por PipePipe.</string>
-<string name="private_content_new">Este contenido es privado, por lo que no se puede transmitir o descargar por PipePipe.</string>
 <string name="youtube_music_premium_content_new">Este vídeo está disponible solo para miembros de YouTube Music Premium, por lo que no se puede transmitir o descargar por PipePipe.</string>
 <string name="live_not_started">El directo no ha comenzado aún.</string>
 <string name="account_terminated">Cuenta terminada</string>
@@ -1011,7 +1008,6 @@
 <string name="error_sabr_download_muxing">No se pudo multiplexar el contenido multimedia de SABR</string>
 <string name="error_sabr_download_storage">No se pudo escribir la descarga de SABR</string>
 <string name="error_sabr_download_protocol">Error de protocolo de SABR</string>
-<string name="webview_unavailable_youtube_hint">Error de WebView. Por favor, inténtalo de nuevo.\n\nSi el problema persiste, por favor repórtalo en nuestro GitHub.</string>
 <string name="sabr_backoff_notification_channel_name">Reproducción de YouTube en espera</string>
 <string name="sabr_backoff_notification_channel_description">Notificaciones cuando YouTube requiere que una solicitud de reproducción espere</string>
 <string name="sabr_backoff_notification_title">Esperando a YouTube</string>

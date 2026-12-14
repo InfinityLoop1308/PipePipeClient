@@ -764,7 +764,6 @@
 <string name="no_appropriate_file_manager_message_android_10">No appropriate file manager was found for this action.
 \nPlease install a Storage Access Framework compatible file manager</string>
 <string name="georestricted_content">This content is not available in your country.</string>
-<string name="soundcloud_go_plus_content_new">This is a SoundCloud Go+ track, at least in your country, so it cannot be streamed or downloaded by PipePipe.</string>
 <string name="private_content_new">This content is private.</string>
 <string name="youtube_music_premium_content_new">This video is available only to YouTube Music Premium members, so it cannot be streamed or downloaded by PipePipe.</string>
 <string name="live_not_started">The live is not started yet.</string>
@@ -1320,7 +1319,6 @@ Only add repositories you trust.</string>
     <string name="service_instances_unavailable">Instance settings are unavailable for this service.</string>
     <string name="access_restricted">Access to this content is restricted.</string>
     <string name="paid_access_required">This content requires a purchase or a paid membership.</string>
-    <string name="youtube_music_premium_required">This video requires a YouTube Music Premium membership.</string>
     <string name="webview_provider_missing">Android WebView is required. Make sure it is installed and enabled on your device.</string>
     <string name="sponsor_block_vote_failed">Could not submit your SponsorBlock vote.</string>
     <string name="ui_operation_failed">Could not complete this action.</string>

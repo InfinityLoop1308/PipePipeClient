@@ -67,7 +67,6 @@
     <string name="general_error">Грешка</string>
     <string name="network_error">Проблем с мрежата</string>
     <string name="could_not_load_thumbnails">Не мога да заредя всички миниатюри</string>
-    <string name="parsing_error">Неуспешно пресъздаване на уебсайта</string>
     <string name="content_not_available">Съдържанието не е налично</string>
     <string name="could_not_setup_download_menu">Не мога да настроя меню за сваляне</string>
     <string name="app_ui_crash">Приложението или потребителският интерфейс се сринаха</string>

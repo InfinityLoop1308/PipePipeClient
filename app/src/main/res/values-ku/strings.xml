@@ -91,7 +91,6 @@
     <string name="general_error">هەڵە</string>
     <string name="network_error">کێشە لە هێڵەکەتدا هەیە</string>
     <string name="could_not_load_thumbnails">ناتوانرێ هەموو وێنۆچکەکان باربکرێن</string>
-    <string name="parsing_error">ناتوانرێ ماڵپەڕ شیبکرێتەوە</string>
     <string name="content_not_available">ناوەڕۆک بەردەست نییە</string>
     <string name="could_not_setup_download_menu">ناتوانرێ لیستی دابەزاندن دابنرێ</string>
     <string name="app_ui_crash">ئەپ/ڕووکار ڕاوەستا</string>

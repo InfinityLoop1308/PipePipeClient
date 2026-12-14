@@ -206,7 +206,6 @@
     <string name="network_error">Eroare de rețea</string>
     <string name="could_not_load_thumbnails">Nu s-au putut încărca toate miniaturile</string>
     <string name="youtube_signature_deobfuscation_error">Nu s-a putut deobfusca semnătura URL-ului video</string>
-    <string name="parsing_error">Nu s-a putut analiza site-ul web</string>
     <string name="content_not_available">Conținut indisponibil</string>
     <string name="could_not_setup_download_menu">Nu s-a putut configura meniul de descărcare</string>
     <string name="app_ui_crash">Aplicația/interfața s-a blocat</string>
@@ -753,8 +752,6 @@
     <string name="no_appropriate_file_manager_message_android_10">Nu a fost găsit un manager de fișiere potrivit pentru această acțiune.
         \nVă rugăm să instalați un manager de fișiere compatibil cu Storage Access Framework</string>
     <string name="georestricted_content">Acest conținut nu este disponibil în țara dvs.</string>
-    <string name="soundcloud_go_plus_content_new">Aceasta este o piesă SoundCloud Go+, cel puțin în țara dvs., deci nu poate fi redată în flux sau descărcată de PipePipe.</string>
-    <string name="private_content_new">Acest conținut este privat, deci nu poate fi redat în flux sau descărcat de PipePipe.</string>
     <string name="youtube_music_premium_content_new">Acest videoclip este disponibil doar membrilor YouTube Music Premium, deci nu poate fi redat în flux sau descărcat de PipePipe.</string>
     <string name="live_not_started">Transmisiunea live nu a început încă.</string>
     <string name="account_terminated">Cont închis</string>
@@ -1100,9 +1097,6 @@
     <string name="export_data_to_newpipe_summary">Exportă copia de siguranță într-un format compatibil cu NewPipe</string>
     <string name="settings_category_other_platforms_title">Alte platforme</string>
     <string name="youtube_player_client_title">Endpoint de extragere YouTube</string>
-    <string name="webview_unavailable_youtube_hint">Eroare WebView. Vă rugăm să încercați din nou.
-        \n
-        \nDacă problema persistă, raportați-o pe GitHub.</string>
     <string name="sabr_backoff_notification_channel_name">Așteptare redare YouTube</string>
     <string name="sabr_backoff_notification_channel_description">Notificări când YouTube solicită ca o cerere de redare să aștepte</string>
     <string name="sabr_backoff_notification_title">Se așteaptă YouTube</string>

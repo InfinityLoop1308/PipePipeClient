@@ -204,7 +204,6 @@
 <string name="network_error">Netzwerkfehler</string>
 <string name="could_not_load_thumbnails">Konnte nicht alle Thumbnails laden</string>
 <string name="youtube_signature_deobfuscation_error">Konnte Videourl-Signatur nicht entschlüsseln</string>
-<string name="parsing_error">Konnte Webseite nicht analysieren</string>
 <string name="content_not_available">Inhalt nicht verfügbar</string>
 <string name="could_not_setup_download_menu">Konnte Downloadmenü nicht einrichten</string>
 <string name="app_ui_crash">App/UI abgestürzt</string>
@@ -585,8 +584,6 @@
 <string name="no_appropriate_file_manager_message">Es wurde kein geeigneter Dateimanager für diese Aktion gefunden.\n\nBitte installieren Sie einen Dateimanager oder versuchen Sie, \'%s\' in den Download-Einstellungen zu deaktivieren</string>
 <string name="no_appropriate_file_manager_message_android_10">Es wurde kein geeigneter Dateimanager für diese Aktion gefunden.\n\nBitte installieren Sie einen mit dem Storage Access Framework kompatiblen Dateimanager</string>
 <string name="georestricted_content">Dieser Inhalt ist in Ihrem Land nicht verfügbar.</string>
-<string name="soundcloud_go_plus_content_new">Dies ist ein SoundCloud Go+-Track, zumindest in Ihrem Land, daher kann er von PipePipe nicht gestreamt oder heruntergeladen werden.</string>
-<string name="private_content_new">Dieser Inhalt ist privat, daher kann er von PipePipe nicht gestreamt oder heruntergeladen werden.</string>
 <string name="youtube_music_premium_content_new">Dieses Video ist nur für Mitglieder von YouTube Music Premium verfügbar, daher kann es von PipePipe nicht gestreamt oder heruntergeladen werden.</string>
 <string name="live_not_started">Das Live ist noch nicht gestartet.</string>
 <string name="account_terminated">Konto beendet</string>
@@ -955,7 +952,6 @@
 <string name="error_sabr_download_muxing">SABR-Medien konnten nicht gemuxt werden</string>
 <string name="error_sabr_download_storage">Der SABR-Download konnte nicht geschrieben werden</string>
 <string name="error_sabr_download_protocol">SABR-Protokollfehler</string>
-<string name="webview_unavailable_youtube_hint">WebView-Fehler. Bitte versuche es erneut.\n\nWenn das Problem weiterhin besteht, melde es bitte auf unserem GitHub.</string>
 <string name="sabr_backoff_notification_channel_name">YouTube-Wiedergabe wartet</string>
 <string name="sabr_backoff_notification_channel_description">Benachrichtigungen, wenn YouTube verlangt, dass eine Wiedergabeanfrage wartet</string>
 <string name="sabr_backoff_notification_title">Warten auf YouTube</string>
