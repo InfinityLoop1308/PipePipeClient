@@ -19,10 +19,8 @@ import org.schabi.newpipe.extractor.exceptions.PaidContentException
 import org.schabi.newpipe.extractor.exceptions.ParsingException
 import org.schabi.newpipe.extractor.exceptions.PrivateContentException
 import org.schabi.newpipe.extractor.exceptions.ReCaptchaException
-import org.schabi.newpipe.extractor.exceptions.SoundCloudGoPlusContentException
 import org.schabi.newpipe.extractor.exceptions.VideoNotReleaseException
 import org.schabi.newpipe.extractor.exceptions.WebViewUnavailableException
-import org.schabi.newpipe.extractor.exceptions.YoutubeMusicPremiumContentException
 import org.schabi.newpipe.ktx.isNetworkRelated
 import org.schabi.newpipe.player.PlayerError
 import org.schabi.newpipe.settings.SettingsActivity
@@ -138,8 +136,6 @@ object ErrorResolver {
             is AgeRestrictedContentException -> R.string.restricted_video_no_stream_new
             is GeographicRestrictionException -> R.string.georestricted_content
             is PrivateContentException -> R.string.private_content_new
-            is SoundCloudGoPlusContentException -> R.string.soundcloud_go_plus_content_new
-            is YoutubeMusicPremiumContentException -> R.string.youtube_music_premium_required
             is PaidContentException -> R.string.paid_access_required
             else -> return ErrorPresentation(R.string.access_restricted, retry, Kind.ACCESS)
         }

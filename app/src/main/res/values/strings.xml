@@ -765,7 +765,7 @@
 \nPlease install a Storage Access Framework compatible file manager</string>
 <string name="georestricted_content">This content is not available in your country.</string>
 <string name="soundcloud_go_plus_content_new">This is a SoundCloud Go+ track, at least in your country, so it cannot be streamed or downloaded by PipePipe.</string>
-<string name="private_content_new">This content is private, so it cannot be streamed or downloaded by PipePipe.</string>
+<string name="private_content_new">This content is private.</string>
 <string name="youtube_music_premium_content_new">This video is available only to YouTube Music Premium members, so it cannot be streamed or downloaded by PipePipe.</string>
 <string name="live_not_started">The live is not started yet.</string>
 <string name="account_terminated">Account terminated</string>
