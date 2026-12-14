@@ -96,7 +96,7 @@ class ErrorUtil {
         }
 
         /**
-         * Create an error notification. Tapping on the notification opens the error activity. Use
+         * Create an error notification. Only reportable errors link to the error activity. Use
          * this method if the exception happens inside a background service (player, subscription
          * import, ...) or there is no activity/fragment from which to extract a root view.
          *
@@ -108,22 +108,18 @@ class ErrorUtil {
         @JvmStatic
         fun createNotification(context: Context, errorInfo: ErrorInfo) {
             if (!ErrorDisplayPolicy.shouldDisplay(context, errorInfo.impact)) return
-            var pendingIntentFlags = PendingIntent.FLAG_UPDATE_CURRENT
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                pendingIntentFlags = pendingIntentFlags or PendingIntent.FLAG_IMMUTABLE
-            }
+            val notificationBuilder = NotificationCompat.Builder(
+                context, context.getString(R.string.error_report_channel_id)
+            ).setContentText(errorInfo.getMessage(context))
 
-            val notificationBuilder: NotificationCompat.Builder =
-                NotificationCompat.Builder(
-                    context,
-                    context.getString(R.string.error_report_channel_id)
-                )
-                    .setSmallIcon(
-                        // the vector drawable icon causes crashes on KitKat devices
-                        R.drawable.ic_bug_report
-                    )
+            if (errorInfo.presentation.reportable) {
+                var pendingIntentFlags = PendingIntent.FLAG_UPDATE_CURRENT
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    pendingIntentFlags = pendingIntentFlags or PendingIntent.FLAG_IMMUTABLE
+                }
+                notificationBuilder
+                    .setSmallIcon(R.drawable.ic_bug_report)
                     .setContentTitle(context.getString(R.string.error_report_notification_title_new))
-                    .setContentText(errorInfo.getMessage(context))
                     .setAutoCancel(true)
                     .setContentIntent(
                         PendingIntent.getActivity(
@@ -133,6 +129,11 @@ class ErrorUtil {
                             pendingIntentFlags
                         )
                     )
+            } else {
+                notificationBuilder
+                    .setSmallIcon(android.R.drawable.stat_notify_error)
+                    .setContentTitle(context.getString(R.string.app_name))
+            }
 
             NotificationManagerCompat.from(context)
                 .notify(ERROR_REPORT_NOTIFICATION_ID, notificationBuilder.build())

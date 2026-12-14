@@ -73,7 +73,7 @@ object ErrorResolver {
             is EnvironmentException ->
                 ErrorPresentation(R.string.error_snackbar_message, retry, Kind.ENVIRONMENT)
             else -> if (throwable?.isNetworkRelated == true) {
-                ErrorPresentation(R.string.network_error, retry, Kind.NETWORK)
+                ErrorPresentation(R.string.network_error, retry, Kind.NETWORK, reportable = false)
             } else {
                 ErrorPresentation(message(throwable, action), retry)
             }
