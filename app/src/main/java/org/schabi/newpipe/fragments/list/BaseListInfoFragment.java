@@ -17,13 +17,11 @@ import org.schabi.newpipe.extractor.ListExtractor;
 import org.schabi.newpipe.extractor.ListInfo;
 import org.schabi.newpipe.extractor.Page;
 import org.schabi.newpipe.extractor.channel.ChannelInfo;
-import org.schabi.newpipe.extractor.exceptions.ContentNotSupportedException;
 import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 import org.schabi.newpipe.util.Constants;
 import org.schabi.newpipe.views.NewPipeRecyclerView;
 
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
 import java.util.stream.Collectors;
@@ -277,19 +275,12 @@ public abstract class BaseListInfoFragment<I extends InfoItem, L extends ListInf
         updateFilterStatus(hidden, infoListAdapter.getItemsList().isEmpty(), true);
 
         if (!result.getErrors().isEmpty()) {
-            final List<Throwable> errors = new ArrayList<>(result.getErrors());
-            // handling ContentNotSupportedException not to show the error but an appropriate string
-            // so that crashes won't be sent uselessly and the user will understand what happened
-            errors.removeIf(ContentNotSupportedException.class::isInstance);
-
-            if (!errors.isEmpty()) {
-                final ErrorInfo error = new ErrorInfo(errors, errorUserAction,
-                        "Start loading: " + url, serviceId);
-                if (visible.isEmpty()) {
-                    dynamicallyShowErrorPanelOrSnackbar(error);
-                } else {
-                    showSnackBarError(error.asWarning());
-                }
+            final ErrorInfo error = new ErrorInfo(result.getErrors(), errorUserAction,
+                    "Start loading: " + url, serviceId);
+            if (visible.isEmpty()) {
+                dynamicallyShowErrorPanelOrSnackbar(error);
+            } else {
+                showSnackBarError(error.asWarning());
             }
         }
     }

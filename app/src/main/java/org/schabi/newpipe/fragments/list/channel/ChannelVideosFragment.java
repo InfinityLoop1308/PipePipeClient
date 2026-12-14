@@ -9,7 +9,6 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -41,7 +40,6 @@ import org.schabi.newpipe.extractor.ListExtractor;
 import org.schabi.newpipe.extractor.NewPipe;
 import org.schabi.newpipe.extractor.channel.ChannelInfo;
 import org.schabi.newpipe.extractor.channel.ChannelTabInfo;
-import org.schabi.newpipe.extractor.exceptions.ContentNotSupportedException;
 import org.schabi.newpipe.extractor.linkhandler.ChannelTabs;
 import org.schabi.newpipe.extractor.linkhandler.ListLinkHandler;
 import org.schabi.newpipe.extractor.search.filter.Filter;
@@ -92,8 +90,6 @@ public class ChannelVideosFragment extends BaseListInfoFragment<StreamInfoItem, 
     private MenuItem menuFilterButton;
 
     protected int selectedSortFilterId = Filter.ITEM_IDENTIFIER_UNKNOWN;
-
-    private boolean channelContentNotSupported = false;
 
     /*//////////////////////////////////////////////////////////////////////////
     // Views
@@ -205,12 +201,6 @@ public class ChannelVideosFragment extends BaseListInfoFragment<StreamInfoItem, 
                              @Nullable final Bundle savedInstanceState) {
         channelBinding = FragmentChannelVideosBinding.inflate(inflater, container, false);
         return channelBinding.getRoot();
-    }
-
-    @Override
-    public void onViewCreated(@NonNull final View rootView, final Bundle savedInstanceState) {
-        super.onViewCreated(rootView, savedInstanceState);
-        showContentNotSupportedIfNeeded();
     }
 
     @Override
@@ -686,15 +676,6 @@ public class ChannelVideosFragment extends BaseListInfoFragment<StreamInfoItem, 
             playlistControlBinding.getRoot().setVisibility(View.GONE);
         }
 
-        channelContentNotSupported = false;
-        for (final Throwable throwable : result.getErrors()) {
-            if (throwable instanceof ContentNotSupportedException) {
-                channelContentNotSupported = true;
-                showContentNotSupportedIfNeeded();
-                break;
-            }
-        }
-
         disposables.clear();
         if (subscribeButtonMonitor != null) {
             subscribeButtonMonitor.dispose();
@@ -714,19 +695,6 @@ public class ChannelVideosFragment extends BaseListInfoFragment<StreamInfoItem, 
         playlistControlBinding.playlistCtrlPlayBgButton
                 .setOnClickListener(view -> NavigationHelper
                         .playOnBackgroundPlayer(activity, getPlayQueue(), false));
-    }
-
-    private void showContentNotSupportedIfNeeded() {
-        // channelBinding might not be initialized when handleResult() is called
-        // (e.g. after rotating the screen, #6696)
-        if (!channelContentNotSupported || channelBinding == null) {
-            return;
-        }
-
-        channelBinding.errorContentNotSupported.setVisibility(View.VISIBLE);
-        channelBinding.channelKaomoji.setText("(︶︹︺)");
-        channelBinding.channelKaomoji.setTextSize(TypedValue.COMPLEX_UNIT_SP, 45f);
-        channelBinding.channelNoVideos.setVisibility(View.GONE);
     }
 
     private PlayQueue getPlayQueue() {

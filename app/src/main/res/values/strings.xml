@@ -1321,4 +1321,5 @@ Only add repositories you trust.</string>
     <string name="access_restricted">Access to this content is restricted.</string>
     <string name="paid_access_required">This content requires a purchase or a paid membership.</string>
     <string name="youtube_music_premium_required">This video requires a YouTube Music Premium membership.</string>
+    <string name="webview_provider_missing">Android WebView is required. Make sure it is installed and enabled on your device.</string>
 </resources>

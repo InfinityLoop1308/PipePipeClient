@@ -22,7 +22,7 @@ data class ErrorPresentation(
     val recovery: ErrorAction.Recovery? = null,
     val reportable: Boolean = true
 ) : Parcelable {
-    enum class Kind { NETWORK, CONTENT, ACCESS, UNSUPPORTED, ENVIRONMENT, ANTI_BOT, OTHER }
+    enum class Kind { NETWORK, CONTENT, ACCESS, ENVIRONMENT, ANTI_BOT, OTHER }
 
     val actions: List<ErrorAction>
         get() = buildList {

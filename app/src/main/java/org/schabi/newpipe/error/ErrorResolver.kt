@@ -10,7 +10,6 @@ import org.schabi.newpipe.extractor.exceptions.AgeRestrictedContentException
 import org.schabi.newpipe.extractor.exceptions.AntiBotException
 import org.schabi.newpipe.extractor.exceptions.AntiBotLoginRequiredException
 import org.schabi.newpipe.extractor.exceptions.ContentNotAvailableException
-import org.schabi.newpipe.extractor.exceptions.ContentNotSupportedException
 import org.schabi.newpipe.extractor.exceptions.EnvironmentException
 import org.schabi.newpipe.extractor.exceptions.ExtractionException
 import org.schabi.newpipe.extractor.exceptions.GeographicRestrictionException
@@ -33,8 +32,7 @@ object ErrorResolver {
     /** Only the failure supplied by the caller determines retry eligibility. */
     @JvmStatic
     fun retryPolicy(error: Throwable?): RetryPolicy = when (error) {
-        is ContentNotAvailableException, is ContentNotSupportedException,
-        is PrivateContentException -> RetryPolicy.NEVER
+        is ContentNotAvailableException, is PrivateContentException -> RetryPolicy.NEVER
         is AccessRestrictedException -> RetryPolicy.MANUAL
         is WebViewUnavailableException ->
             if (error.isRetryable) RetryPolicy.MANUAL else RetryPolicy.NEVER
@@ -69,10 +67,11 @@ object ErrorResolver {
             is ContentNotAvailableException ->
                 ErrorPresentation(contentMessage(throwable), retry, Kind.CONTENT, reportable = false)
             is AccessRestrictedException -> accessPresentation(throwable, retry, serviceId)
-            is ContentNotSupportedException ->
-                ErrorPresentation(R.string.content_not_supported_new, retry, Kind.UNSUPPORTED)
-            is WebViewUnavailableException ->
+            is WebViewUnavailableException -> if (throwable.isRetryable) {
                 ErrorPresentation(R.string.webview_unavailable_youtube_hint, retry, Kind.ENVIRONMENT)
+            } else {
+                ErrorPresentation(R.string.webview_provider_missing, retry, Kind.ENVIRONMENT, reportable = false)
+            }
             is EnvironmentException ->
                 ErrorPresentation(R.string.error_snackbar_message, retry, Kind.ENVIRONMENT)
             else -> if (throwable?.isNetworkRelated == true) {

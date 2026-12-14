@@ -201,8 +201,7 @@ public class RouterActivity extends AppCompatActivity {
         if (errorInfo.getImpact() != ErrorImpact.SILENT) {
             if (kind == ErrorPresentation.Kind.NETWORK
                     || kind == ErrorPresentation.Kind.CONTENT
-                    || kind == ErrorPresentation.Kind.ACCESS
-                    || kind == ErrorPresentation.Kind.UNSUPPORTED) {
+                    || kind == ErrorPresentation.Kind.ACCESS) {
                 Toast.makeText(context, errorInfo.getMessage(context), Toast.LENGTH_LONG).show();
             } else {
                 ErrorUtil.createNotification(context, errorInfo);
