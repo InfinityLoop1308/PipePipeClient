@@ -1300,7 +1300,7 @@
 <string name="plugin_token_title">访问令牌</string>
 <string name="plugin_token_summary">请输入服务提供的访问令牌。</string>
 <string name="settings_category_errors_title">错误</string>
-<string name="show_error_warnings">在底部提示栏显示非错误级别的消息</string>
+<string name="show_error_warnings">显示非关键警告</string>
 <string name="show_error_warnings_summary">例如数据不完整、缩略图或搜索建议加载失败。</string>
 <string name="report_all_panel_errors">允许在错误面板中报告所有类型的错误</string>
 </resources>

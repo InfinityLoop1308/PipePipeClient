@@ -189,7 +189,7 @@ class ErrorUtil {
         }
 
         private fun showSnackbar(context: Context, rootView: View?, errorInfo: ErrorInfo) {
-            if (!ErrorDisplayPolicy.shouldShowSnackbar(context, errorInfo.impact)) return
+            if (!ErrorDisplayPolicy.shouldDisplay(context, errorInfo.impact)) return
             if (rootView == null || findSuitableParent(rootView) == null) {
                 // fallback to showing a notification if no root view is available
                 createNotification(context, errorInfo)

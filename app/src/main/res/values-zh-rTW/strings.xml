@@ -1254,7 +1254,7 @@
 <string name="plugin_token_title">存取權杖</string>
 <string name="plugin_token_summary">請輸入服務提供的存取權杖。</string>
 <string name="settings_category_errors_title">錯誤</string>
-<string name="show_error_warnings">在底部提示列顯示非錯誤層級的訊息</string>
+<string name="show_error_warnings">顯示非關鍵警告</string>
 <string name="show_error_warnings_summary">例如資料不完整、縮圖或搜尋建議載入失敗。</string>
 <string name="report_all_panel_errors">允許在錯誤面板中回報所有類型的錯誤</string>
 </resources>
