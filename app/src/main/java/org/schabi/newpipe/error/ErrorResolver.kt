@@ -23,7 +23,6 @@ import org.schabi.newpipe.extractor.exceptions.SoundCloudGoPlusContentException
 import org.schabi.newpipe.extractor.exceptions.VideoNotReleaseException
 import org.schabi.newpipe.extractor.exceptions.WebViewUnavailableException
 import org.schabi.newpipe.extractor.exceptions.YoutubeMusicPremiumContentException
-import org.schabi.newpipe.extractor.services.youtube.extractors.YoutubeStreamExtractor.DeobfuscateException
 import org.schabi.newpipe.ktx.isNetworkRelated
 import org.schabi.newpipe.player.PlayerError
 import org.schabi.newpipe.settings.SettingsActivity
@@ -118,7 +117,6 @@ object ErrorResolver {
 
     @StringRes
     private fun message(throwable: Throwable?, action: UserAction?): Int = when (throwable) {
-        is DeobfuscateException -> R.string.youtube_signature_deobfuscation_error
         is ParsingException -> R.string.parsing_error
         is ExtractionException -> R.string.error_snackbar_message
         is PlayerError -> when (throwable.type) {
