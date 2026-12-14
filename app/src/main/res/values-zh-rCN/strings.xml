@@ -1299,4 +1299,8 @@
 <string name="feed_check_livestreams_summary">对不使用 RSS 的服务额外加载频道的直播标签页。警告：这会使加载时间翻倍，也更容易触发平台风控。</string>
 <string name="plugin_token_title">访问令牌</string>
 <string name="plugin_token_summary">请输入服务提供的访问令牌。</string>
+<string name="settings_category_errors_title">错误</string>
+<string name="show_error_warnings">在底部提示栏显示非错误级别的消息</string>
+<string name="show_error_warnings_summary">例如数据不完整、缩略图或搜索建议加载失败。</string>
+<string name="report_all_panel_errors">允许在错误面板中报告所有类型的错误</string>
 </resources>

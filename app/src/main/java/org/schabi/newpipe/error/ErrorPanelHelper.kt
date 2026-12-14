@@ -4,6 +4,7 @@ import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import androidx.core.view.isVisible
+import androidx.preference.PreferenceManager
 import org.schabi.newpipe.R
 import org.schabi.newpipe.ktx.animate
 
@@ -52,7 +53,10 @@ class ErrorPanelHelper(rootView: View, private val listener: ActionListener) {
         }
         explanation.text = error.explanation
         explanation.isVisible = error.explanation != null
-        showActions(error.actions, requestFocus)
+        val reportAll = PreferenceManager.getDefaultSharedPreferences(context)
+            .getBoolean(context.getString(R.string.report_all_panel_errors_key), false)
+        val actions = if (reportAll && !error.reportable) error.actions + ErrorAction.Report else error.actions
+        showActions(actions, requestFocus)
     }
 
     fun showTextError(text: String) {

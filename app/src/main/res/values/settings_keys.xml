@@ -1914,4 +1914,5 @@
     <string name="plugin_override_cookies_value_key" translatable="false">pipepipe_override_cookies_value</string>
     <string name="feed_check_livestreams_key" translatable="false">feed_check_livestreams</string>
     <string name="show_error_warnings_key" translatable="false">show_error_warnings</string>
+    <string name="report_all_panel_errors_key" translatable="false">report_all_panel_errors</string>
 </resources>

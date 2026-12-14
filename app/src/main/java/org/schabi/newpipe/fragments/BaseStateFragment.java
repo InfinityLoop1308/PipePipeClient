@@ -194,11 +194,8 @@ public abstract class BaseStateFragment<I> extends BaseFragment implements ViewC
             return;
         }
         // Enabling diagnostics must never turn a warning into a page transition.
-        if (errorInfo.getImpact() == ErrorImpact.WARNING) {
+        if (errorInfo.getImpact() != ErrorImpact.ERROR) {
             showSnackBarError(errorInfo);
-            return;
-        }
-        if (errorInfo.getImpact() == ErrorImpact.SILENT) {
             return;
         }
         if (errorPanelHelper.scheduleAutomaticRetry(errorInfo.getPresentation())) {

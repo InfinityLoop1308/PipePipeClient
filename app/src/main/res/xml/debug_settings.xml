@@ -84,11 +84,4 @@
         android:title="Debug sync server"
         app:singleLineTitle="false"
         app:iconSpaceReserved="false" />
-    <SwitchPreferenceCompat
-        android:key="@string/show_error_warnings_key"
-        android:title="@string/show_error_warnings"
-        android:summary="@string/show_error_warnings_summary"
-        android:defaultValue="false"
-        app:singleLineTitle="false"
-        app:iconSpaceReserved="false" />
 </PreferenceScreen>
