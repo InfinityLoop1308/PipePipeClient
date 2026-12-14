@@ -64,7 +64,8 @@ object ErrorResolver {
                 explanation = throwable.message?.takeIf { it.isNotEmpty() },
                 reportable = false
             )
-            is ContentNotAvailableException -> ErrorPresentation(contentMessage(throwable), retry, Kind.CONTENT)
+            is ContentNotAvailableException ->
+                ErrorPresentation(contentMessage(throwable), retry, Kind.CONTENT, reportable = false)
             is AccessRestrictedException -> ErrorPresentation(accessMessage(throwable), retry, Kind.ACCESS)
             is ContentNotSupportedException ->
                 ErrorPresentation(R.string.content_not_supported_new, retry, Kind.UNSUPPORTED)
