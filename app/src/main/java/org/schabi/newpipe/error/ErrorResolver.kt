@@ -35,7 +35,7 @@ object ErrorResolver {
         is ContentNotAvailableException, is PrivateContentException -> RetryPolicy.NEVER
         is AccessRestrictedException -> RetryPolicy.MANUAL
         is WebViewUnavailableException ->
-            if (error.isRetryable) RetryPolicy.MANUAL else RetryPolicy.NEVER
+            if (error.isRetryable) RetryPolicy.AUTOMATIC else RetryPolicy.NEVER
         else -> if (isNetworkError(error)) RetryPolicy.AUTOMATIC else RetryPolicy.MANUAL
     }
 
