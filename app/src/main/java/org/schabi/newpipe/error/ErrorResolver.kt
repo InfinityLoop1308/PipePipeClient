@@ -126,7 +126,9 @@ object ErrorResolver {
             else -> R.string.player_unrecoverable_failure
         }
         else -> when (action) {
-            UserAction.UI_ERROR -> R.string.app_ui_crash
+            UserAction.UI_ERROR -> R.string.ui_operation_failed
+            UserAction.SPONSORBLOCK_VOTE -> R.string.sponsor_block_vote_failed
+            UserAction.SCHEDULED_BACKUP -> R.string.scheduled_backup_failed
             UserAction.REQUESTED_COMMENTS -> R.string.error_unable_to_load_comments
             UserAction.SUBSCRIPTION_CHANGE -> R.string.subscription_change_failed
             UserAction.SUBSCRIPTION_UPDATE -> R.string.subscription_update_failed
