@@ -54,7 +54,6 @@ import org.schabi.newpipe.extractor.StreamingService;
 import org.schabi.newpipe.extractor.channel.ChannelTabInfo;
 import org.schabi.newpipe.extractor.linkhandler.ChannelTabs;
 import org.schabi.newpipe.extractor.linkhandler.ListLinkHandler;
-import org.schabi.newpipe.extractor.search.SearchExtractor;
 import org.schabi.newpipe.extractor.search.SearchInfo;
 import org.schabi.newpipe.extractor.search.filter.Filter;
 import org.schabi.newpipe.extractor.search.filter.FilterItem;
@@ -1118,20 +1117,13 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         showListFooter(false);
         if (infoListAdapter.getItemsList().isEmpty()) {
             onItemError(exception);
-        } else if (exception instanceof SearchExtractor.NothingFoundException) {
-            nextPage = null;
         } else {
             showSnackBarError(new ErrorInfo(exception, UserAction.SEARCHED, searchString, serviceId));
         }
     }
 
     private void onItemError(final Throwable exception) {
-        if (exception instanceof SearchExtractor.NothingFoundException) {
-            infoListAdapter.clearStreamItemList();
-            showEmptyState();
-        } else {
-            showError(new ErrorInfo(exception, UserAction.SEARCHED, searchString, serviceId));
-        }
+        showError(new ErrorInfo(exception, UserAction.SEARCHED, searchString, serviceId));
     }
 
     /**
@@ -1493,9 +1485,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     @Override
     public void handleResult(@NonNull final SearchInfo result) {
         final List<Throwable> exceptions = result.getErrors();
-        if (!exceptions.isEmpty()
-                && !(exceptions.size() == 1
-                && exceptions.get(0) instanceof SearchExtractor.NothingFoundException)) {
+        if (!exceptions.isEmpty()) {
             final ErrorInfo error = new ErrorInfo(exceptions, UserAction.SEARCHED,
                     searchString, serviceId);
             showSnackBarError(result.getRelatedItems().isEmpty() ? error : error.asWarning());
