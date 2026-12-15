@@ -81,14 +81,6 @@ object PluginManager {
     const val AWESOME_REPOSITORY =
         "https://raw.githubusercontent.com/InfinityLoop1308/awesome-pipepipe-plugins/main/index.json"
 
-    /** Ids of services that used to be built in, so existing data keeps working. */
-    private val LEGACY_IDS = mapOf(
-        "org.pipepipe.plugin.soundcloud" to 1,
-        "org.pipepipe.plugin.mediaccc" to 2,
-        "org.pipepipe.plugin.peertube" to 3,
-        "org.pipepipe.plugin.bandcamp" to 4,
-    )
-
     data class InstalledPlugin(
         val pluginId: String,
         val name: String,
@@ -99,6 +91,7 @@ object PluginManager {
         val fileName: String,
         /** Empty for plugins installed before authors were declared. */
         val author: String = "",
+        val serviceId: Int? = null,
     )
 
     /** Plugins loaded in this process, by service id. */
@@ -149,6 +142,7 @@ object PluginManager {
                     o.getString("versionName"), o.getString("publicKey"),
                     o.getString("repositoryUrl"), o.getString("fileName"),
                     o.getString("author", ""),
+                    if (o.has("serviceId")) o.getInt("serviceId") else null,
                 )
             }
         }.getOrElse {
@@ -171,6 +165,7 @@ object PluginManager {
                     put("repositoryUrl", it.repositoryUrl)
                     put("fileName", it.fileName)
                     put("author", it.author)
+                    it.serviceId?.let { id -> put("serviceId", id) }
                 }
             )
         }
@@ -180,14 +175,15 @@ object PluginManager {
 
     /**
      * Service ids are stored in the database (subscriptions, history, playlists), so they
-     * are derived from the plugin id alone and are the same on every device: ex built-in
+     * are independent of repository and signer and are the same on every device: ex built-in
      * services keep their legacy id, the others get a hash of the plugin id above
      * [ServiceList.FIRST_DYNAMIC_PLUGIN_ID].
      */
     @JvmStatic
     fun serviceIdFor(manifest: PluginManifest): Int {
-        val legacy = LEGACY_IDS[manifest.pluginId]
-        if (legacy != null && legacy == manifest.legacyServiceId) {
+        val legacy = manifest.legacyServiceId
+        if (legacy != -1) {
+            if (legacy !in 1..4) throw PluginException("Invalid legacyServiceId: $legacy")
             return legacy
         }
         val digest = MessageDigest.getInstance("SHA-256")
@@ -270,6 +266,9 @@ object PluginManager {
             throw PluginException(revokedMessage(context, it))
         }
         val serviceId = serviceIdFor(manifest)
+        if (plugin.serviceId != null && plugin.serviceId != serviceId) {
+            throw PluginException("Installed service ID does not match package")
+        }
         loaded[serviceId]?.let {
             throw PluginException("Service id $serviceId is already used by ${it.pluginId}")
         }
@@ -583,7 +582,12 @@ object PluginManager {
      * Download, verify and install a plugin package. Takes effect after a restart.
      */
     @Throws(IOException::class, PluginException::class)
-    fun install(context: Context, repositoryUrl: String, entry: PluginRepository.Entry) {
+    fun install(
+        context: Context,
+        repositoryUrl: String,
+        entry: PluginRepository.Entry,
+        expectedServiceId: Int? = null,
+    ) {
         if (!isEnabled(context)) {
             throw PluginException("Plugins are disabled")
         }
@@ -599,9 +603,8 @@ object PluginManager {
         }
 
         val dir = pluginDir(context).apply { mkdirs() }
-        val tmp = File(dir, "${entry.pluginId}.tmp")
+        val tmp = File.createTempFile("plugin-", ".tmp", dir)
         val target = File(dir, "${entry.pluginId}-${entry.versionCode}${PluginPackage.FILE_EXTENSION}")
-        val author: String
         try {
             tmp.writeBytes(download(entry.packageUrl, MAX_PACKAGE_SIZE))
             PluginPackage.verify(tmp, entry.sha256, entry.signature, entry.publicKey)
@@ -617,36 +620,58 @@ object PluginManager {
             if (!manifest.isApiCompatible) {
                 throw PluginException("Plugin requires API ${manifest.apiVersion}")
             }
-            author = manifest.author
             if (!PluginPackage.hasDex(tmp)) {
                 throw PluginException("Package has no Android code")
             }
-            target.delete()
-            if (!tmp.renameTo(target)) {
-                throw IOException("Cannot move plugin package")
+            val id = serviceIdFor(manifest)
+            if (expectedServiceId != null && expectedServiceId != id) {
+                throw PluginException("Plugin does not provide service $expectedServiceId")
             }
-            // Android 14+ refuses to load writable dex files
-            target.setWritable(false, false)
+            val plugin = InstalledPlugin(
+                entry.pluginId, entry.name, entry.versionCode, entry.versionName,
+                entry.publicKey, repositoryUrl, target.name, manifest.author, id,
+            )
+            commitInstall(context, tmp, target, plugin)
         } finally {
             tmp.delete()
         }
+    }
 
-        val updated = getInstalled(context).filter { it.pluginId != entry.pluginId } +
-            InstalledPlugin(
-                entry.pluginId, entry.name, entry.versionCode, entry.versionName,
-                entry.publicKey, repositoryUrl, target.name, author,
-            )
-        saveInstalled(context, updated)
+    // Recheck ownership after downloading: another install or removal may have finished.
+    @Synchronized
+    private fun commitInstall(context: Context, tmp: File, target: File, plugin: InstalledPlugin) {
+        val installed = getInstalled(context)
+        val existing = installed.firstOrNull { it.pluginId == plugin.pluginId }
+        if (existing != null && existing.publicKey != plugin.publicKey) {
+            throw PluginException(context.getString(R.string.plugin_key_changed))
+        }
+        val dir = pluginDir(context)
+        for (other in installed) {
+            // Older installations did not persist the ID. Include pending and disabled plugins.
+            val id = other.serviceId ?: serviceIdFor(PluginPackage.readManifest(File(dir, other.fileName)))
+            if (other.pluginId == plugin.pluginId) {
+                if (id != plugin.serviceId) throw PluginException("Updates cannot change the service ID")
+            } else if (id == plugin.serviceId) {
+                throw PluginException("Service $id is in use. Uninstall ${other.name} first.")
+            }
+        }
+        if (!tmp.renameTo(target)) {
+            throw IOException("Cannot move plugin package")
+        }
+        // Android 14+ refuses to load writable dex files
+        target.setWritable(false, false)
+        saveInstalled(context, installed.filter { it.pluginId != plugin.pluginId } + plugin)
         if (existing != null && existing.fileName != target.name) {
             File(dir, existing.fileName).delete()
         }
-        codeCacheDir(context, entry.pluginId).deleteRecursively()
+        codeCacheDir(context, plugin.pluginId).deleteRecursively()
     }
 
     /**
      * Remove a plugin package. Its service id, settings and the user's data stay, so
      * reinstalling restores everything. Takes effect after a restart.
      */
+    @Synchronized
     fun uninstall(context: Context, pluginId: String) {
         val installed = getInstalled(context)
         val plugin = installed.firstOrNull { it.pluginId == pluginId } ?: return

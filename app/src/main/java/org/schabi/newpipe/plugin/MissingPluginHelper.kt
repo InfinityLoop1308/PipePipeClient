@@ -65,7 +65,7 @@ object MissingPluginHelper {
             .filter { ServiceList.getById(it) == null }
             .sorted()
             .map { id ->
-                Missing(id, LEGACY[id] ?: known[id], subscriptions[id] ?: 0, playlists[id] ?: 0)
+                Missing(id, known[id] ?: LEGACY[id], subscriptions[id] ?: 0, playlists[id] ?: 0)
             }
     }
 
@@ -105,9 +105,8 @@ object MissingPluginHelper {
         }
         val context = activity.applicationContext
         Single.fromCallable {
-            val plugin = LEGACY[serviceId]
-                ?: NewPipeDatabase.getInstance(context).pluginServiceDAO().getAll()
-                    .firstOrNull { it.serviceId == serviceId }
+            val plugin = NewPipeDatabase.getInstance(context).pluginServiceDAO().getAll()
+                .firstOrNull { it.serviceId == serviceId } ?: LEGACY[serviceId]
             listOf(Missing(serviceId, plugin, 0, 0))
         }
             .subscribeOn(Schedulers.io())
@@ -210,7 +209,7 @@ object MissingPluginHelper {
                         .filter { it.pluginId == plugin.pluginId && it.isApiCompatible }
                         .maxByOrNull { it.versionCode }
                         ?: throw IllegalStateException(context.getString(R.string.missing_plugin_not_found))
-                    PluginManager.install(context, plugin.repositoryUrl, entry)
+                    PluginManager.install(context, plugin.repositoryUrl, entry, plugin.serviceId)
                 }
             }
         }
