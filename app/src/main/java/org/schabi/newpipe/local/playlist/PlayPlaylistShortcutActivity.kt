@@ -9,6 +9,9 @@ import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.schedulers.Schedulers
 import org.schabi.newpipe.NewPipeDatabase
 import org.schabi.newpipe.R
+import org.schabi.newpipe.error.ErrorInfo
+import org.schabi.newpipe.error.ErrorUtil
+import org.schabi.newpipe.error.UserAction
 import org.schabi.newpipe.player.playqueue.SinglePlayQueue
 import org.schabi.newpipe.util.NavigationHelper
 
@@ -53,7 +56,10 @@ class PlayPlaylistShortcutActivity : Activity() {
                     )
                     Toast.makeText(appContext, message, Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(appContext, R.string.error_snackbar_message, Toast.LENGTH_SHORT).show()
+                    // This activity finishes immediately and cannot host a snackbar.
+                    ErrorUtil.createNotification(appContext, ErrorInfo(
+                        error, UserAction.REQUESTED_PLAYLIST, "Playing playlist shortcut"
+                    ))
                 }
                 finish()
             })

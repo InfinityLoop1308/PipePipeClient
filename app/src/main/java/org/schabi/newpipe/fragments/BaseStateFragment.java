@@ -11,9 +11,12 @@ import androidx.fragment.app.Fragment;
 
 import org.schabi.newpipe.BaseFragment;
 import org.schabi.newpipe.R;
+import org.schabi.newpipe.error.ErrorAction;
+import org.schabi.newpipe.error.ErrorImpact;
 import org.schabi.newpipe.error.ErrorInfo;
 import org.schabi.newpipe.error.ErrorPanelHelper;
 import org.schabi.newpipe.error.ErrorUtil;
+import org.schabi.newpipe.error.ReCaptchaActivity;
 import org.schabi.newpipe.util.InfoCache;
 
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -63,7 +66,7 @@ public abstract class BaseStateFragment<I> extends BaseFragment implements ViewC
     public void onResume() {
         super.onResume();
         if (lastPanelError != null) {
-            showError(lastPanelError);
+            errorPanelHelper.show(lastPanelError.getPresentation(), true);
         }
     }
 
@@ -76,7 +79,7 @@ public abstract class BaseStateFragment<I> extends BaseFragment implements ViewC
         super.initViews(rootView, savedInstanceState);
         emptyStateView = rootView.findViewById(R.id.empty_state_view);
         loadingProgressBar = rootView.findViewById(R.id.loading_progress_bar);
-        errorPanelHelper = new ErrorPanelHelper(this, rootView, this::onRetryButtonClicked);
+        errorPanelHelper = new ErrorPanelHelper(rootView, this::onErrorAction);
     }
 
     @Override
@@ -84,6 +87,20 @@ public abstract class BaseStateFragment<I> extends BaseFragment implements ViewC
         super.onDestroyView();
         if (errorPanelHelper != null) {
             errorPanelHelper.dispose();
+            errorPanelHelper = null;
+        }
+    }
+
+    private void onErrorAction(final ErrorAction action) {
+        if (action == ErrorAction.Retry.INSTANCE) {
+            onRetryButtonClicked();
+        } else if (action == ErrorAction.Report.INSTANCE && lastPanelError != null) {
+            ErrorUtil.openActivity(requireContext(), lastPanelError);
+        } else if (action instanceof ErrorAction.Verify) {
+            startActivityForResult(((ErrorAction.Verify) action).intent(requireContext()),
+                    ReCaptchaActivity.RECAPTCHA_REQUEST);
+        } else if (action instanceof ErrorAction.Recovery) {
+            startActivity(((ErrorAction.Recovery) action).intent(requireContext()));
         }
     }
 
@@ -173,39 +190,41 @@ public abstract class BaseStateFragment<I> extends BaseFragment implements ViewC
     //////////////////////////////////////////////////////////////////////////*/
 
     public final void showError(final ErrorInfo errorInfo) {
-        handleError();
-
-        if (isDetached() || isRemoving()) {
-            if (DEBUG) {
-                Log.w(TAG, "showError() is detached or removing = [" + errorInfo + "]");
-            }
+        if (isDetached() || isRemoving() || errorPanelHelper == null) {
             return;
         }
-
-        errorPanelHelper.showError(errorInfo);
+        // Enabling diagnostics must never turn a warning into a page transition.
+        if (errorInfo.getImpact() != ErrorImpact.ERROR) {
+            showSnackBarError(errorInfo);
+            return;
+        }
+        if (errorPanelHelper.scheduleAutomaticRetry(errorInfo.getPresentation())) {
+            isLoading.set(true);
+            return;
+        }
+        handleError();
         lastPanelError = errorInfo;
+        errorPanelHelper.show(errorInfo.getPresentation(), isResumed());
     }
 
     public final void showTextError(@NonNull final String errorString) {
-        handleError();
-
-        if (isDetached() || isRemoving()) {
-            if (DEBUG) {
-                Log.w(TAG, "showTextError() is detached or removing = [" + errorString + "]");
-            }
+        if (isDetached() || isRemoving() || errorPanelHelper == null) {
             return;
         }
-
+        handleError();
+        lastPanelError = null;
         errorPanelHelper.showTextError(errorString);
     }
 
     public final void hideErrorPanel() {
-        errorPanelHelper.hide();
+        if (errorPanelHelper != null) {
+            errorPanelHelper.hide();
+        }
         lastPanelError = null;
     }
 
     public final boolean isErrorPanelVisible() {
-        return errorPanelHelper.isVisible();
+        return errorPanelHelper != null && errorPanelHelper.isVisible();
     }
 
     /**

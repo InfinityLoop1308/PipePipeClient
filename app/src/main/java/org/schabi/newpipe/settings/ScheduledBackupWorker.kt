@@ -57,7 +57,7 @@ class ScheduledBackupWorker(context: Context, params: WorkerParameters) : Worker
             Log.e(TAG, "Scheduled backup failed", e)
             ErrorUtil.createNotification(
                 ctx,
-                ErrorInfo(e, UserAction.SOMETHING_ELSE, ctx.getString(R.string.scheduled_backup_failed))
+                ErrorInfo(e, UserAction.SCHEDULED_BACKUP, "Exporting scheduled backup")
             )
             Result.failure()
         }

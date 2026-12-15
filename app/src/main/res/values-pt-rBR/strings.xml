@@ -194,7 +194,6 @@
     <string name="network_error">Erro de rede</string>
     <string name="could_not_load_thumbnails">Não foi possível carregar todas miniaturas</string>
     <string name="youtube_signature_deobfuscation_error">Não foi possível deobfuscar a assinatura URL do vídeo</string>
-    <string name="parsing_error">Não foi possível analizar a página web</string>
     <string name="content_not_available">Conteúdo indisponível</string>
     <string name="could_not_setup_download_menu">Não foi possível configurar o menu de arquivos baixados</string>
     <string name="app_ui_crash">App/Interface parou</string>
@@ -635,7 +634,6 @@
     <string name="no_appropriate_file_manager_message_android_10">Nenhum gerenciador de arquivos apropriado foi encontrado nessa ação. \nFavor instale um gerenciador de arquivos compatível com o &quot;Framework de Acesso ao Armazenamento&quot;</string>
     <string name="georestricted_content">Esse conteúdo não está disponível em seu país.</string>
     <string name="soundcloud_go_plus_content">Esse é uma trilha SoundCloud Go+, pelo menos em seu país, logo não pode ser reproduzida ou transferida pelo PipePipe.</string>
-    <string name="private_content_new">Esse conteúdo é privado, logo não pode ser reproduzido ou transferido pelo PipePipe.</string>
     <string name="youtube_music_premium_content">Esse vídeo está disponível apenas para membros do YouTube Music Premium, logo não pode ser reproduzido ou transferido pelo PipePipe.</string>
     <string name="live_not_started">O evento ao vivo ainda não começou.</string>
     <string name="account_terminated">Conta excluída</string>
@@ -817,7 +815,6 @@
     <string name="sponsor_block_manual_skip_button">Pular</string>
     <string name="sponsor_block_show_manual_skip_title">Mostrar botões manuais</string>
     <string name="sponsor_block_show_manual_skip_summary">Mostra botões na tela para pular ou desfazer o pulo de segmentos manualmente. Recomendado ao configurar categorias do SponsorBlock para serem puladas manualmente.</string>
-    <string name="soundcloud_go_plus_content_new">Esta é uma faixa do SoundCloud Go+, pelo menos no seu país, então não pode ser reproduzida nem baixada pelo PipePipe.</string>
     <string name="youtube_music_premium_content_new">Este vídeo está disponível apenas para assinantes do YouTube Music Premium, então não pode ser reproduzido nem baixado pelo PipePipe.</string>
     <string name="image_quality_none">Não carregar imagens</string>
     <string name="image_quality_low">Qualidade baixa</string>

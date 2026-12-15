@@ -205,7 +205,6 @@
 <string name="network_error">Erreur réseau</string>
 <string name="could_not_load_thumbnails">Impossible de charger toutes les vignettes</string>
 <string name="youtube_signature_deobfuscation_error">Impossible de désembrouiller la signature de l\'URL vidéo</string>
-<string name="parsing_error">Impossible d\'analyser le site Web</string>
 <string name="content_not_available">Contenu non disponible</string>
 <string name="could_not_setup_download_menu">Impossible de configurer le menu de téléchargement</string>
 <string name="app_ui_crash">App/UI a planté</string>
@@ -534,8 +533,6 @@ Voulez-vous continuer?</string>
 <string name="no_appropriate_file_manager_message_android_10">Aucun gestionnaire de fichiers approprié n\'a été trouvé pour cette action.
 \nVeuillez installer un gestionnaire de fichiers compatible avec le Framework Storage Access</string>
 <string name="georestricted_content">Ce contenu n\'est pas disponible dans votre pays.</string>
-<string name="soundcloud_go_plus_content_new">Il s\'agit d\'une piste SoundCloud Go+, au moins dans votre pays, elle ne peut donc pas être diffusée ou téléchargée par PipePipe.</string>
-<string name="private_content_new">Ce contenu est privé, il ne peut donc pas être diffusé ou téléchargé par PipePipe.</string>
 <string name="youtube_music_premium_content_new">Cette vidéo est uniquement disponible pour les membres de YouTube Music Premium, elle ne peut donc pas être diffusée ou téléchargée par PipePipe.</string>
 <string name="live_not_started">Le direct n\'a pas encore commencé.</string>
 <string name="account_terminated">Compte résilié</string>
@@ -972,7 +969,6 @@ Voulez-vous continuer?</string>
 <string name="error_sabr_download_muxing">Impossible de multiplexer le média SABR</string>
 <string name="error_sabr_download_storage">Impossible d\'écrire le téléchargement SABR</string>
 <string name="error_sabr_download_protocol">Erreur de protocole SABR</string>
-<string name="webview_unavailable_youtube_hint">Erreur WebView. Veuillez réessayer.\n\nSi le problème persiste, veuillez le signaler sur notre GitHub.</string>
 <string name="sabr_backoff_notification_channel_name">Lecture YouTube en attente</string>
 <string name="sabr_backoff_notification_channel_description">Notifications lorsque YouTube exige qu\'une demande de lecture soit mise en attente</string>
 <string name="sabr_backoff_notification_title">En attente de YouTube</string>
@@ -1272,4 +1268,23 @@ Voulez-vous continuer?</string>
 <string name="plugin_token_summary">Saisissez le jeton d\'accès fourni par le service.</string>
 <string name="feed_check_livestreams_title">Rechercher les diffusions en direct lors de la mise à jour du flux</string>
 <string name="feed_check_livestreams_summary">Charge également l\'onglet Live pour les services qui n\'utilisent pas RSS. Attention : cela double le temps de chargement et augmente le risque d\'être bloqué par le service.</string>
+<string name="parsing_error">Impossible de lire les données.</string>
+<string name="private_content_new">Ce contenu est privé.</string>
+<string name="webview_unavailable_youtube_hint">Échec de l\'initialisation d\'Android WebView.</string>
+<string name="show_error_warnings_summary">Afficher les avertissements concernant les données incomplètes ou les tâches en arrière-plan ayant échoué, comme le chargement des miniatures et des suggestions de recherche.</string>
+<string name="show_error_warnings">Afficher les avertissements non critiques</string>
+<string name="playlist_shortcut_unavailable">Impossible d\'ajouter le raccourci de la playlist à votre écran d\'accueil.</string>
+<string name="service_instances_unavailable">Les paramètres d\'instance ne sont pas disponibles pour ce service.</string>
+<string name="access_restricted">L\'accès à ce contenu est restreint.</string>
+<string name="paid_access_required">Ce contenu nécessite un achat ou un abonnement payant.</string>
+<string name="webview_provider_missing">Android WebView est requis. Vérifiez qu\'il est installé et activé sur votre appareil.</string>
+<string name="sponsor_block_vote_failed">Impossible d\'envoyer votre vote SponsorBlock.</string>
+<string name="ui_operation_failed">Impossible de terminer cette action.</string>
+<string name="player_decoder_hint">Le décodeur n\'a pas pu démarrer. Essayez un autre format vidéo ou un lecteur externe.</string>
+<string name="player_media_parsing_failure">Impossible de lire le format multimédia ou le manifeste du flux.</string>
+<string name="player_surface_failure">La surface de sortie vidéo n\'est plus disponible.</string>
+<string name="player_renderer_failure">Impossible de décoder ou d\'afficher le média.</string>
+<string name="player_live_window_failure">Impossible de rattraper le direct.</string>
+<string name="settings_category_errors_title">Erreurs</string>
+<string name="report_all_panel_errors">Autoriser le signalement de toutes les erreurs depuis le panneau d\'erreurs</string>
 </resources>

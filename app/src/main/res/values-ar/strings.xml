@@ -34,7 +34,6 @@
     <string name="content_not_available">المحتوى غير متوفر</string>
     <string name="could_not_load_thumbnails">تعذر تحميل كافة الصور المصغرة</string>
     <string name="general_error">خطأ</string>
-    <string name="parsing_error">تعذر تحليل الموقع</string>
     <string name="youtube_signature_deobfuscation_error">تعذر فك تشفير توقيع رابط الفيديو</string>
     <string name="main_bg_subtitle">اضغط على العدسة المكبرة للبدء.</string>
     <string name="subscribe_button_title">اشتراك</string>
@@ -1036,8 +1035,6 @@
     <string name="feed_load_error_terminated_new">حساب منشئ المحتوى قد تم إنهاؤه.\nلن يتمكن PipePipe من تحميل هذه الخلاصة في المستقبل.\nهل تريد إلغاء الاشتراك من هذه القناة؟</string>
     <string name="feed_use_dedicated_fetch_method_help_text_new">هل تعتقد أن تحميل الخلاصة بطيء جدًا؟ إذا كان الأمر كذلك، فحاول تفعيل التحميل السريع (يمكنك تغييره من الإعدادات أو بالضغط على الزر أدناه).\n\nيقدم PipePipe استراتيجيتين لتحميل الخلاصة:\n• جلب قناة الاشتراك بأكملها، وهي بطيئة لكنها كاملة.\n• استخدام نقطة نهاية خدمة مخصصة، وهي سريعة لكنها عادةً غير كاملة.\n\nالفرق بين الاثنين أن الطريقة السريعة عادةً تفتقر إلى بعض المعلومات، مثل مدة العنصر أو نوعه (لا يمكن التمييز بين البث المباشر والفيديوهات العادية) وقد تُعيد عناصر أقل.\n\nيوتيوب مثال على خدمة تقدّم هذه الطريقة السريعة عبر خلاصة RSS الخاصة بها.\n\nلذا يتلخص الاختيار في ما تفضله: السرعة أو دقة المعلومات.</string>
     <string name="content_not_supported_new">هذا المحتوى غير مدعوم حالياً من قبل PipePipe.\n\nنأمل أن يكون مدعومًا في إصدار قادم.</string>
-    <string name="soundcloud_go_plus_content_new">هذا مسار SoundCloud Go+، على الأقل في بلدك، لذلك لا يمكن بثه أو تنزيله عبر PipePipe.</string>
-    <string name="private_content_new">هذا المحتوى خاص، لذلك لا يمكن بثه أو تنزيله عبر PipePipe.</string>
     <string name="youtube_music_premium_content_new">يتوفر هذا الفيديو فقط لأعضاء YouTube Music Premium، لذلك لا يمكن بثه أو تنزيله عبر PipePipe.</string>
     <string name="paid_content_new">يتوفر هذا المحتوى فقط للمستخدمين الذين دفعوا مقابله، لذلك لا يمكن بثه أو تنزيله عبر PipePipe.</string>
     <string name="playback_speed_gesture_control_title">اسحب للتحكم في سرعة التشغيل</string>

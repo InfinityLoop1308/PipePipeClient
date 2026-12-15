@@ -3,7 +3,6 @@ package org.schabi.newpipe.player.mediasource;
 import android.util.Log;
 
 import com.google.android.exoplayer2.MediaItem;
-import com.google.android.exoplayer2.PlaybackException;
 import com.google.android.exoplayer2.Timeline;
 import com.google.android.exoplayer2.source.BaseMediaSource;
 import com.google.android.exoplayer2.source.MediaPeriod;
@@ -12,6 +11,8 @@ import com.google.android.exoplayer2.source.SinglePeriodTimeline;
 import com.google.android.exoplayer2.upstream.Allocator;
 import com.google.android.exoplayer2.upstream.TransferListener;
 
+import org.schabi.newpipe.error.ErrorResolver;
+import org.schabi.newpipe.error.RetryPolicy;
 import org.schabi.newpipe.player.mediaitem.ExoMediaItems;
 import org.schabi.newpipe.player.mediaitem.PlayerMediaItem;
 
@@ -24,8 +25,7 @@ import androidx.annotation.Nullable;
 
 public class FailedMediaSource extends BaseMediaSource implements ManagedMediaSource {
     /**
-     * Play 2 seconds of silenced audio when a stream fails to resolve due to a known issue,
-     * such as {@link org.schabi.newpipe.extractor.exceptions.ExtractionException}.
+     * Play 2 seconds of silence when the source must not be retried automatically.
      *
      * This silence duration allows user to react and have time to jump to a previous stream,
      * while still provide a smooth playback experience. A duration lower than 1 second is
@@ -36,52 +36,37 @@ public class FailedMediaSource extends BaseMediaSource implements ManagedMediaSo
 
     private final String TAG = "FailedMediaSource@" + Integer.toHexString(hashCode());
     private final PlayerMediaItem playQueueItem;
-    private final Exception error;
+    private final Throwable error;
+    private final RetryPolicy retryPolicy;
     private final long retryTimestamp;
     private final MediaItem mediaItem;
-    /**
-     * Fail the play queue item associated with this source, with potential future retries.
-     *
-     * The error will be propagated if the cause for load exception is unspecified.
-     * This means the error might be caused by reasons outside of extraction (e.g. no network).
-     * Otherwise, a silenced stream will play instead.
-     *
-     * @param playQueueItem  play queue item
-     * @param error          exception that was the reason to fail
-     * @param retryTimestamp epoch timestamp when this MediaSource can be refreshed
-     */
-    public FailedMediaSource(@NonNull final PlayerMediaItem playQueueItem,
-                             @NonNull final Exception error,
-                             final long retryTimestamp) {
+
+    private FailedMediaSource(@NonNull final PlayerMediaItem playQueueItem,
+                              @NonNull final Throwable error) {
         this.playQueueItem = playQueueItem;
         this.error = error;
-        this.retryTimestamp = retryTimestamp;
+        this.retryPolicy = ErrorResolver.retryPolicy(error);
+        this.retryTimestamp = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(3);
         this.mediaItem = ExoMediaItems.asExoMediaItem(
                 playQueueItem.withErrors(Collections.singletonList(error)));
     }
 
     public static FailedMediaSource of(@NonNull final PlayerMediaItem playQueueItem,
-                                       @NonNull final FailedMediaSourceException error) {
-        return new FailedMediaSource(playQueueItem, error, Long.MAX_VALUE);
-    }
-
-    public static FailedMediaSource of(@NonNull final PlayerMediaItem playQueueItem,
-                                       @NonNull final Exception error,
-                                       final long retryWaitMillis) {
-        return new FailedMediaSource(playQueueItem, error,
-                System.currentTimeMillis() + retryWaitMillis);
+                                       @NonNull final Throwable error) {
+        return new FailedMediaSource(playQueueItem, error);
     }
 
     public PlayerMediaItem getStream() {
         return playQueueItem;
     }
 
-    public Exception getError() {
+    public Throwable getError() {
         return error;
     }
 
     private boolean canRetry() {
-        return System.currentTimeMillis() >= retryTimestamp;
+        return retryPolicy == RetryPolicy.AUTOMATIC
+                && System.currentTimeMillis() >= retryTimestamp;
     }
 
     @Override
@@ -90,43 +75,21 @@ public class FailedMediaSource extends BaseMediaSource implements ManagedMediaSo
     }
 
     /**
-     * Prepares the source with {@link Timeline} info on the silence playback when the error
-     * is classed as {@link FailedMediaSourceException}, for example, when the error is
-     * {@link org.schabi.newpipe.extractor.exceptions.ExtractionException ExtractionException}.
-     * These types of error are swallowed by {@link FailedMediaSource}, and the underlying
-     * exception is carried to the {@link MediaItem} metadata during playback.
-     * <br><br>
-     * If the exception is not known, e.g. {@link java.net.UnknownHostException} or some
-     * other network issue, then no source info is refreshed and
-     * {@link #maybeThrowSourceInfoRefreshError()} be will triggered.
-     * <br><br>
-     * Note that this method is called only once until {@link #releaseSourceInternal()} is called,
-     * so if no action is done in here, playback will stall unless
-     * {@link #maybeThrowSourceInfoRefreshError()} is called.
-     *
-     * @param mediaTransferListener No data transfer listener needed, ignored here.
+     * Skip non-automatic failures with a silent timeline, retaining the original error in
+     * the item metadata. Automatic failures instead reach ExoPlayer's recovery path.
      */
     @Override
     protected void prepareSourceInternal(@Nullable final TransferListener mediaTransferListener) {
         Log.e(TAG, "Loading failed source: ", error);
-        if (error instanceof FailedMediaSourceException) {
+        if (retryPolicy != RetryPolicy.AUTOMATIC) {
             refreshSourceInfo(makeSilentMediaTimeline(SILENCE_DURATION_US, mediaItem));
         }
     }
 
-    /**
-     * If the error is not known, e.g. network issue, then the exception is not swallowed here in
-     * {@link FailedMediaSource}. The exception is then propagated to the player, which
-     * {@link org.schabi.newpipe.player.Player Player} can react to inside
-     * {@link com.google.android.exoplayer2.Player.Listener#onPlayerError(PlaybackException)}.
-     *
-     * @throws IOException An error which will always result in
-     * {@link com.google.android.exoplayer2.PlaybackException#ERROR_CODE_IO_UNSPECIFIED}.
-     */
     @Override
     public void maybeThrowSourceInfoRefreshError() throws IOException {
-        if (!(error instanceof FailedMediaSourceException)) {
-            throw new IOException(error);
+        if (retryPolicy == RetryPolicy.AUTOMATIC) {
+            throw error instanceof IOException ? (IOException) error : new IOException(error);
         }
     }
 
@@ -168,25 +131,9 @@ public class FailedMediaSource extends BaseMediaSource implements ManagedMediaSo
         return playQueueItem.getUuid().equals(stream.getUuid());
     }
 
-    public static class FailedMediaSourceException extends Exception {
-        FailedMediaSourceException(final String message) {
-            super(message);
-        }
-
-        FailedMediaSourceException(final Throwable cause) {
-            super(cause);
-        }
-    }
-
-    public static final class MediaSourceResolutionException extends FailedMediaSourceException {
+    public static final class MediaSourceResolutionException extends Exception {
         public MediaSourceResolutionException(final String message) {
             super(message);
-        }
-    }
-
-    public static final class StreamInfoLoadException extends FailedMediaSourceException {
-        public StreamInfoLoadException(final Throwable cause) {
-            super(cause);
         }
     }
 

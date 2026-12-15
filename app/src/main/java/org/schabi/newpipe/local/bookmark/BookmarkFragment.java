@@ -542,7 +542,7 @@ public final class BookmarkFragment extends BaseLocalListFragment<List<PlaylistL
 
         final Disposable disposable = localPlaylistManager.renamePlaylist(id, name)
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(longs -> { /*Do nothing on success*/ }, throwable -> showError(
+                .subscribe(longs -> { /*Do nothing on success*/ }, throwable -> showSnackBarError(
                         new ErrorInfo(throwable,
                                 UserAction.REQUESTED_BOOKMARK,
                                 "Changing playlist name")));
@@ -684,11 +684,11 @@ public final class BookmarkFragment extends BaseLocalListFragment<List<PlaylistL
                                                 debounceSaver.setIsModified(false);
                                             }
                                         },
-                                        throwable -> showError(new ErrorInfo(throwable,
+                                        throwable -> showSnackBarError(new ErrorInfo(throwable,
                                                 UserAction.REQUESTED_BOOKMARK,
                                                 "Saving playlist"))
                                 )),
-                        throwable -> showError(new ErrorInfo(throwable,
+                        throwable -> showSnackBarError(new ErrorInfo(throwable,
                                 UserAction.REQUESTED_BOOKMARK, "Saving playlist"))
                 ));
 

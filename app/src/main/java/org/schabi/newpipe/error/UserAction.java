@@ -30,7 +30,9 @@ public enum UserAction {
     PREFERENCES_MIGRATION("migration of preferences"),
     SHARE_TO_NEWPIPE("share to newpipe"),
     CHECK_FOR_NEW_APP_VERSION("check for new app version"),
-    OPEN_INFO_ITEM_DIALOG("open info item dialog");
+    OPEN_INFO_ITEM_DIALOG("open info item dialog"),
+    SPONSORBLOCK_VOTE("submit SponsorBlock vote"),
+    SCHEDULED_BACKUP("scheduled backup");
 
     private final String message;
 

@@ -38,7 +38,6 @@
 <string name="network_error">Błąd sieci</string>
 <string name="could_not_load_thumbnails">Nie udało się załadować wszystkich miniatur</string>
 <string name="youtube_signature_deobfuscation_error">Nie udało się odszyfrować sygnatury URL wideo</string>
-<string name="parsing_error">Nie udało się przetworzyć strony internetowej</string>
 <string name="content_not_available">Zawartość niedostępna</string>
 <string name="could_not_setup_download_menu">Nie udało się utworzyć menu pobierania</string>
 <string name="sorry_string">Przepraszamy, to nie powinno mieć miejsca.</string>
@@ -794,8 +793,6 @@
 <string name="sponsor_block_manual_skip_button">Pomiń</string>
 <string name="sponsor_block_show_manual_skip_title">Pokaż ręczne przyciski</string>
 <string name="sponsor_block_show_manual_skip_summary">Pokaż przyciski na ekranie do ręcznego pomijania/ anulowania pomijania segmentów. Włączenie tego jest zalecane podczas konfigurowania kategorii SponsorBlock\'a do pomijania ręcznego.</string>
-<string name="soundcloud_go_plus_content_new">To jest utwór z SoundCloud Go+, przynajmniej w twoim kraju, więc nie można go strumieniować oraz pobierać w PipePipe.</string>
-<string name="private_content_new">Ta treść jest prywatna, więc nie może być odtwarzana ani pobierana przez PipePipe.</string>
 <string name="youtube_music_premium_content_new">Ten film jest dostępny tylko dla członków YouTube Music Premium, nie może być odtwarzany ani pobierany przez PipePipe.</string>
 <string name="remove_duplicates">Usuń duplikaty</string>
 <string name="remove_duplicates_popup_title">Usunąć zduplikowane strumienie?</string>
@@ -1024,7 +1021,6 @@
 <string name="export_data_to_newpipe_summary">Eksportuj kopię zapasową do formatu kompatybilnego z NewPipe</string>
 <string name="settings_category_other_platforms_title">Inne platformy</string>
 <string name="youtube_player_client_title">Endpoint wydobywania YouTube</string>
-<string name="webview_unavailable_youtube_hint">Błąd WebView. Spróbuj ponownie.\n\nJeśli problem będzie się powtarzał, zgłoś go na naszym GitHubie.</string>
 <string name="sponsor_block">SponsorBlock</string>
 <string name="disable_exoplayer_media_codec_async_queueing_title">Wyłącz asynchroniczne kolejkowanie MediaCodec</string>
 <string name="disable_exoplayer_media_codec_async_queueing_summary">Obejście błędów odtwarzania spowodowanych asynchronicznym kolejkowaniem MediaCodec na niektórych urządzeniach. Włączenie tej opcji może poprawić kompatybilność, ale może zmniejszyć wydajność odtwarzania.</string>
@@ -1283,4 +1279,23 @@
 <string name="plugin_token_summary">Wprowadź token dostępu dostarczony przez usługę.</string>
 <string name="feed_check_livestreams_title">Sprawdzaj transmisje na żywo podczas aktualizacji kanału</string>
 <string name="feed_check_livestreams_summary">Ładuje także kartę Na żywo w usługach, które nie korzystają z RSS. Ostrzeżenie: podwaja to czas ładowania i zwiększa ryzyko zablokowania przez usługę.</string>
+<string name="parsing_error">Nie udało się przetworzyć danych.</string>
+<string name="private_content_new">Ta zawartość jest prywatna.</string>
+<string name="webview_unavailable_youtube_hint">Nie udało się zainicjować Android WebView.</string>
+<string name="show_error_warnings_summary">Pokazuj ostrzeżenia o niekompletnych danych lub nieudanych zadaniach w tle, takich jak ładowanie miniatur i podpowiedzi wyszukiwania.</string>
+<string name="show_error_warnings">Pokazuj niekrytyczne ostrzeżenia</string>
+<string name="playlist_shortcut_unavailable">Nie udało się dodać skrótu do playlisty na ekranie głównym.</string>
+<string name="service_instances_unavailable">Ustawienia instancji są niedostępne dla tej usługi.</string>
+<string name="access_restricted">Dostęp do tej zawartości jest ograniczony.</string>
+<string name="paid_access_required">Ta zawartość wymaga zakupu lub płatnego członkostwa.</string>
+<string name="webview_provider_missing">Wymagany jest Android WebView. Upewnij się, że jest zainstalowany i włączony na urządzeniu.</string>
+<string name="sponsor_block_vote_failed">Nie udało się wysłać głosu w SponsorBlock.</string>
+<string name="ui_operation_failed">Nie udało się wykonać tej czynności.</string>
+<string name="player_decoder_hint">Dekoder nie mógł się uruchomić. Spróbuj innego formatu wideo lub zewnętrznego odtwarzacza.</string>
+<string name="player_media_parsing_failure">Nie udało się odczytać formatu mediów ani manifestu strumienia.</string>
+<string name="player_surface_failure">Powierzchnia wyjścia wideo jest już niedostępna.</string>
+<string name="player_renderer_failure">Nie udało się zdekodować ani wyrenderować mediów.</string>
+<string name="player_live_window_failure">Nie udało się nadrobić opóźnienia transmisji na żywo.</string>
+<string name="settings_category_errors_title">Błędy</string>
+<string name="report_all_panel_errors">Zezwalaj na zgłaszanie wszystkich błędów z panelu błędów</string>
 </resources>

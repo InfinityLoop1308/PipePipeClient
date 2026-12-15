@@ -52,7 +52,6 @@
     <string name="downloads">Загрузки</string>
     <string name="downloads_title">Загрузки</string>
     <string name="error_report_title">Отчёт об ошибке</string>
-    <string name="parsing_error">Не удалось разобрать веб-сайтe</string>
     <string name="content_not_available">Контент недоступен</string>
     <string name="could_not_setup_download_menu">Не удалось создать меню загрузки</string>
     <string name="app_ui_crash">Приложение/UI завершило работу</string>
@@ -837,8 +836,6 @@ PipePipe предлагает две стратегии загрузки лен�
     <string name="content_not_supported_new">Этот контент пока не поддерживается в PipePipe.
 
 Надеемся, поддержка появится в будущих версиях.</string>
-    <string name="soundcloud_go_plus_content_new">Этот трек относится к категории SoundCloud Go+ (по крайней мере, в вашей стране), поэтому PipePipe не может его воспроизвести или скачать.</string>
-    <string name="private_content_new">Это приватный контент, поэтому PipePipe не может его воспроизвести или скачать.</string>
     <string name="youtube_music_premium_content_new">Это видео доступно только для подписчиков YouTube Music Premium, поэтому PipePipe не может его воспроизвести или скачать.</string>
     <string name="live_not_started">Трансляция ещё не началась.</string>
     <string name="paid_content_new">Это платный контент, поэтому PipePipe не может его воспроизвести или скачать.</string>

@@ -2,8 +2,10 @@
 
 package org.schabi.newpipe.ktx
 
-import java.io.IOException
 import java.io.InterruptedIOException
+import java.net.SocketException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 
 /**
  * @return if throwable is related to Interrupted exceptions, or one of its causes is.
@@ -12,10 +14,10 @@ val Throwable.isInterruptedCaused: Boolean
     get() = hasExactCause(InterruptedIOException::class.java, InterruptedException::class.java)
 
 /**
- * @return if throwable is related to network issues, or one of its causes is.
+ * Plain IOException also covers local files. A cause must not override a domain error.
  */
 val Throwable.isNetworkRelated: Boolean
-    get() = hasAssignableCause<IOException>()
+    get() = this is SocketTimeoutException || this is SocketException || this is UnknownHostException
 
 /**
  * Calls [hasCause] with the `checkSubtypes` parameter set to false.

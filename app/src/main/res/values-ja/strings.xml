@@ -34,7 +34,6 @@
 <string name="general_error">エラー</string>
 <string name="could_not_load_thumbnails">全てのサムネイルを読み込めませんでした</string>
 <string name="youtube_signature_deobfuscation_error">動画のURLを復号できませんでした</string>
-<string name="parsing_error">ウェブサイトを解析できませんでした</string>
 <string name="content_not_available">コンテンツが利用できません</string>
 <string name="could_not_setup_download_menu">保存メニューを設定できませんでした</string>
 <string name="content">コンテンツ</string>
@@ -486,7 +485,6 @@
 <string name="no_app_to_open_intent">お使いのデバイス上のアプリでは、これを開くことはできません</string>
 <string name="chapters">チャプター</string>
 <string name="youtube_music_premium_content_new">この動画は YouTube ミュージック プレミアム会員のみが利用できるようになっているので、PipePipe でストリーミングやダウンロードを行うことはできません。</string>
-<string name="soundcloud_go_plus_content_new">これは SoundCloud Go+ トラックなので、少なくともあなたの国では、PipePipeではストリーミングやダウンロードができません。</string>
 <string name="georestricted_content">このコンテンツは、お住まいの国ではご利用いただけません。</string>
 <string name="crash_the_app">アプリをクラッシュ</string>
 <string name="restricted_video_no_stream_new">この動画は年齢制限があります。\n        設定からログインして視聴してください。</string>
@@ -644,7 +642,6 @@
 <string name="sponsor_block_skip_filler_toast">フィラーをスキップしました</string>
 <string name="sponsor_block_confirm_reset_colors">カテゴリの色をリセットしてもよろしいですか？</string>
 <string name="content_not_supported_new">このコンテンツはまだPipePipeでサポートされていません。\n\n        将来のバージョンでサポートされることを期待しています。</string>
-<string name="private_content_new">このコンテンツは非公開なので、PipePipeでストリーミングやダウンロードすることはできません。</string>
 <string name="live_not_started">ライブはまだ開始されていません。</string>
 <string name="paid_content_new">このコンテンツは有料ユーザーのみ利用可能なので、PipePipeでストリーミングやダウンロードすることはできません。</string>
 <string name="metadata_subscribers">登録者数</string>
@@ -978,7 +975,6 @@
 <string name="error_sabr_download_muxing">SABRメディアを多重化できませんでした</string>
 <string name="error_sabr_download_storage">SABRのダウンロードを書き込めませんでした</string>
 <string name="error_sabr_download_protocol">SABRプロトコルエラー</string>
-<string name="webview_unavailable_youtube_hint">WebViewエラー。もう一度お試しください。\n\n問題が解決しない場合は、GitHubで報告してください。</string>
 <string name="sabr_backoff_notification_channel_name">YouTube再生待機</string>
 <string name="sabr_backoff_notification_channel_description">YouTubeで再生リクエストの待機が必要な場合の通知</string>
 <string name="sabr_backoff_notification_title">YouTubeの待機中</string>
@@ -1226,4 +1222,23 @@
 <string name="plugin_token_summary">サービスから提供されたアクセストークンを入力してください。</string>
 <string name="feed_check_livestreams_title">フィードを更新するときにライブ配信を確認する</string>
 <string name="feed_check_livestreams_summary">RSSを使用しないサービスのために、ライブタブも読み込みます。警告: これにより読み込み時間が2倍になり、サービスによるブロックのリスクが高まります。</string>
+<string name="parsing_error">Não foi possível analisar os dados.</string>
+<string name="private_content_new">Este conteúdo é privado.</string>
+<string name="webview_unavailable_youtube_hint">O Android WebView não foi inicializado.</string>
+<string name="show_error_warnings_summary">Mostrar avisos sobre dados incompletos ou tarefas em segundo plano que falharam, como o carregamento de miniaturas e sugestões de pesquisa.</string>
+<string name="show_error_warnings">Mostrar avisos não críticos</string>
+<string name="playlist_shortcut_unavailable">Não foi possível adicionar o atalho da playlist à tela inicial.</string>
+<string name="service_instances_unavailable">As configurações de instância não estão disponíveis para este serviço.</string>
+<string name="access_restricted">O acesso a este conteúdo é restrito.</string>
+<string name="paid_access_required">Este conteúdo requer uma compra ou uma assinatura paga.</string>
+<string name="webview_provider_missing">O Android WebView é necessário. Certifique-se de que ele esteja instalado e ativado no seu dispositivo.</string>
+<string name="sponsor_block_vote_failed">Não foi possível enviar seu voto no SponsorBlock.</string>
+<string name="ui_operation_failed">Não foi possível concluir esta ação.</string>
+<string name="player_decoder_hint">O decodificador não pôde ser iniciado. Tente um formato de vídeo diferente ou um player externo.</string>
+<string name="player_media_parsing_failure">Não foi possível ler o formato de mídia ou o manifesto do stream.</string>
+<string name="player_surface_failure">A superfície de saída de vídeo não está mais disponível.</string>
+<string name="player_renderer_failure">Não foi possível decodificar ou renderizar a mídia.</string>
+<string name="player_live_window_failure">Não foi possível acompanhar a transmissão ao vivo.</string>
+<string name="settings_category_errors_title">Erros</string>
+<string name="report_all_panel_errors">Permitir relatar todos os erros do painel de erros</string>
 </resources>

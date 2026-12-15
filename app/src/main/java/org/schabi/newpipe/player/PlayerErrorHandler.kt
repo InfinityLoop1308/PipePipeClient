@@ -1,8 +1,11 @@
 package org.schabi.newpipe.player
 
-import android.app.AlertDialog
+import android.media.MediaCodec
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import com.google.android.exoplayer2.ExoPlaybackException
+import com.google.android.exoplayer2.ParserException
 import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW
 import com.google.android.exoplayer2.PlaybackException.ERROR_CODE_DECODER_INIT_FAILED
@@ -23,25 +26,81 @@ import com.google.android.exoplayer2.PlaybackException.ERROR_CODE_PARSING_MANIFE
 import com.google.android.exoplayer2.PlaybackException.ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED
 import com.google.android.exoplayer2.PlaybackException.ERROR_CODE_TIMEOUT
 import com.google.android.exoplayer2.PlaybackException.ERROR_CODE_UNSPECIFIED
+import com.google.android.exoplayer2.mediacodec.MediaCodecRenderer.DecoderInitializationException
+import com.google.android.exoplayer2.upstream.HttpDataSource.InvalidResponseCodeException
 import org.schabi.newpipe.R
 import org.schabi.newpipe.error.ErrorInfo
 import org.schabi.newpipe.error.ErrorUtil
 import org.schabi.newpipe.error.UserAction
+import org.schabi.newpipe.extractor.InfoItem
+import org.schabi.newpipe.extractor.ServiceList
 import org.schabi.newpipe.extractor.services.youtube.sabr.exception.SabrAttestationException
+import org.schabi.newpipe.ktx.isNetworkRelated
+import org.schabi.newpipe.player.PlayerError.CodecIssue
+import org.schabi.newpipe.player.PlayerError.Type
 import org.schabi.newpipe.player.datasource.SabrLogicException
-import java.util.Locale
+import org.schabi.newpipe.util.InfoCache
+import java.io.IOException
 
-/**
- * The playback error policy of a [Player].
- *
- * Owns what happens when ExoPlayer reports a [PlaybackException]: which errors can be recovered
- * and how, when a recovery cooldown applies, when the user is told about the failure, and what
- * [PlayerError] is pushed to the player listeners.
- *
- * [Player] only keeps the primitives this handler cannot own (the playback actions to recover
- * with, the notification, and the listener fan-out), so it no longer holds any error policy.
- */
+/** Owns playback recovery, engine error translation and when to surface a failure. */
 class PlayerErrorHandler(private val player: Player) {
+    private val recoveryHandler = Handler(Looper.getMainLooper())
+    private var recovery: Recovery? = null
+
+    private class Recovery(val itemId: String) {
+        private var refreshed = false
+        private var lastStatus: Int? = null
+
+        fun recordAttempt(status: Int?) {
+            // A timeout breaks the 403 streak but does not grant another URL refresh.
+            if (status != null) refreshed = true
+            lastStatus = status
+        }
+
+        fun repeatedRejection(status: Int, youtube: Boolean): Type? {
+            if (!refreshed) return null
+            return if (youtube && lastStatus == 403 && status == 403) Type.ANTI_BOT else Type.SOURCE
+        }
+    }
+
+    fun onItemSynchronized(itemId: String) {
+        val pending = recovery ?: return
+        if (pending.itemId != itemId) clearRecoveryReport()
+    }
+
+    fun clearRecoveryReport() {
+        recoveryHandler.removeCallbacksAndMessages(null)
+        recovery = null
+    }
+
+    private fun recoverWithGracePeriod(error: PlayerError, httpStatus: Int? = null) {
+        val item = player.playQueue?.item
+        if (item == null) {
+            clearRecoveryReport()
+            ErrorUtil.createNotification(player.context, buildErrorInfo(error))
+            return
+        }
+        // Repeated attempts must neither extend the deadline nor report the same stall twice.
+        if (recovery?.itemId != item.uuid) {
+            clearRecoveryReport()
+            recovery = Recovery(item.uuid)
+            val report = buildErrorInfo(error)
+            recoveryHandler.postDelayed({
+                if (player.playQueue?.item?.uuid == item.uuid) {
+                    ErrorUtil.createNotification(player.context, report)
+                } else {
+                    clearRecoveryReport()
+                }
+            }, RECOVERY_GRACE_MS)
+        }
+        recovery?.recordAttempt(httpStatus)
+        if (httpStatus != null) {
+            // A rebuilt source would otherwise reuse the same cached, possibly expired URL.
+            InfoCache.getInstance().removeInfo(item.serviceId, item.url, InfoItem.InfoType.STREAM)
+        }
+        player.setRecovery()
+        player.reloadPlayQueueManager()
+    }
 
     // Cooldown between automatic recoveries from a surface-released decoder-init failure, so a
     // genuinely broken surface can't loop recover->fail forever.
@@ -57,57 +116,55 @@ class PlayerErrorHandler(private val player: Player) {
     private var liveWindowEscalations = 0
     private var lastLiveWindowEscalationMs = 0L
 
-    /**
-     * Process exceptions produced by [com.google.android.exoplayer2.ExoPlayer].
-     *
-     * There are multiple types of errors:
-     *
-     *  * [ERROR_CODE_BEHIND_LIVE_WINDOW]: if the playback on livestreams is lagged too far behind
-     *    the current playable window, seek to the latest timestamp and restart the playback. This
-     *    error is *catchable*. Repeated failures escalate to rebuilding the source, see
-     *    [recoverFromBehindLiveWindow].
-     *  * From [ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE] to
-     *    [ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED]: if the stream source is validated by the
-     *    extractor but not recognized by the player, try to recover playback by signalling an
-     *    error on the play queue.
-     *  * For [ERROR_CODE_TIMEOUT], [ERROR_CODE_IO_UNSPECIFIED] and
-     *    [ERROR_CODE_IO_NETWORK_CONNECTION_FAILED]: keep the recovery record and keep the player
-     *    at the current state until it is ready to play by restarting the media source manager.
-     *  * On any ExoPlayer specific issue internal to its device interaction, such as
-     *    [ERROR_CODE_DECODER_INIT_FAILED]: terminate the playback.
-     *  * For any other unspecified issue internal: set a recovery and try to restart the playback.
-     *
-     * For any error above that is **not** explicitly **catchable**, the player will create a
-     * notification so users are aware.
-     *
-     * Any error code not explicitly covered here is either unrelated to the app's use case (e.g.
-     * DRM) or not recoverable (e.g. decoder error). In both cases, the player should shutdown.
-     */
     fun onPlayerError(error: PlaybackException) {
         Log.e(Player.TAG, "ExoPlayer - onPlayerError() called with:", error)
-
-        if (error.errorCode != ERROR_CODE_BEHIND_LIVE_WINDOW) {
-            player.saveStreamProgressState()
+        val causes = generateSequence(error.cause) { it.cause }.take(16).toList()
+        val item = player.playQueue?.item
+        val status = causes.filterIsInstance<InvalidResponseCodeException>().firstOrNull()
+            ?.responseCode?.takeIf { it == 403 || it == 429 }
+        val rejection = if (status != null && item != null && recovery?.itemId == item.uuid) {
+            recovery?.repeatedRejection(status, item.serviceId == ServiceList.YouTube.serviceId)
+        } else null
+        val rejectedAgain = rejection != null
+        val sabrLogicFailure = causes.any { it is SabrLogicException }
+        val issue = when (error.errorCode) {
+            ERROR_CODE_DECODING_FAILED, ERROR_CODE_FAILED_RUNTIME_CHECK -> codecIssue(error)
+            else -> null
         }
-        var isCatchableException = false
+        val type = when {
+            causes.any { it is SabrAttestationException } -> Type.ANTI_BOT
+            sabrLogicFailure -> Type.SOURCE
+            rejection != null -> rejection
+            status != null -> Type.SOURCE
+            issue != null -> Type.RENDERER
+            else -> classify(error, causes)
+        }
+        val failure = PlayerError(error.errorCode, error.errorCodeName, type, issue, error)
+        val liveWindow = type == Type.LIVE_WINDOW
+        if (!liveWindow) player.saveStreamProgressState()
 
-        if (containsTerminalSabrException(error)) {
-            // Attestation retries are handled inside the media bridge. An attestation exception
-            // reaching the player has exhausted those recovery paths. SABR logic exceptions
-            // describe broken source invariants, so rebuilding the same source cannot recover.
-            player.onPlaybackShutdown()
-        } else {
-            when (error.errorCode) {
-                ERROR_CODE_BEHIND_LIVE_WINDOW -> {
-                    isCatchableException = true
-                    if (recoverFromBehindLiveWindow()) {
-                        // Rebuilding the source stopped being enough: the window is unreachable for
-                        // this stream (a device clock ahead of the stream is the usual cause). Keep
-                        // recovering, but stop failing silently.
-                        recordLiveWindowEscalation { createErrorNotification(toPlayerError(error)) }
+        when {
+            type == Type.ANTI_BOT || sabrLogicFailure -> terminate(failure)
+            liveWindow -> {
+                clearRecoveryReport()
+                if (recoverFromBehindLiveWindow()) {
+                    recordLiveWindowEscalation {
+                        ErrorUtil.createNotification(player.context, buildErrorInfo(failure))
                     }
                 }
-
+            }
+            rejectedAgain -> pauseAndReport(failure)
+            status != null -> recoverWithGracePeriod(failure, status)
+            type == Type.SURFACE_RELEASED -> {
+                val now = System.currentTimeMillis()
+                if (now - lastSurfaceErrorRecoveryMs > SURFACE_ERROR_RECOVERY_COOLDOWN_MS) {
+                    lastSurfaceErrorRecoveryMs = now
+                    recoverWithGracePeriod(failure)
+                } else {
+                    terminate(failure)
+                }
+            }
+            else -> when (error.errorCode) {
                 ERROR_CODE_IO_FILE_NOT_FOUND,
                 ERROR_CODE_IO_NO_PERMISSION,
                 ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED,
@@ -115,77 +172,38 @@ class PlayerErrorHandler(private val player: Player) {
                 ERROR_CODE_PARSING_CONTAINER_MALFORMED,
                 ERROR_CODE_PARSING_MANIFEST_MALFORMED,
                 ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
-                ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED -> {
-                    // Source errors, signal on the play queue and move on:
-                    if (!player.exoPlayerIsNull() && player.playQueue != null) {
-                        player.onBufferingFailed()
-                    }
-                }
+                ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED -> pauseAndReport(failure)
 
-                ERROR_CODE_IO_UNSPECIFIED -> {
-                    val causeMessage = error.cause?.message
-                    if (causeMessage != null && causeMessage.contains("Response code: 403")) {
-                        player.onPlaybackShutdown()
-                    } else {
-                        recoverFromNetworkError()
-                    }
-                }
-
+                ERROR_CODE_IO_UNSPECIFIED,
                 ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE,
                 ERROR_CODE_IO_BAD_HTTP_STATUS,
                 ERROR_CODE_TIMEOUT,
                 ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
                 ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
-                ERROR_CODE_UNSPECIFIED -> recoverFromNetworkError()
+                ERROR_CODE_UNSPECIFIED -> recoverWithGracePeriod(failure)
 
-                ERROR_CODE_DECODER_INIT_FAILED -> {
-                    val surfaceReleased = isSurfaceReleasedError(error)
-                    if (surfaceReleased && System.currentTimeMillis() - lastSurfaceErrorRecoveryMs
-                        > SURFACE_ERROR_RECOVERY_COOLDOWN_MS
-                    ) {
-                        // The decoder died because the video surface was released under it
-                        // (screen off / surface lifecycle race), NOT because the device lacks a
-                        // decoder. Recover like a stream error instead of killing playback with
-                        // the misleading "no hardware decoder, use VLC" dialog. Cooldown-bounded
-                        // so a genuinely broken surface still falls through to shutdown below.
-                        lastSurfaceErrorRecoveryMs = System.currentTimeMillis()
-                        player.setRecovery()
-                        player.reloadPlayQueueManager()
-                    } else {
-                        // Only show the dialog when a hosting activity exists AND the failure is
-                        // really about decoding capability. getParentActivity() is null in the
-                        // background/popup player, and AlertDialog.Builder(null) NPEs -> the app
-                        // crashed on a decoder-init failure while backgrounded. The error
-                        // notification below still surfaces it.
-                        val parentActivity = player.getParentActivity()
-                        if (parentActivity != null && !surfaceReleased) {
-                            AlertDialog.Builder(parentActivity)
-                                .setTitle(R.string.decoder_init_failure)
-                                .setMessage(R.string.unable_to_decode_summary)
-                                .setPositiveButton(R.string.ok) { _, _ -> }
-                                .show()
-                        }
-                        player.onPlaybackShutdown()
-                    }
-                }
-
-                // API, remote and renderer errors belong here:
-                else -> player.onPlaybackShutdown()
+                else -> terminate(failure)
             }
         }
-
-        val playerError = toPlayerError(error)
-        if (!isCatchableException) {
-            showMediaCodecWorkaroundHint(error)
-            createErrorNotification(playerError)
-        }
-
-        player.listeners.onPlayerError(playerError, isCatchableException)
+        player.listeners.onPlayerError(failure, liveWindow)
     }
 
-    private fun recoverFromNetworkError() {
-        player.setRecovery()
-        player.reloadPlayQueueManager()
+    private fun pauseAndReport(error: PlayerError) {
+        clearRecoveryReport()
+        if (!player.exoPlayerIsNull() && player.playQueue != null) player.onBufferingFailed()
+        ErrorUtil.createNotification(player.context, buildErrorInfo(error))
+    }
+
+    private fun terminate(error: PlayerError) {
+        clearRecoveryReport()
+        // Shutdown detaches the activity and clears playback metadata.
+        val report = buildErrorInfo(error)
+        val activity = if (error.type == Type.DECODER_INIT || error.codecIssue != null) {
+            player.getParentActivity()
+        } else null
+        player.onPlaybackShutdown()
+        if (activity != null) ErrorUtil.showDialog(activity, report)
+        else ErrorUtil.createNotification(player.context, report)
     }
 
     /**
@@ -259,96 +277,53 @@ class PlayerErrorHandler(private val player: Player) {
         }
     }
 
-    private fun containsTerminalSabrException(error: Throwable): Boolean {
-        var current: Throwable? = error
-        while (current != null) {
-            if (current is SabrAttestationException || current is SabrLogicException) {
-                return true
+    private fun classify(error: PlaybackException, causes: List<Throwable>): Type {
+        if (causes.any { it is InvalidResponseCodeException }) return Type.SOURCE
+        if (error.errorCode == ERROR_CODE_BEHIND_LIVE_WINDOW) return Type.LIVE_WINDOW
+        if (error.errorCode == ERROR_CODE_DECODER_INIT_FAILED || causes.any { it is DecoderInitializationException }) {
+            val released = causes.any {
+                it is IllegalArgumentException && it.message?.contains("surface", ignoreCase = true) == true
             }
-            current = current.cause
+            return if (released) Type.SURFACE_RELEASED else Type.DECODER_INIT
         }
-        return false
-    }
-
-    private fun showMediaCodecWorkaroundHint(error: PlaybackException) {
-        if (error.errorCode != ERROR_CODE_DECODING_FAILED
-            && error.errorCode != ERROR_CODE_FAILED_RUNTIME_CHECK
-        ) {
-            return
-        }
-        try {
-            val stackTrace = Log.getStackTraceString(error)
-            val hasSetOutputSurface = stackTrace.contains("setOutputSurface")
-            val hasAsyncCodecAdapter = stackTrace.contains("AsynchronousMediaCodecAdapter")
-                || stackTrace.contains("AsynchronousMediaCodecBufferEnqueuer")
-            val message: Int
-            val context = player.getContext()
-            val prefs = player.getPrefs()
-            if (hasSetOutputSurface && !prefs.getBoolean(
-                    context.getString(
-                        R.string.always_use_exoplayer_set_output_surface_workaround_key
-                    ), false
-                )
-            ) {
-                message = R.string.media_codec_surface_workaround_hint
-            } else if (hasAsyncCodecAdapter && !prefs.getBoolean(
-                    context.getString(R.string.disable_exoplayer_media_codec_async_queueing_key),
-                    false
-                )
-            ) {
-                message = R.string.media_codec_async_workaround_hint
-            } else {
-                return
+        if (causes.any { it is ParserException }) return Type.MEDIA_PARSING
+        if (causes.any { it is MediaCodec.CodecException }) return Type.RENDERER
+        return when (error.errorCode) {
+            ERROR_CODE_IO_NETWORK_CONNECTION_FAILED, ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> Type.NETWORK
+            ERROR_CODE_PARSING_CONTAINER_MALFORMED, ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
+            ERROR_CODE_PARSING_MANIFEST_MALFORMED, ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED -> Type.MEDIA_PARSING
+            ERROR_CODE_DECODING_FAILED -> Type.RENDERER
+            ERROR_CODE_IO_BAD_HTTP_STATUS, ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE,
+            ERROR_CODE_IO_FILE_NOT_FOUND, ERROR_CODE_IO_NO_PERMISSION,
+            ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED, ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE -> Type.SOURCE
+            else -> when {
+                causes.any { it.isNetworkRelated } -> Type.NETWORK
+                error is ExoPlaybackException && error.type == ExoPlaybackException.TYPE_RENDERER -> Type.RENDERER
+                error is ExoPlaybackException && error.type == ExoPlaybackException.TYPE_SOURCE -> Type.SOURCE
+                error.errorCode == ERROR_CODE_IO_UNSPECIFIED || causes.any { it is IOException } -> Type.SOURCE
+                else -> Type.OTHER
             }
-
-            AlertDialog.Builder(player.getParentActivity())
-                .setTitle(R.string.media_codec_workaround_hint_title)
-                .setMessage(message)
-                .setPositiveButton(R.string.ok, null)
-                .show()
-        } catch (e: Exception) {
-            e.printStackTrace()
         }
     }
 
-    /**
-     * True when a decoder-init failure was caused by the video surface being released under the
-     * codec (screen off / surface lifecycle race) rather than by a missing/unsupported decoder.
-     */
-    private fun isSurfaceReleasedError(error: PlaybackException): Boolean {
-        var cause = error.cause
-        var depth = 0
-        while (cause != null && depth < 8) {
-            val message = cause.message
-            if (cause is IllegalArgumentException && message != null
-                && message.lowercase(Locale.US).contains("surface")
-            ) {
-                return true
-            }
-            cause = cause.cause
-            depth++
+    private fun codecIssue(error: PlaybackException): CodecIssue? {
+        val stack = Log.getStackTraceString(error)
+        val context = player.context
+        val prefs = player.prefs
+        return when {
+            stack.contains("setOutputSurface") && !prefs.getBoolean(
+                context.getString(R.string.always_use_exoplayer_set_output_surface_workaround_key), false
+            ) -> CodecIssue.OUTPUT_SURFACE
+            (stack.contains("AsynchronousMediaCodecAdapter") || stack.contains("AsynchronousMediaCodecBufferEnqueuer")) &&
+                !prefs.getBoolean(context.getString(R.string.disable_exoplayer_media_codec_async_queueing_key), false) ->
+                CodecIssue.ASYNC_QUEUEING
+            else -> null
         }
-        return false
     }
 
-    private fun toPlayerError(error: PlaybackException): PlayerError {
-        val type = if (error is ExoPlaybackException) {
-            when (error.type) {
-                ExoPlaybackException.TYPE_SOURCE -> PlayerError.Type.SOURCE
-                ExoPlaybackException.TYPE_RENDERER -> PlayerError.Type.RENDERER
-                ExoPlaybackException.TYPE_UNEXPECTED -> PlayerError.Type.UNEXPECTED
-                ExoPlaybackException.TYPE_REMOTE -> PlayerError.Type.REMOTE
-                else -> PlayerError.Type.OTHER
-            }
-        } else {
-            PlayerError.Type.OTHER
-        }
-        return PlayerError(error.errorCode, error.errorCodeName, type, error)
-    }
-
-    private fun createErrorNotification(error: PlayerError) {
-        val currentMetadata = player.currentMetadata
-        val errorInfo = if (currentMetadata == null) {
+    private fun buildErrorInfo(error: PlayerError): ErrorInfo {
+        val currentMetadata = player.playQueue?.item ?: player.currentMetadata
+        return if (currentMetadata == null) {
             ErrorInfo(
                 error, UserAction.PLAY_STREAM,
                 "Player error[type=" + error.errorCodeName
@@ -362,10 +337,10 @@ class PlayerErrorHandler(private val player: Player) {
                 currentMetadata.serviceId
             )
         }
-        ErrorUtil.createNotification(player.getContext(), errorInfo)
     }
 
     companion object {
+        private const val RECOVERY_GRACE_MS = 8_000L
         private const val SURFACE_ERROR_RECOVERY_COOLDOWN_MS = 10_000L
 
         // Recoveries further apart than this are independent lags, not a failing recovery, so the

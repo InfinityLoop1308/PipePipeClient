@@ -688,7 +688,13 @@ public final class DownloaderImpl extends Downloader {
                     byte[] rawBodyBytes = null;
 
                     if (body != null) {
-                        rawBodyBytes = body.bytes();
+                        // OkHttp does not call onFailure once it has delivered the headers.
+                        try {
+                            rawBodyBytes = body.bytes();
+                        } catch (final IOException e) {
+                            callback.onError(e);
+                            return;
+                        }
                         responseBodyToReturn = new String(rawBodyBytes, StandardCharsets.UTF_8);
                     }
 

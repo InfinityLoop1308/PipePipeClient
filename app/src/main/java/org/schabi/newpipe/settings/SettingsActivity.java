@@ -69,6 +69,7 @@ public class SettingsActivity extends AppCompatActivity implements
         PreferenceSearchResultListener {
     public static final String EXTRA_CONTENT_FILTER = "content_filter";
     public static final String EXTRA_PLUGINS = "plugins";
+    public static final String EXTRA_EXOPLAYER = "exoplayer";
     /** Opens the account settings of the service with this id. */
     public static final String EXTRA_ACCOUNT_SERVICE_ID = "account_service_id";
     private static final String TAG = "SettingsActivity";
@@ -123,6 +124,8 @@ public class SettingsActivity extends AppCompatActivity implements
                         getIntent().getIntExtra(EXTRA_ACCOUNT_SERVICE_ID, -1));
             } else if (getIntent().getBooleanExtra(EXTRA_PLUGINS, false)) {
                 initialFragment = new PluginSettingsFragment();
+            } else if (getIntent().getBooleanExtra(EXTRA_EXOPLAYER, false)) {
+                initialFragment = new ExoPlayerSettingsFragment();
             } else if (getIntent().getBooleanExtra(EXTRA_CONTENT_FILTER, false)) {
                 initialFragment = new FilterSettingsFragment();
             } else {
@@ -200,18 +203,28 @@ public class SettingsActivity extends AppCompatActivity implements
      * the service has no login screen
      */
     private static Fragment createAccountSettingsFragment(final int serviceId) {
+        final java.util.function.Supplier<Fragment> factory = accountSettingsFactory(serviceId);
+        return factory == null ? new AccountSettingsFragment() : factory.get();
+    }
+
+    public static boolean hasAccountSettings(final int serviceId) {
+        return accountSettingsFactory(serviceId) != null;
+    }
+
+    @Nullable
+    private static java.util.function.Supplier<Fragment> accountSettingsFactory(final int serviceId) {
         if (serviceId == ServiceList.YouTube.getServiceId()) {
-            return new YouTubeAccountSettingsFragment();
+            return YouTubeAccountSettingsFragment::new;
         } else if (serviceId == ServiceList.BiliBili.getServiceId()) {
-            return new BiliBiliAccountSettingsFragment();
+            return BiliBiliAccountSettingsFragment::new;
         } else if (serviceId == ServiceList.NicoNico.getServiceId()) {
-            return new NicoNicoAccountSettingsFragment();
+            return NicoNicoAccountSettingsFragment::new;
         }
         final PluginManifest manifest = PluginManager.INSTANCE.getLoadedManifest(serviceId);
         if (manifest != null && manifest.getLogin() != null) {
-            return PluginAccountSettingsFragment.Companion.newInstance(serviceId);
+            return () -> PluginAccountSettingsFragment.Companion.newInstance(serviceId);
         }
-        return new AccountSettingsFragment();
+        return null;
     }
 
     private Fragment instantiateFragment(@NonNull final String className) {

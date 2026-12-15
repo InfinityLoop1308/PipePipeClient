@@ -236,15 +236,16 @@ public class SponsorBlockSegmentListAdapter extends
             final Context context = itemView.getContext();
             final String userId = SponsorBlockHelper.getUserId(context);
 
-            voteSubscriber = Single.fromCallable(() -> {
-                        isVoting = true;
-                        return SponsorBlockExtractorHelper.submitSponsorBlockSegmentVote(
-                                segmentUuid, SponsorBlockExtractorHelper.getApiUrl(segmentServiceId), value, userId);
-                    })
+            final String uuid = segmentUuid;
+            final int serviceId = segmentServiceId;
+            isVoting = true;
+            voteSubscriber = Single.fromCallable(() ->
+                        SponsorBlockExtractorHelper.submitSponsorBlockSegmentVote(
+                                uuid, SponsorBlockExtractorHelper.getApiUrl(serviceId), value, userId))
                     .subscribeOn(Schedulers.io())
                     .observeOn(AndroidSchedulers.mainThread())
+                    .doFinally(() -> isVoting = false)
                     .subscribe(response -> {
-                        isVoting = false;
                         String toastMessage;
                         if (response.responseCode() != 200) {
                             toastMessage = response.responseMessage();
@@ -275,14 +276,9 @@ public class SponsorBlockSegmentListAdapter extends
                         Toast.makeText(context,
                                 toastMessage,
                                 Toast.LENGTH_SHORT).show();
-                    }, throwable -> {
-                        if (throwable instanceof NullPointerException) {
-                            return;
-                        }
-                        ErrorUtil.showSnackbar(context,
-                                new ErrorInfo(throwable, UserAction.SUBSCRIPTION_UPDATE,
-                                        "Submit vote for SponsorBlock segment"));
-                    });
+                    }, throwable -> ErrorUtil.showSnackbar(context,
+                            new ErrorInfo(throwable, UserAction.SPONSORBLOCK_VOTE,
+                                    "Submit vote for SponsorBlock segment", serviceId)));
         }
     }
 }

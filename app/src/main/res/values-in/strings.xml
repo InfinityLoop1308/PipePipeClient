@@ -33,7 +33,6 @@
     <string name="downloads_title">Unduhan</string>
     <string name="error_report_title">Laporan galat</string>
     <string name="general_error">Galat</string>
-    <string name="parsing_error">Tidak bisa mengurai situs web</string>
     <string name="content_not_available">Konten tidak tersedia</string>
     <string name="could_not_setup_download_menu">Tidak bisa menyiapkan menu unduh</string>
     <string name="sorry_string">Maaf, hal tersebut seharusnya tidak terjadi.</string>

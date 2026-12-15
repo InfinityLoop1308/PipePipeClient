@@ -305,8 +305,14 @@ public class DownloadManagerService extends Service {
                 break;
         }
 
-        if (msg.what != MESSAGE_ERROR)
-            mFailedDownloads.delete(mFailedDownloads.indexOfValue(mission));
+        if (msg.what == MESSAGE_RUNNING || msg.what == MESSAGE_FINISHED
+                || msg.what == MESSAGE_DELETED) {
+            final int index = mFailedDownloads.indexOfValue(mission);
+            if (index >= 0) {
+                mNotificationManager.cancel(mFailedDownloads.keyAt(index));
+                mFailedDownloads.removeAt(index);
+            }
+        }
 
         for (Callback observer : mEchoObservers)
             observer.handleMessage(msg);
@@ -654,13 +660,11 @@ public class DownloadManagerService extends Service {
                 downloadDoneList.setLength(0);
                 downloadDoneCount = 0;
             }
-            if (downloadFailedNotification != null) {
-                for (; downloadFailedNotificationID > DOWNLOADS_NOTIFICATION_ID; downloadFailedNotificationID--) {
-                    mNotificationManager.cancel(downloadFailedNotificationID);
-                }
-                mFailedDownloads.clear();
-                downloadFailedNotificationID++;
+            for (int i = 0; i < mFailedDownloads.size(); i++) {
+                mNotificationManager.cancel(mFailedDownloads.keyAt(i));
             }
+            mFailedDownloads.clear();
+            downloadFailedNotificationID = DOWNLOADS_NOTIFICATION_ID + 1;
         }
 
         public void enableNotifications(boolean enable) {

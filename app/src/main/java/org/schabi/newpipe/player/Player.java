@@ -449,6 +449,7 @@ public final class Player {
     }
 
     public void destroy() {
+        playerErrorHandler.clearRecoveryReport();
         if (DEBUG) {
             Log.d(TAG, "destroy() called");
         }
@@ -807,6 +808,9 @@ public final class Player {
     }
 
     void onPlaybackStateChanged(final int playbackState) {
+        if (playbackState == com.google.android.exoplayer2.Player.STATE_READY) {
+            playerErrorHandler.clearRecoveryReport();
+        }
         playbackStateController.onPlaybackStateChanged(playbackState);
     }
 
@@ -1061,6 +1065,7 @@ public final class Player {
     }
 
     void onPlaybackSynchronize(@NonNull final PlayerMediaItem item, final boolean wasBlocked) {
+        playerErrorHandler.onItemSynchronized(item.getUuid());
         transportController.onPlaybackSynchronize(item, wasBlocked);
     }
 

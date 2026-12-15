@@ -202,7 +202,6 @@
 <string name="network_error">Ağ hatası</string>
 <string name="could_not_load_thumbnails">Tüm küçük resimler yüklenemedi</string>
 <string name="youtube_signature_deobfuscation_error">Video URL imzası çözülemedi (deobfuscation)</string>
-<string name="parsing_error">Web sitesi ayrıştırılamadı</string>
 <string name="content_not_available">İçerik mevcut değil</string>
 <string name="could_not_setup_download_menu">İndirme menüsü ayarlanamadı</string>
 <string name="app_ui_crash">Uygulama/Arayüz çöktü</string>
@@ -743,8 +742,6 @@
 <string name="no_appropriate_file_manager_message_android_10">Bu eylem için uygun bir dosya yöneticisi bulunamadı.
 \nLütfen Depolama Erişim Çerçevesi (SAF) uyumlu bir dosya yöneticisi yükleyin</string>
 <string name="georestricted_content">Bu içerik ülkenizde mevcut değil.</string>
-<string name="soundcloud_go_plus_content_new">Bu bir SoundCloud Go+ parçasıdır, en azından ülkenizde, bu yüzden PipePipe tarafından yayınlanamaz veya indirilemez.</string>
-<string name="private_content_new">Bu içerik özeldir, bu yüzden PipePipe tarafından yayınlanamaz veya indirilemez.</string>
 <string name="youtube_music_premium_content_new">Bu video yalnızca YouTube Music Premium üyelerine açıktır, bu yüzden PipePipe tarafından yayınlanamaz veya indirilemez.</string>
 <string name="live_not_started">Canlı yayın henüz başlamadı.</string>
 <string name="account_terminated">Hesap kapatıldı</string>

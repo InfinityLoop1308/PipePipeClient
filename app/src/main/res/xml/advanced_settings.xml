@@ -297,4 +297,24 @@
             app:singleLineTitle="false"
             app:iconSpaceReserved="false" />
 
+    <PreferenceCategory
+            android:layout="@layout/settings_category_header_layout"
+            android:title="@string/settings_category_errors_title"
+            app:singleLineTitle="false"
+            app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+                android:defaultValue="false"
+                android:key="@string/show_error_warnings_key"
+                android:title="@string/show_error_warnings"
+                android:summary="@string/show_error_warnings_summary"
+                app:singleLineTitle="false"
+                app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+                android:defaultValue="false"
+                android:key="@string/report_all_panel_errors_key"
+                android:title="@string/report_all_panel_errors"
+                app:singleLineTitle="false"
+                app:iconSpaceReserved="false" />
+    </PreferenceCategory>
 </PreferenceScreen>

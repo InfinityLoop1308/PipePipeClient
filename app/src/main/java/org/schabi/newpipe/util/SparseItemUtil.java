@@ -120,7 +120,8 @@ public final class SparseItemUtil {
                             .subscribe(() -> { }, throwable ->
                                     ErrorUtil.createNotification(context,
                                             new ErrorInfo(throwable, UserAction.REQUESTED_STREAM,
-                                                    "Saving stream info to database", result)));
+                                                    "Saving stream info to database", result)
+                                                    .asWarning()));
 
                     // call callback on main thread with the obtained result
                     callback.accept(result);
@@ -142,20 +143,13 @@ public final class SparseItemUtil {
                     if (result.getServiceId() == -1) {
                         return Single.just(result);
                     }
-                    // save to database in the background
+                    // Propagate failed writes to StreamProcessor's batch summary.
                     return Completable.fromAction(() -> NewPipeDatabase.getInstance(context)
                                     .streamDAO().upsert(new StreamEntity(result)))
                             .subscribeOn(Schedulers.io())
                             .observeOn(Schedulers.io())
-                            .doOnError(throwable ->
-                                    ErrorUtil.createNotification(context,
-                                            new ErrorInfo(throwable, UserAction.REQUESTED_STREAM,
-                                                    "Saving stream info to database", result)))
                             .andThen(Single.just(result)); // Emit the result after saving
-                })
-                .doOnError(throwable ->
-                        System.err.println("Error processing stream item: " + url + " - " + throwable.getMessage())
-                );
+                });
     }
 
 }

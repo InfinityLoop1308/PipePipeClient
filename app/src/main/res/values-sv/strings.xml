@@ -47,7 +47,6 @@
     <string name="general_error">Fel</string>
     <string name="network_error">Nätverksfel</string>
     <string name="could_not_load_thumbnails">Det gick inte att läsa in alla miniatyrbilder</string>
-    <string name="parsing_error">Det gick inte att analysera webbplatsen</string>
     <string name="content_not_available">Innehållet är inte tillgängligt</string>
     <string name="could_not_setup_download_menu">Det gick inte att förbereda hämtningsmenyn</string>
     <string name="app_ui_crash">Appen eller användargränssnittet kraschade</string>
@@ -775,8 +774,6 @@
     <string name="sponsor_block_show_manual_skip_title">Visa knappar för manuell överhoppning</string>
     <string name="sponsor_block_show_manual_skip_summary">Visa knappar på skärmen för att hoppa över segment eller ångra överhoppning manuellt. Detta rekommenderas när SponsorBlock-kategorier är inställda på manuell överhoppning.</string>
     <string name="content_not_supported_new">Det här innehållet stöds ännu inte av PipePipe.\n\nFörhoppningsvis kommer det att stödjas i en framtida version.</string>
-    <string name="soundcloud_go_plus_content_new">Det här är ett SoundCloud Go+-spår, åtminstone i ditt land, och kan därför inte strömmas eller hämtas med PipePipe.</string>
-    <string name="private_content_new">Det här innehållet är privat och kan därför inte strömmas eller hämtas med PipePipe.</string>
     <string name="youtube_music_premium_content_new">Den här videon är endast tillgänglig för YouTube Music Premium-medlemmar och kan därför inte strömmas eller hämtas med PipePipe.</string>
     <string name="live_not_started">Livesändningen har inte börjat ännu.</string>
     <string name="paid_content_new">Det här innehållet är endast tillgängligt för användare som har betalat och kan därför inte strömmas eller hämtas med PipePipe.</string>
@@ -1037,7 +1034,6 @@
     <string name="export_data_to_newpipe_summary">Exportera en säkerhetskopia i ett format som är kompatibelt med NewPipe</string>
     <string name="settings_category_other_platforms_title">Andra plattformar</string>
     <string name="youtube_player_client_title">Ändpunkt för hämtning av YouTube-strömmar</string>
-    <string name="webview_unavailable_youtube_hint">WebView-fel. Försök igen.\n\nRapportera problemet på vår GitHub-sida om det kvarstår.</string>
     <string name="sabr_backoff_notification_channel_name">Väntan vid YouTube-uppspelning</string>
     <string name="sabr_backoff_notification_channel_description">Aviseringar när YouTube kräver att en uppspelningsbegäran väntar</string>
     <string name="sabr_backoff_notification_title">Väntar på YouTube</string>

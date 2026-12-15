@@ -1,6 +1,7 @@
 package org.schabi.newpipe.error
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -8,6 +9,7 @@ import android.graphics.Color
 import android.os.Build
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.coordinatorlayout.widget.CoordinatorLayout
@@ -47,7 +49,7 @@ class ErrorUtil {
         }
 
         /**
-         * Show a bottom snackbar to the user, with a report button that opens the error activity.
+         * Show a snackbar with a recovery or report action when available.
          * Use this method if the exception is not critical and it happens in a place where a root
          * view is available.
          *
@@ -62,7 +64,7 @@ class ErrorUtil {
         }
 
         /**
-         * Show a bottom snackbar to the user, with a report button that opens the error activity.
+         * Show a snackbar with a recovery or report action when available.
          * Use this method if the exception is not critical and it happens in a place where a root
          * view is available.
          *
@@ -95,43 +97,74 @@ class ErrorUtil {
             showSnackbar(fragment, ErrorInfo(throwable, UserAction.UI_ERROR, request))
         }
 
+        /** Dialogs can offer both recovery and reporting, but cannot replay the failed request. */
+        @JvmStatic
+        fun showDialog(activity: Activity, errorInfo: ErrorInfo) {
+            if (!ErrorDisplayPolicy.shouldDisplay(activity, errorInfo.impact)) return
+            if (activity.isFinishing || activity.isDestroyed) {
+                createNotification(activity.applicationContext, errorInfo)
+                return
+            }
+            val error = errorInfo.presentation
+            val dialog = AlertDialog.Builder(activity)
+                .setTitle(error.titleId ?: R.string.general_error)
+                .setMessage(error.getMessage(activity))
+                .setNegativeButton(R.string.ok, null)
+            error.recovery?.let { action ->
+                dialog.setPositiveButton(action.label) { _, _ -> activity.startActivity(action.intent(activity)) }
+            }
+            if (error.reportable) {
+                dialog.setNeutralButton(ErrorAction.Report.label) { _, _ -> openActivity(activity, errorInfo) }
+            }
+            try {
+                dialog.show()
+            } catch (_: WindowManager.BadTokenException) {
+                createNotification(activity.applicationContext, errorInfo)
+            }
+        }
+
         /**
-         * Create an error notification. Tapping on the notification opens the error activity. Use
+         * Create an error notification with the same action as the snackbar. Use
          * this method if the exception happens inside a background service (player, subscription
          * import, ...) or there is no activity/fragment from which to extract a root view.
          *
          * @param context the context to use to show the notification
          * @param errorInfo the error info to be reported; the error message
-         *                  [ErrorInfo.messageStringId] will be shown in the notification
+         *                  [ErrorInfo.getMessage] will be shown in the notification
          *                  description
          */
         @JvmStatic
         fun createNotification(context: Context, errorInfo: ErrorInfo) {
-            var pendingIntentFlags = PendingIntent.FLAG_UPDATE_CURRENT
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                pendingIntentFlags = pendingIntentFlags or PendingIntent.FLAG_IMMUTABLE
+            if (!ErrorDisplayPolicy.shouldDisplay(context, errorInfo.impact)) return
+            val notificationBuilder = NotificationCompat.Builder(
+                context, context.getString(R.string.error_report_channel_id)
+            ).setContentText(errorInfo.getMessage(context))
+
+            val action = errorInfo.singleAction(context)
+            if (action?.first == ErrorAction.Report) {
+                notificationBuilder
+                    .setSmallIcon(R.drawable.ic_bug_report)
+                    .setContentTitle(context.getString(R.string.error_report_notification_title_new))
+            } else {
+                notificationBuilder
+                    .setSmallIcon(android.R.drawable.stat_notify_error)
+                    .setContentTitle(context.getString(action?.first?.label ?: R.string.app_name))
             }
 
-            val notificationBuilder: NotificationCompat.Builder =
-                NotificationCompat.Builder(
-                    context,
-                    context.getString(R.string.error_report_channel_id)
-                )
-                    .setSmallIcon(
-                        // the vector drawable icon causes crashes on KitKat devices
-                        R.drawable.ic_bug_report
-                    )
-                    .setContentTitle(context.getString(R.string.error_report_notification_title_new))
-                    .setContentText(errorInfo.getMessage(context))
+            if (action != null) {
+                var pendingIntentFlags = PendingIntent.FLAG_UPDATE_CURRENT
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    pendingIntentFlags = pendingIntentFlags or PendingIntent.FLAG_IMMUTABLE
+                }
+                val intent = action.second.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                notificationBuilder
                     .setAutoCancel(true)
                     .setContentIntent(
                         PendingIntent.getActivity(
-                            context,
-                            0,
-                            getErrorActivityIntent(context, errorInfo),
-                            pendingIntentFlags
+                            context, ERROR_REPORT_NOTIFICATION_ID, intent, pendingIntentFlags
                         )
                     )
+            }
 
             NotificationManagerCompat.from(context)
                 .notify(ERROR_REPORT_NOTIFICATION_ID, notificationBuilder.build())
@@ -148,43 +181,29 @@ class ErrorUtil {
             return intent
         }
 
+        // Snackbars and notifications have one action and no callback to retry the original request.
+        private fun ErrorInfo.singleAction(context: Context): Pair<ErrorAction, Intent>? {
+            presentation.recovery?.let { return it to it.intent(context) }
+            return if (presentation.reportable) ErrorAction.Report to getErrorActivityIntent(context, this)
+            else null
+        }
+
         private fun showSnackbar(context: Context, rootView: View?, errorInfo: ErrorInfo) {
+            if (!ErrorDisplayPolicy.shouldDisplay(context, errorInfo.impact)) return
             if (rootView == null || findSuitableParent(rootView) == null) {
                 // fallback to showing a notification if no root view is available
                 createNotification(context, errorInfo)
-            } else if (!showAntiBotSnackbar(context, rootView, errorInfo)) {
-                Snackbar.make(rootView, R.string.error_snackbar_message, Snackbar.LENGTH_LONG)
-                    .setActionTextColor(Color.YELLOW)
-                    .setAction(context.getString(R.string.error_snackbar_action).uppercase()) {
-                        openActivity(context, errorInfo)
-                    }.show()
+                return
             }
-        }
-
-        /**
-         * Shows the anti-bot hint with the action that resolves it, as reporting such a block
-         * as a bug does not help the user.
-         *
-         * @return whether [errorInfo] is an anti-bot block and the snackbar was shown
-         */
-        private fun showAntiBotSnackbar(
-            context: Context,
-            rootView: View,
-            errorInfo: ErrorInfo
-        ): Boolean {
-            val antiBot = AntiBotHints.find(errorInfo.throwable) ?: return false
-            val snackbar = Snackbar.make(
-                rootView, AntiBotHints.message(context, antiBot), Snackbar.LENGTH_LONG
-            ).setActionTextColor(Color.YELLOW)
-            val actionRes = AntiBotHints.actionRes(antiBot)
-            val actionIntent = AntiBotHints.actionIntent(context, antiBot)
-            if (actionRes != null && actionIntent != null) {
-                snackbar.setAction(context.getString(actionRes).uppercase()) {
-                    context.startActivity(actionIntent)
+            val error = errorInfo.presentation
+            val snackbar = Snackbar.make(rootView, error.getMessage(context), Snackbar.LENGTH_LONG)
+                .setActionTextColor(Color.YELLOW)
+            errorInfo.singleAction(context)?.let { (action, intent) ->
+                snackbar.setAction(context.getString(action.label).uppercase()) {
+                    context.startActivity(intent)
                 }
             }
             snackbar.show()
-            return true
         }
 
         private fun findSuitableParent(passedView: View): ViewGroup? {

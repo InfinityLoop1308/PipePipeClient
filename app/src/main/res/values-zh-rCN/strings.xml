@@ -194,7 +194,6 @@
 <string name="network_error">网络错误</string>
 <string name="could_not_load_thumbnails">无法加载所有缩略图</string>
 <string name="youtube_signature_deobfuscation_error">无法对视频 URL 签名进行反混淆处理</string>
-<string name="parsing_error">无法解析网站</string>
 <string name="content_not_available">内容不可用</string>
 <string name="could_not_setup_download_menu">无法加载下载菜单</string>
 <string name="app_ui_crash">App/UI 崩溃</string>
@@ -614,8 +613,6 @@
 <string name="no_appropriate_file_manager_message_android_10">未找到适合此操作的文件管理器。
         \n请安装兼容存储访问框架的文件管理器</string>
 <string name="georestricted_content">此内容在您所在的国家不可用。</string>
-<string name="soundcloud_go_plus_content_new">这是 SoundCloud Go+ 曲目，至少在您所在的国家是这样，因此无法通过 PipePipe 进行流式传输或下载。</string>
-<string name="private_content_new">此内容是私有的，因此无法通过 PipePipe 流式传输或下载。</string>
 <string name="youtube_music_premium_content_new">该视频仅供 YouTube Music Premium 会员观看，因此无法通过 PipePipe 进行流式传输或下载。</string>
 <string name="live_not_started">直播尚未开始。</string>
 <string name="account_terminated">账户已失效</string>
@@ -1021,7 +1018,6 @@
 <string name="error_sabr_download_muxing">无法复用SABR媒体</string>
 <string name="error_sabr_download_storage">无法写入SABR下载内容</string>
 <string name="error_sabr_download_protocol">SABR协议错误</string>
-<string name="webview_unavailable_youtube_hint">WebView 错误。请重试。\n\n如果问题仍然存在，请在我们的 GitHub 上报告。</string>
 <string name="sabr_backoff_notification_channel_name">YouTube 播放等待</string>
 <string name="sabr_backoff_notification_channel_description">YouTube 强制播放请求等待时显示通知</string>
 <string name="sabr_backoff_notification_title">正在等待 YouTube</string>
@@ -1303,4 +1299,23 @@
 <string name="feed_check_livestreams_summary">对不使用 RSS 的服务额外加载频道的直播标签页。警告：这会使加载时间翻倍，也更容易触发平台风控。</string>
 <string name="plugin_token_title">访问令牌</string>
 <string name="plugin_token_summary">请输入服务提供的访问令牌。</string>
+<string name="settings_category_errors_title">错误</string>
+<string name="show_error_warnings">显示非关键警告</string>
+<string name="show_error_warnings_summary">例如数据不完整、缩略图或搜索建议加载失败。</string>
+<string name="report_all_panel_errors">允许在错误面板中报告所有类型的错误</string>
+<string name="parsing_error">无法解析数据。</string>
+<string name="private_content_new">此内容为私密内容。</string>
+<string name="webview_unavailable_youtube_hint">Android WebView 初始化失败。</string>
+<string name="playlist_shortcut_unavailable">无法将播放列表快捷方式添加到主屏幕。</string>
+<string name="service_instances_unavailable">此服务的实例设置不可用。</string>
+<string name="access_restricted">此内容的访问受到限制。</string>
+<string name="paid_access_required">此内容需要购买或付费会员才能观看。</string>
+<string name="webview_provider_missing">需要 Android WebView。请确保已在设备上安装并启用它。</string>
+<string name="sponsor_block_vote_failed">无法提交你的 SponsorBlock 投票。</string>
+<string name="ui_operation_failed">无法完成此操作。</string>
+<string name="player_decoder_hint">解码器无法启动。请尝试其他视频格式或外部播放器。</string>
+<string name="player_media_parsing_failure">无法读取媒体格式或流清单。</string>
+<string name="player_surface_failure">视频输出画面已不可用。</string>
+<string name="player_renderer_failure">无法解码或渲染媒体。</string>
+<string name="player_live_window_failure">无法跟上直播流。</string>
 </resources>
