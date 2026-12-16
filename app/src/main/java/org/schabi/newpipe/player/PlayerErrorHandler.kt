@@ -47,19 +47,9 @@ class PlayerErrorHandler(private val player: Player) {
     private val recoveryHandler = Handler(Looper.getMainLooper())
     private var recovery: Recovery? = null
 
-    private class Recovery(val itemId: String) {
-        private var refreshed = false
-        private var lastStatus: Int? = null
-
-        fun recordAttempt(status: Int?) {
-            // A timeout breaks the 403 streak but does not grant another URL refresh.
-            if (status != null) refreshed = true
-            lastStatus = status
-        }
-
+    private class Recovery(val itemId: String, val httpStatus: Int?) {
         fun repeatedRejection(status: Int, youtube: Boolean): Type? {
-            if (!refreshed) return null
-            return if (youtube && lastStatus == 403 && status == 403) Type.ANTI_BOT else Type.SOURCE
+            return if (youtube && httpStatus == 403 && status == 403) Type.ANTI_BOT else null
         }
     }
 
@@ -80,20 +70,21 @@ class PlayerErrorHandler(private val player: Player) {
             ErrorUtil.createNotification(player.context, buildErrorInfo(error))
             return
         }
-        // Repeated attempts must neither extend the deadline nor report the same stall twice.
-        if (recovery?.itemId != item.uuid) {
-            clearRecoveryReport()
-            recovery = Recovery(item.uuid)
-            val report = buildErrorInfo(error)
-            recoveryHandler.postDelayed({
-                if (player.playQueue?.item?.uuid == item.uuid) {
-                    ErrorUtil.createNotification(player.context, report)
-                } else {
-                    clearRecoveryReport()
-                }
-            }, RECOVERY_GRACE_MS)
+        // Only one automatic recovery is allowed until playback becomes ready again.
+        if (recovery?.itemId == item.uuid) {
+            pauseAndReport(error)
+            return
         }
-        recovery?.recordAttempt(httpStatus)
+        clearRecoveryReport()
+        recovery = Recovery(item.uuid, httpStatus)
+        val report = buildErrorInfo(error)
+        recoveryHandler.postDelayed({
+            if (player.playQueue?.item?.uuid == item.uuid) {
+                ErrorUtil.createNotification(player.context, report)
+            } else {
+                clearRecoveryReport()
+            }
+        }, RECOVERY_GRACE_MS)
         if (httpStatus != null) {
             // A rebuilt source would otherwise reuse the same cached, possibly expired URL.
             InfoCache.getInstance().removeInfo(item.serviceId, item.url, InfoItem.InfoType.STREAM)
@@ -125,7 +116,6 @@ class PlayerErrorHandler(private val player: Player) {
         val rejection = if (status != null && item != null && recovery?.itemId == item.uuid) {
             recovery?.repeatedRejection(status, item.serviceId == ServiceList.YouTube.serviceId)
         } else null
-        val rejectedAgain = rejection != null
         val sabrLogicFailure = causes.any { it is SabrLogicException }
         val issue = when (error.errorCode) {
             ERROR_CODE_DECODING_FAILED, ERROR_CODE_FAILED_RUNTIME_CHECK -> codecIssue(error)
@@ -153,7 +143,6 @@ class PlayerErrorHandler(private val player: Player) {
                     }
                 }
             }
-            rejectedAgain -> pauseAndReport(failure)
             status != null -> recoverWithGracePeriod(failure, status)
             type == Type.SURFACE_RELEASED -> {
                 val now = System.currentTimeMillis()
