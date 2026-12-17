@@ -96,8 +96,8 @@ public final class SharedWebViewRuntime {
         String value = userAgent;
         if (value == null) {
             try {
-                value = WebSettings.getDefaultUserAgent(context.getApplicationContext())
-                        .replace("; wv", "");
+                value = normalizeUserAgent(
+                        WebSettings.getDefaultUserAgent(context.getApplicationContext()));
             } catch (final Throwable throwable) {
                 Log.w(TAG, "Could not read the WebView user agent", throwable);
                 value = FALLBACK_USER_AGENT;
@@ -105,6 +105,28 @@ public final class SharedWebViewRuntime {
             userAgent = value;
         }
         return value;
+    }
+
+    /**
+     * Removes the {@code wv} marker and declares the device as mobile.
+     *
+     * <p>TV boxes and tablets report a WebView user agent without the {@code Mobile} token, which
+     * YouTube reads as desktop Chrome. Desktop Chrome below its supported version is redirected to
+     * {@code /supported_browsers}, a page without the attestation challenge, so an Android 9 TV box
+     * with its stock WebView could not mint PO tokens. Mobile Chrome of any version still gets the
+     * full page, and the token names the device class only, not a different engine.</p>
+     */
+    @NonNull
+    static String normalizeUserAgent(@NonNull final String webViewUserAgent) {
+        final String value = webViewUserAgent.replace("; wv", "");
+        if (value.contains(" Mobile ") || value.contains(" Mobile/")) {
+            return value;
+        }
+        final int safari = value.lastIndexOf(" Safari/");
+        if (safari < 0) {
+            return value;
+        }
+        return value.substring(0, safari) + " Mobile" + value.substring(safari);
     }
 
     @NonNull
