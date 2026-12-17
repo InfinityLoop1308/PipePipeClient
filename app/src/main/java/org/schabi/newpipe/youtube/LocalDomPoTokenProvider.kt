@@ -49,6 +49,7 @@ object LocalDomPoTokenProvider {
             state.bootstrap.visitorData,
             state.bootstrap.clientVersion,
             encodeToken(mint(state, videoId)),
+            state.bootstrap.userSessionId,
         )
     }
 

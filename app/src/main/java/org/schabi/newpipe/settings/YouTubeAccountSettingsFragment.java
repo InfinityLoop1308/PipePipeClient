@@ -58,7 +58,9 @@ public class YouTubeAccountSettingsFragment extends BaseAccountSettingsFragment 
         String cookies = data.getStringExtra("cookies");
 
         try {
-            YoutubeParsingHelper.getAuthorizationHeader(cookies);
+            if (!YoutubeParsingHelper.hasAuthenticationCookies(cookies)) {
+                throw new IllegalArgumentException("Missing YouTube authentication cookies");
+            }
             defaultPreferences.edit()
                     .putString(getCookiesKey(), cookies)
                     .apply();

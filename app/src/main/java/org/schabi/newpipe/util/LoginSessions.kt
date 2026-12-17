@@ -18,11 +18,14 @@ import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import org.schabi.newpipe.App
 import org.schabi.newpipe.R
+import org.schabi.newpipe.SharedWebViewRuntime
 import org.schabi.newpipe.extractor.plugin.PluginLogin
 import org.schabi.newpipe.extractor.plugin.PluginManifest
+import org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper
 import org.schabi.newpipe.plugin.AndroidPluginPreferences
 import org.schabi.newpipe.plugin.PluginManager
 import org.schabi.newpipe.youtube.LocalDomPoTokenProvider
+import org.schabi.newpipe.youtube.checkYoutubeInitialAttestationChallenge
 
 /**
  * Keeps cookie based logins alive. The cookies are a snapshot taken at login, while sites
@@ -30,8 +33,9 @@ import org.schabi.newpipe.youtube.LocalDomPoTokenProvider
  * real session, so loading the site in a hidden WebView lets the site rotate them, and the
  * fresh cookie header is written back. If the stored login cookie is missing from the WebView
  * store (restored backup, cleared WebView data), it is seeded from the stored cookies first, so
- * a missing login cookie after the page load means the site removed it. That has to happen
- * [EXPIRY_THRESHOLD] times in a row before the account is logged out.
+ * missing authentication cookies after the page load mean the site removed them. YouTube needs
+ * LOGIN_INFO, a nonempty SAPISID-family cookie and an initial attestation challenge in the page.
+ * Either failure has to happen [EXPIRY_THRESHOLD] times in a row before the account is logged out.
  */
 object LoginSessions {
 
@@ -40,12 +44,9 @@ object LoginSessions {
     private const val START_DELAY_MS = 15_000L
     private const val SETTLE_DELAY_MS = 5_000L
     private const val TIMEOUT_MS = 45_000L
-    /** consecutive checks without the login cookie before the login counts as expired */
+    /** consecutive invalid session checks before the login counts as expired */
     private const val EXPIRY_THRESHOLD = 2
     private const val STATE_PREFS = "login_sessions"
-
-    private const val YOUTUBE_UA = "Mozilla/5.0 (Linux; Android 10; Mobile) AppleWebKit/537.36 " +
-        "(KHTML, like Gecko) Chrome/91.0.4472.120 Mobile Safari/537.36"
 
     class Account(
         val name: String,
@@ -55,16 +56,22 @@ object LoginSessions {
         val refreshUrl: String,
         /** url whose cookie header is stored, the same one the login screen stores */
         val cookieUrl: String,
-        /** name of the cookie whose presence means logged in */
+        /** login cookie for accounts without a service-specific check */
         val loginCookie: String,
         /** urls whose WebView cookies make up the web session */
         val webUrls: List<String>,
         val userAgent: String? = null,
+        val checkYoutubeAttestation: Boolean = false,
         /** extra state to clear when the login expires */
         val onExpired: (Context) -> Unit = {},
     ) {
         val stored: String? get() = prefs.getString(cookiesKey, null)
         fun isLoggedIn() = !stored.isNullOrEmpty()
+        fun hasLoginCookies(header: String?) = if (checkYoutubeAttestation) {
+            YoutubeParsingHelper.hasAuthenticationCookies(header)
+        } else {
+            hasCookie(header, loginCookie)
+        }
         val missesKey get() = "misses_$name/$cookiesKey"
     }
 
@@ -73,12 +80,13 @@ object LoginSessions {
     @JvmStatic
     fun youtube(context: Context) = Account(
         "YouTube", defaultPrefs(context), context.getString(R.string.youtube_cookies_key),
-        "https://music.youtube.com/", "https://music.youtube.com/watch", "SID",
+        "https://www.youtube.com/", "https://www.youtube.com/", "LOGIN_INFO",
         listOf(
             "https://www.youtube.com/", "https://music.youtube.com/", "https://m.youtube.com/",
             "https://accounts.google.com/", "https://www.google.com/",
         ),
-        YOUTUBE_UA,
+        SharedWebViewRuntime.getUserAgent(context),
+        checkYoutubeAttestation = true,
     ) { ctx ->
         LocalDomPoTokenProvider.invalidate()
         App.reconcileYoutubePlayerClient(ctx)
@@ -170,7 +178,7 @@ object LoginSessions {
     /** put the stored cookies into the WebView store when it lacks the login cookie */
     private fun seed(account: Account) {
         val manager = CookieManager.getInstance()
-        if (hasCookie(manager.getCookie(account.cookieUrl), account.loginCookie)) return
+        if (account.hasLoginCookies(manager.getCookie(account.cookieUrl))) return
         account.stored?.split(';')?.map { it.trim() }?.filter { it.contains('=') }?.forEach {
             manager.setCookie(account.cookieUrl, "$it; Path=/; Secure")
         }
@@ -250,13 +258,13 @@ object LoginSessions {
             done()
         }
 
-        fun evaluate() {
+        fun recordResult(cookies: String?, valid: Boolean, stored: String?) {
             if (finished) return
-            // the user logged out or in while the page was loading
-            if (!account.isLoggedIn()) return finish()
-            val cookies = CookieManager.getInstance().getCookie(account.cookieUrl)
+            // Ignore a result if the user changed accounts while checking.
+            if (!account.isLoggedIn() || account.stored != stored) return finish()
             val states = state(context)
-            if (hasCookie(cookies, account.loginCookie)) {
+            if (valid) {
+                CookieManager.getInstance().flush()
                 states.edit { remove(account.missesKey) }
                 if (cookies != account.stored) {
                     account.prefs.edit { putString(account.cookiesKey, cookies) }
@@ -274,6 +282,40 @@ object LoginSessions {
             finish()
         }
 
+        fun evaluate() {
+            if (finished) return
+            if (!account.isLoggedIn()) return finish()
+            val stored = account.stored
+            val cookies = CookieManager.getInstance().getCookie(account.cookieUrl)
+            if (!account.hasLoginCookies(cookies)) {
+                recordResult(cookies, false, stored)
+                return
+            }
+            if (!account.checkYoutubeAttestation) {
+                recordResult(cookies, true, stored)
+                return
+            }
+            webView.checkYoutubeInitialAttestationChallenge { result ->
+                if (finished) return@checkYoutubeInitialAttestationChallenge
+                result.fold(
+                    onSuccess = { hasChallenge ->
+                        val refreshedCookies = CookieManager.getInstance()
+                            .getCookie(account.cookieUrl)
+                        recordResult(
+                            refreshedCookies,
+                            account.hasLoginCookies(refreshedCookies) && hasChallenge,
+                            stored,
+                        )
+                    },
+                    onFailure = { error ->
+                        Log.w(TAG, "YouTube attestation check failed", error)
+                        finish()
+                    },
+                )
+            }
+        }
+
+        handler.postDelayed({ finish() }, TIMEOUT_MS)
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
         account.userAgent?.let { webView.settings.userAgentString = it }
@@ -303,7 +345,6 @@ object LoginSessions {
                 if (request.isForMainFrame) finish()
             }
         }
-        handler.postDelayed({ finish() }, TIMEOUT_MS)
         seed(account)
         webView.loadUrl(account.refreshUrl)
     }

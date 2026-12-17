@@ -1,6 +1,7 @@
 package org.schabi.newpipe.youtube
 
 import com.grack.nanojson.JsonParser
+import org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper
 import org.schabi.newpipe.extractor.services.youtube.sabr.exception.SabrProtocolException
 
 internal enum class YoutubePoTokenBinding {
@@ -17,6 +18,7 @@ internal data class YoutubePageAttestationBootstrap(
     val binding: YoutubePoTokenBinding,
     val eventId: String,
     val challenge: SabrAttChallengeData,
+    val userSessionId: String?,
 )
 
 internal data class SabrAttChallengeData(
@@ -91,8 +93,15 @@ internal fun parseYoutubePageAttestationBootstrap(
         binding,
         eventId,
         challengeCall.second,
+        configs.asSequence()
+            .mapNotNull { it.getString("USER_SESSION_ID")?.takeIf(String::isNotEmpty) }
+            .lastOrNull() ?: YoutubeParsingHelper.extractUserSessionId(dataSyncId),
     )
 }
+
+internal fun hasYoutubeInitialAttestationChallenge(pageHtml: String): Boolean =
+    extractObjectCallArguments(pageHtml, INITIAL_ATTESTATION_CALLEE)
+        .any { parseInitialAttestationChallenge(it.argument) != null }
 
 private fun parseInitialAttestationChallenge(argument: String): SabrAttChallengeData? {
     val responseProperty = INITIAL_ATTESTATION_RESPONSE.find(argument) ?: return null
