@@ -22,7 +22,15 @@ public class SecondaryStreamHelper<T extends Stream> {
 
     public SecondaryStreamHelper(final StreamSizeWrapper<T> streams, final T selectedStream) {
         this.streams = streams;
-        this.position = streams.getStreamsList().indexOf(selectedStream);
+        final List<T> candidates = streams.getStreamsList();
+        // Different language tracks can share the same stream format and URL.
+        for (int i = 0; i < candidates.size(); i++) {
+            if (candidates.get(i) == selectedStream) {
+                this.position = i;
+                return;
+            }
+        }
+        this.position = candidates.indexOf(selectedStream);
         if (this.position < 0) {
             throw new RuntimeException("selected stream not found");
         }
