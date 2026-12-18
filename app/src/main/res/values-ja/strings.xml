@@ -752,7 +752,7 @@
 <string name="sponsor_promote">サポーターになる</string>
 <string name="random_play_order_title">ランダムな順序</string>
 <string name="random_play_order_summary">バックグラウンドで再生する際にローカルプレイリストを自動的にシャッフルします</string>
-<string name="update_log">### 最新情報\n\n- 特定の条件下で動画の読み込みに失敗する問題を修正 (YouTube)\n- 動画の読み込み速度をわずかに向上 (YouTube)</string>
+<string name="update_log">### 新機能\n\n- 登録チャンネルの更新速度を大幅に向上させ、メモリ使用量を削減\n- コメントの並べ替えに対応\n- YouTube Stable Volume に対応（詳細設定で有効化できます）\n- ダウンロードしたファイルに動画のタイトル、投稿者、サムネイルを埋め込むように\n- SponsorBlock のセグメントをチャプターとしてダウンロードファイルに埋め込む機能に対応\n\n### バグ修正\n\n- 特定の条件下で、すべての YouTube 動画が再生できない問題を修正\n- YouTube 動画のダウンロード時に、誤った音声トラックが選択されることがある問題を修正\n- 特定の条件下で、プレーヤー画面の UI が正しく表示されない問題を修正\n- 特定の条件下で、プレーヤーの音声と映像がずれる問題を修正\n- 通知を受け取った後、バックグラウンド再生の音量が元に戻らない問題を修正\n- ライブ配信中に早送りを長押しすると、再生速度が異常になる問題を修正\n- 特定の条件下で、YouTube 動画の画質が最低画質に下がり、切り替えできなくなる問題を修正\n- チャンネルグループのアイコンが予期せず変わることがある問題を修正\n- ニコニコ動画のサムネイルが正しく表示されない問題を修正\n- 特定の条件下で発生するいくつかのクラッシュを修正\n\n### 動作の変更\n\n- エラーの表示と文言を改善\n- 縦型動画のサムネイル表示を改善\n- 返信の親コメントをデフォルトで折りたたむように変更\n- 現在利用できなくなった BiliBili の SponsorBlock を削除</string>
 <string name="speeding_playback_title">長時間押は再生速度を速めることができます</string>
 <string name="view_on_github">GitHubで表示</string>
 <string name="donation_dialog_title">プロジェクトをサポートする</string>

@@ -785,7 +785,7 @@
 <string name="sponsor_promote">成為支持者</string>
 <string name="random_play_order_title">隨機順序</string>
 <string name="random_play_order_summary">在背景播放時自動隨機播放您的本地播放列表</string>
-<string name="update_log">### 更新內容\n\n- 修復了在特定情況下影片無法載入的問題 (YouTube)\n- 稍微提升了影片載入速度 (YouTube)</string>
+<string name="update_log">### 新功能\n\n- 大幅提升訂閱更新速度並降低記憶體使用量\n- 新增留言排序功能\n- 新增 YouTube Stable Volume 支援（可於進階設定中啟用）\n- 下載的檔案現在會嵌入影片標題、上傳者與縮圖\n- 新增將 SponsorBlock 片段嵌入下載檔案為章節的支援\n\n### 錯誤修正\n\n- 修正在特定情況下所有 YouTube 影片都無法播放的問題\n- 修正下載 YouTube 影片時有時會選到錯誤音軌的問題\n- 修正在特定情況下播放器頁面 UI 異常的問題\n- 修正在特定情況下播放器中音訊與影像不同步的問題\n- 修正接收通知後背景播放音量無法恢復的問題\n- 修正直播中長按快轉可能導致播放速度異常的問題\n- 修正在特定情況下 YouTube 影片畫質降至最低且無法切換的問題\n- 修正頻道群組圖示有時會意外變更的問題\n- 修正 NicoNico 縮圖顯示異常的問題\n- 修正在特定條件下發生的數個當機問題\n\n### 行為變更\n\n- 改善錯誤訊息的顯示與用詞\n- 改善直向影片的縮圖顯示\n- 回覆的上層留言預設為摺疊狀態\n- 移除已無法使用的 BiliBili SponsorBlock</string>
 <string name="speeding_playback_title">按住以加速播放</string>
 <string name="view_on_github">在 GitHub 上查看</string>
 <string name="donation_dialog_title">支持這項計畫</string>

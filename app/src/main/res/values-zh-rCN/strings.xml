@@ -799,7 +799,7 @@
 <string name="sponsor_promote">成为支持者</string>
 <string name="random_play_order_title">随机顺序</string>
 <string name="random_play_order_summary">在后台播放时自动随机播放您的本地播放列表</string>
-<string name="update_log">### 更新内容\n\n- 修复了在某些情况下视频无法加载的问题 (YouTube)\n- 略微提升了视频加载速度 (YouTube)</string>
+<string name="update_log">### 新功能\n\n- 显著提升了订阅更新速度并降低了内存占用\n- 新增评论排序功能\n- 新增对 YouTube 稳定音量的支持（可在高级设置中启用）\n- 下载的文件现在会嵌入视频标题、上传者和缩略图\n- 新增将 SponsorBlock 片段作为章节嵌入下载文件的支持\n\n### 错误修复\n\n- 修复了在某些情况下所有 YouTube 视频都无法播放的问题\n- 修复了下载 YouTube 视频时有时会选错音轨的问题\n- 修复了在某些情况下播放器页面 UI 显示异常的问题\n- 修复了在某些情况下播放器中音视频不同步的问题\n- 修复了接收通知后后台播放音量无法恢复的问题\n- 修复了直播期间长按快进可能导致播放速度异常的问题\n- 修复了在某些情况下 YouTube 视频画质降至最低且无法切换的问题\n- 修复了频道分组图标有时会意外更改的问题\n- 修复了 NicoNico 缩略图显示异常的问题\n- 修复了在特定条件下出现的若干崩溃问题\n\n### 行为变更\n\n- 改进了错误提示的显示和措辞\n- 改进了竖屏视频的缩略图显示\n- 回复的父评论默认折叠\n- 移除了已不可用的 BiliBili SponsorBlock</string>
 <string name="speeding_playback_title">长按以加快播放</string>
 <string name="view_on_github">在GitHub上查看</string>
 <string name="donation_dialog_title">支持该项目</string>
