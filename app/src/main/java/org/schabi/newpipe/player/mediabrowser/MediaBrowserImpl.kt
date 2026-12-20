@@ -238,7 +238,7 @@ class MediaBrowserImpl(
         val builder = MediaDescriptionCompat.Builder()
         builder.setMediaId(createMediaIdForInfoItem(item))
             .setTitle(item.name)
-            .setIconUri(Uri.parse(item.thumbnailUrl))
+            .setIconUri(item.thumbnailUrl?.let { Uri.parse(it) })
 
         when (item.infoType) {
             InfoType.STREAM -> builder.setSubtitle((item as StreamInfoItem).uploaderName)
@@ -290,7 +290,7 @@ class MediaBrowserImpl(
         builder.setMediaId(createMediaIdForPlaylistIndex(false, playlistId, index))
             .setTitle(item.streamEntity.title)
             .setSubtitle(item.streamEntity.uploader)
-            .setIconUri(Uri.parse(item.streamEntity.thumbnailUrl))
+            .setIconUri(item.streamEntity.thumbnailUrl?.let { Uri.parse(it) })
 
         return MediaBrowserCompat.MediaItem(
             builder.build(),
@@ -307,7 +307,7 @@ class MediaBrowserImpl(
         builder.setMediaId(createMediaIdForPlaylistIndex(true, playlistId, index))
             .setTitle(item.name)
             .setSubtitle(item.uploaderName)
-            .setIconUri(Uri.parse(item.thumbnailUrl))
+            .setIconUri(item.thumbnailUrl?.let { Uri.parse(it) })
 
 
         return MediaBrowserCompat.MediaItem(
@@ -346,7 +346,7 @@ class MediaBrowserImpl(
         builder.setMediaId(mediaId)
             .setTitle(streamHistoryEntry.streamEntity.title)
             .setSubtitle(streamHistoryEntry.streamEntity.uploader)
-            .setIconUri(Uri.parse(streamHistoryEntry.streamEntity.thumbnailUrl))
+            .setIconUri(streamHistoryEntry.streamEntity.thumbnailUrl?.let { Uri.parse(it) })
 
         return MediaBrowserCompat.MediaItem(
             builder.build(),
