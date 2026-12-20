@@ -289,6 +289,8 @@ public final class VideoDetailFragment
         playerService = null;
         player = null;
         if (binding != null) {
+            setPageScrollable(true);
+            updateViewPagerVisibility();
             restoreDefaultBrightness();
         }
     }
@@ -1247,9 +1249,7 @@ public final class VideoDetailFragment
             }
         }
 
-        binding.viewPager.setVisibility(View.VISIBLE);
-        // make sure the tab layout is visible
-        updateTabLayoutVisibility();
+        updateViewPagerVisibility();
         pageAdapter.notifyDataSetUpdate();
         updateTabIconsAndContentDescriptions();
         syncChatTab();
@@ -1361,6 +1361,15 @@ public final class VideoDetailFragment
                 )));
     }
 
+    private void updateViewPagerVisibility() {
+        // The locked fullscreen app bar is taller than the screen. Measuring the pager below it
+        // would wrap a negative height into a huge viewport and load every page of comments.
+        final boolean fullscreen = isPlayerAvailable() && player.isFullscreen();
+        final boolean visible = !fullscreen && currentInfo != null && lastPanelError == null;
+        binding.viewPager.setVisibility(visible ? View.VISIBLE : View.GONE);
+        updateTabLayoutVisibility();
+    }
+
     public void updateTabLayoutVisibility() {
 
         if (binding == null) {
@@ -1375,7 +1384,8 @@ public final class VideoDetailFragment
             // call `post()` to be sure `viewPager.getHitRect()`
             // is up to date and not being currently recomputed
             binding.tabLayout.post(() -> {
-                if (getContext() != null) {
+                if (getContext() != null && binding != null
+                        && binding.viewPager.getVisibility() == View.VISIBLE) {
                     final Rect pagerHitRect = new Rect();
                     binding.viewPager.getHitRect(pagerHitRect);
 
@@ -1618,6 +1628,7 @@ public final class VideoDetailFragment
         }
 
         setPageScrollable(!fullscreen);
+        updateViewPagerVisibility();
         // Keep the DPAD focus from wandering into the hidden detail page
         setPageFocusBlocked(fullscreen, player.getRootView());
 
