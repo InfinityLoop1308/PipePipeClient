@@ -80,13 +80,17 @@ public final class PipePipeMigrations {
         }
     };
 
-    public static final Migration MIGRATION_8_9 = new Migration(8, 9) {
+    // The former 8 -> 9 migration forced RSS on. Preserve the choice of users skipping v9.
+    public static final Migration MIGRATION_9_10 = new Migration(9, 10) {
         @Override
         protected void migrate(final Context context, final SharedPreferences preferences) {
-            preferences.edit()
-                    .putBoolean(context.getString(R.string.feed_use_dedicated_fetch_method_key),
-                            true)
-                    .apply();
+            final String versionKey = context.getString(
+                    R.string.last_used_pipepipe_preferences_version);
+            if (preferences.getInt(versionKey, 0) == oldVersion) {
+                preferences.edit()
+                        .remove(context.getString(R.string.feed_use_dedicated_fetch_method_key))
+                        .apply();
+            }
         }
     };
 
@@ -99,10 +103,10 @@ public final class PipePipeMigrations {
             MIGRATION_5_6,
             MIGRATION_6_7,
             MIGRATION_7_8,
-            MIGRATION_8_9,
+            MIGRATION_9_10,
     };
 
-    public static final int VERSION = 9;
+    public static final int VERSION = 10;
 
     public static void initMigrations(final Context context, final boolean isFirstRun) {
         final SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);

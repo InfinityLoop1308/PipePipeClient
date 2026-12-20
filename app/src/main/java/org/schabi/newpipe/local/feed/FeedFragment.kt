@@ -941,7 +941,7 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
     ) {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         val isFastFeedModeEnabled = sharedPreferences.getBoolean(
-            getString(R.string.feed_use_dedicated_fetch_method_key), true
+            getString(R.string.feed_use_dedicated_fetch_method_key), false
         )
 
         val builder = AlertDialog.Builder(requireContext())

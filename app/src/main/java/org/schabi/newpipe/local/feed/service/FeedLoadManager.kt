@@ -75,7 +75,7 @@ class FeedLoadManager(private val context: Context) {
         val defaultSharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         val useFeedExtractor = defaultSharedPreferences.getBoolean(
             context.getString(R.string.feed_use_dedicated_fetch_method_key),
-            true
+            false
         )
 
         val checkLivestreams = defaultSharedPreferences.getBoolean(
