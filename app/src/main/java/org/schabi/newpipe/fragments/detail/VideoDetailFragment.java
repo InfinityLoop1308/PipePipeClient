@@ -82,6 +82,7 @@ import org.schabi.newpipe.local.dialog.PlaylistDialog;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
 import org.schabi.newpipe.cast.CastDialogs;
 import org.schabi.newpipe.player.Player;
+import org.schabi.newpipe.player.PlayerError;
 import org.schabi.newpipe.player.VideoDetailPlayerCrasher;
 import org.schabi.newpipe.player.PlayerPlaybackState;
 import org.schabi.newpipe.player.PlayerPlaybackParameters;
@@ -2405,6 +2406,17 @@ public final class VideoDetailFragment
         // next/previous video you see visual glitches
         // (when non-vertical video goes after vertical video)
         prepareAndHandleInfoIfNeededAfterDelay(info, true, 200);
+    }
+
+    @Override
+    public void onPlayerError(final PlayerError error, final boolean isCatchableException) {
+        if (!isCatchableException) {
+            // Properly exit from fullscreen
+            if (isPlayerAvailable()) {
+                player.changeFullscreen(false);
+            }
+            hideMainPlayerOnLoadingNewStream();
+        }
     }
 
     @Override

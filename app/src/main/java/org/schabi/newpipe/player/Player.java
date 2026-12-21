@@ -1456,9 +1456,7 @@ public final class Player {
     }
 
     public boolean isStopped() {
-        // A failed item is idle in ExoPlayer, but still owns the queue and player view.
-        return exoPlayerIsNull() || (simpleExoPlayer.getPlaybackState() == ExoPlayer.STATE_IDLE
-                && simpleExoPlayer.getPlayerError() == null);
+        return exoPlayerIsNull() || simpleExoPlayer.getPlaybackState() == ExoPlayer.STATE_IDLE;
     }
 
     public boolean isPlaying() {
@@ -1785,8 +1783,9 @@ public final class Player {
 
     public void onBufferingFailed() {
         pause();
-        // ExoPlayer is already idle after a failure, so pause() alone won't update the UI.
-        changeState(PlayerPlaybackState.PAUSED);
+        bulletCommentsController.pause();
+        setCurrentState(PlayerPlaybackState.PAUSED);
+        notifyPlaybackUpdateToListeners();
         dataSource.disconnectWebSocketClients();
     }
 }

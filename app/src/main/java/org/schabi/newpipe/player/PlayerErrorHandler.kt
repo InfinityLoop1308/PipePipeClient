@@ -134,7 +134,7 @@ class PlayerErrorHandler(private val player: Player) {
         if (!liveWindow) player.saveStreamProgressState()
 
         when {
-            type == Type.ANTI_BOT || sabrLogicFailure -> pauseAndReport(failure)
+            type == Type.ANTI_BOT || sabrLogicFailure -> terminate(failure)
             liveWindow -> {
                 clearRecoveryReport()
                 if (recoverFromBehindLiveWindow()) {
@@ -150,10 +150,19 @@ class PlayerErrorHandler(private val player: Player) {
                     lastSurfaceErrorRecoveryMs = now
                     recoverWithGracePeriod(failure)
                 } else {
-                    pauseAndReport(failure)
+                    terminate(failure)
                 }
             }
             else -> when (error.errorCode) {
+                ERROR_CODE_IO_FILE_NOT_FOUND,
+                ERROR_CODE_IO_NO_PERMISSION,
+                ERROR_CODE_IO_CLEARTEXT_NOT_PERMITTED,
+                ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE,
+                ERROR_CODE_PARSING_CONTAINER_MALFORMED,
+                ERROR_CODE_PARSING_MANIFEST_MALFORMED,
+                ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
+                ERROR_CODE_PARSING_MANIFEST_UNSUPPORTED -> pauseAndReport(failure)
+
                 ERROR_CODE_IO_UNSPECIFIED,
                 ERROR_CODE_IO_INVALID_HTTP_CONTENT_TYPE,
                 ERROR_CODE_IO_BAD_HTTP_STATUS,
@@ -162,20 +171,26 @@ class PlayerErrorHandler(private val player: Player) {
                 ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
                 ERROR_CODE_UNSPECIFIED -> recoverWithGracePeriod(failure)
 
-                else -> pauseAndReport(failure)
+                else -> terminate(failure)
             }
         }
+        player.listeners.onPlayerError(failure, liveWindow)
     }
 
     private fun pauseAndReport(error: PlayerError) {
         clearRecoveryReport()
+        if (!player.exoPlayerIsNull() && player.playQueue != null) player.onBufferingFailed()
+        ErrorUtil.createNotification(player.context, buildErrorInfo(error))
+    }
+
+    private fun terminate(error: PlayerError) {
+        clearRecoveryReport()
+        // Shutdown detaches the activity and clears playback metadata.
         val report = buildErrorInfo(error)
         val activity = if (error.type == Type.DECODER_INIT || error.codecIssue != null) {
             player.getParentActivity()
         } else null
-        if (!player.exoPlayerIsNull() && player.playQueue != null) {
-            player.onBufferingFailed()
-        }
+        player.onPlaybackShutdown()
         if (activity != null) ErrorUtil.showDialog(activity, report)
         else ErrorUtil.createNotification(player.context, report)
     }
