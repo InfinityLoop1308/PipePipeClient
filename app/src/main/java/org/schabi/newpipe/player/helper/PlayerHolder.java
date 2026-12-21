@@ -13,7 +13,6 @@ import org.schabi.newpipe.App;
 import org.schabi.newpipe.MainActivity;
 import org.schabi.newpipe.extractor.stream.StreamInfo;
 import org.schabi.newpipe.player.PlayerBinderInterface;
-import org.schabi.newpipe.player.PlayerError;
 import org.schabi.newpipe.player.PlayerIntentConstants;
 import org.schabi.newpipe.player.PlayerService;
 import org.schabi.newpipe.player.Player;
@@ -245,14 +244,6 @@ public final class PlayerHolder {
                 public void onFullscreenStateChanged(final boolean fullscreen) {
                     if (listener != null) {
                         listener.onFullscreenStateChanged(fullscreen);
-                    }
-                }
-
-                @Override
-                public void onPlayerError(final PlayerError error,
-                                          final boolean isCatchableException) {
-                    if (listener != null) {
-                        listener.onPlayerError(error, isCatchableException);
                     }
                 }
 

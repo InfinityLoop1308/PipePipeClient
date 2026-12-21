@@ -75,10 +75,6 @@ class PlayerListeners(private val player: Player) {
         fragmentListener?.hideSystemUiIfNeeded()
     }
 
-    fun onPlayerError(error: PlayerError, isCatchableException: Boolean) {
-        fragmentListener?.onPlayerError(error, isCatchableException)
-    }
-
     fun notifyQueueUpdateToListeners() {
         val queue = player.playQueue ?: return
         fragmentListener?.onQueueUpdate(queue)

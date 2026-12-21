@@ -41,6 +41,16 @@ class PlayerTransportController(private val player: Player) {
             return
         }
 
+        if (player.simpleExoPlayer.playerError != null) {
+            // play() alone cannot leave the idle state after an ExoPlayer failure.
+            if (player.simpleExoPlayer.currentMediaItemIndex == playQueue.index) {
+                player.setRecovery()
+            }
+            player.reloadPlayQueueManager()
+            player.simpleExoPlayer.play()
+            return
+        }
+
         val item = playQueue.getItem()
         if (player.currentState.isCompleted && item != null
             && playQueue.getRecoveryPosition(item) / 1000 >= item.duration - 5
@@ -277,6 +287,10 @@ class PlayerTransportController(private val player: Player) {
                 playQueue.unsetRecovery(currentPlayQueueIndex)
             } else {
                 player.simpleExoPlayer.seekToDefaultPosition(currentPlayQueueIndex)
+            }
+            // A preloaded queue item can be selected without an onPlaybackUnblock callback.
+            if (player.simpleExoPlayer.playerError != null) {
+                player.simpleExoPlayer.prepare()
             }
         }
     }
