@@ -1,19 +1,18 @@
 package org.schabi.newpipe.local.feed.service
 
+/** Collect failures only while the entire refresh could still be a failure. */
 class FeedResultsHolder {
-    /**
-     * List of errors that may have happen during loading.
-     */
-    val itemsErrors: List<Throwable>
-        get() = itemsErrorsHolder
+    private var hasSuccess = false
+    private val failures = mutableListOf<Throwable>()
 
-    private val itemsErrorsHolder: MutableList<Throwable> = ArrayList()
+    val errorsIfAllFailed: List<Throwable> get() = failures
 
-    fun addError(error: Throwable) {
-        itemsErrorsHolder.add(error)
+    fun recordSuccess() {
+        hasSuccess = true
+        failures.clear()
     }
 
-    fun addErrors(errors: List<Throwable>) {
-        itemsErrorsHolder.addAll(errors)
+    fun recordFailure(error: Throwable) {
+        if (!hasSuccess) failures.add(error)
     }
 }

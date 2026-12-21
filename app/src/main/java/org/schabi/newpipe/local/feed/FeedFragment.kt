@@ -38,11 +38,9 @@ import android.widget.Button
 import android.widget.EditText
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.IdRes
-import androidx.annotation.Nullable
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.ActionBar
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.content.edit
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.lifecycle.ViewModelProvider
@@ -60,17 +58,10 @@ import io.reactivex.rxjava3.schedulers.Schedulers
 import org.schabi.newpipe.NewPipeDatabase
 import org.schabi.newpipe.R
 import org.schabi.newpipe.database.feed.model.FeedGroupEntity
-import org.schabi.newpipe.database.subscription.SubscriptionEntity
 import org.schabi.newpipe.databinding.FragmentFeedBinding
 import org.schabi.newpipe.databinding.PlaylistControlBinding
 import org.schabi.newpipe.fragments.BackPressable
-import org.schabi.newpipe.error.ErrorInfo
-import org.schabi.newpipe.error.ErrorUtil
-import org.schabi.newpipe.error.UserAction
-import org.schabi.newpipe.extractor.exceptions.AccountTerminatedException
-import org.schabi.newpipe.extractor.exceptions.ContentNotAvailableException
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
-import org.schabi.newpipe.extractor.utils.Utils.isNullOrEmpty
 import org.schabi.newpipe.fragments.BaseStateFragment
 import org.schabi.newpipe.info_list.ItemViewMode
 import org.schabi.newpipe.info_list.dialog.InfoItemDialog
@@ -79,7 +70,6 @@ import org.schabi.newpipe.ktx.animateHideRecyclerViewAllowingScrolling
 import org.schabi.newpipe.ktx.slideUp
 import org.schabi.newpipe.local.feed.item.StreamItem
 import org.schabi.newpipe.local.feed.service.FeedLoadService
-import org.schabi.newpipe.local.subscription.SubscriptionManager
 import org.schabi.newpipe.player.playqueue.PlayQueue
 import org.schabi.newpipe.player.playqueue.SinglePlayQueue
 import org.schabi.newpipe.util.DeviceUtils
@@ -719,17 +709,9 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
         when (result) {
             is FeedState.ProgressState -> handleProgressState()
             is FeedState.LoadedState -> handleLoadedState(result)
-            is FeedState.ErrorState -> if (handleErrorState(result)) return
         }
 
         updateRefreshViewState()
-    }
-
-    override fun handleError() {
-        super.handleError()
-        feedBinding.itemsList.animateHideRecyclerViewAllowingScrolling()
-        feedBinding.refreshRootView.animate(false, 0)
-        feedBinding.swipeRefreshLayout.isRefreshing = false
     }
 
     private fun handleProgressState() {
@@ -825,64 +807,12 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
             )
         }
 
-        if (oldestSubscriptionUpdate != loadedState.oldestUpdate ||
-            (oldestSubscriptionUpdate == null && loadedState.oldestUpdate == null)
-        ) {
-            // ignore errors if they have already been handled for the current update
-            handleItemsErrors(loadedState.itemsErrors)
-        }
         oldestSubscriptionUpdate = loadedState.oldestUpdate
 
         if (loadedState.items.isEmpty()) {
             showEmptyState()
         } else {
             hideLoading()
-        }
-    }
-
-    private fun handleErrorState(errorState: FeedState.ErrorState): Boolean {
-        return if (errorState.error == null) {
-            hideLoading()
-            false
-        } else {
-            showError(ErrorInfo(errorState.error, UserAction.REQUESTED_FEED, "Loading feed"))
-            true
-        }
-    }
-
-    private fun handleItemsErrors(errors: List<Throwable>) {
-        errors.forEachIndexed { i, t ->
-            if (t is FeedLoadService.RequestException && !t.isWarning &&
-                t.cause is ContentNotAvailableException
-            ) {
-                Single.fromCallable {
-                    NewPipeDatabase.getInstance(requireContext()).subscriptionDAO()
-                        .getSubscription(t.subscriptionId)
-                        ?: throw IllegalStateException("Subscription not found: ${t.subscriptionId}")
-                }.subscribeOn(Schedulers.io())
-                    .observeOn(AndroidSchedulers.mainThread())
-                    .subscribe(
-                        { subscriptionEntity ->
-                            handleFeedNotAvailable(
-                                subscriptionEntity,
-                                t.cause,
-                                errors.subList(i + 1, errors.size)
-                            )
-                        },
-                        { throwable ->
-                            Log.e(TAG, "Unable to process", throwable)
-                            handleItemsErrors(errors.subList(i + 1, errors.size))
-                        }
-                    )
-                return // this will be called on the remaining errors by handleFeedNotAvailable()
-            }
-        }
-
-        if (errors.isNotEmpty()) {
-            // Optional field errors must not displace real channel failures in a capped report.
-            val failures = errors.filterNot { it is FeedLoadService.RequestException && it.isWarning }
-            val report = ErrorInfo(failures.ifEmpty { errors }, UserAction.REQUESTED_FEED, "")
-            ErrorUtil.showSnackbar(this, if (failures.isEmpty()) report.asWarning() else report)
         }
     }
 
@@ -932,46 +862,6 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
                     { throwable -> Log.e(TAG, "Unable to load failed subscriptions", throwable) }
                 )
         )
-    }
-
-    private fun handleFeedNotAvailable(
-        subscriptionEntity: SubscriptionEntity,
-        @Nullable cause: Throwable?,
-        nextItemsErrors: List<Throwable>
-    ) {
-        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
-        val isFastFeedModeEnabled = sharedPreferences.getBoolean(
-            getString(R.string.feed_use_dedicated_fetch_method_key), false
-        )
-
-        val builder = AlertDialog.Builder(requireContext())
-            .setTitle(R.string.feed_load_error)
-            .setPositiveButton(
-                R.string.unsubscribe
-            ) { _, _ ->
-                SubscriptionManager(requireContext()).deleteSubscription(
-                    subscriptionEntity.serviceId, subscriptionEntity.url
-                ).subscribe()
-                handleItemsErrors(nextItemsErrors)
-            }
-            .setNegativeButton(R.string.cancel) { _, _ -> }
-
-        var message = getString(R.string.feed_load_error_account_info, subscriptionEntity.name)
-        if (cause is AccountTerminatedException) {
-            message += "\n" + getString(R.string.feed_load_error_terminated_new)
-        } else if (cause is ContentNotAvailableException) {
-            if (isFastFeedModeEnabled) {
-                message += "\n" + getString(R.string.feed_load_error_fast_unknown)
-                builder.setNeutralButton(R.string.feed_use_dedicated_fetch_method_disable_button) { _, _ ->
-                    sharedPreferences.edit {
-                        putBoolean(getString(R.string.feed_use_dedicated_fetch_method_key), false)
-                    }
-                }
-            } else if (!isNullOrEmpty(cause.message)) {
-                message += "\n" + cause.message
-            }
-        }
-        builder.setMessage(message).create().show()
     }
 
     private fun updateRelativeTimeViews() {
