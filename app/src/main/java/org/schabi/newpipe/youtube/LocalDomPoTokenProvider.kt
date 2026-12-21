@@ -12,6 +12,7 @@ import org.schabi.newpipe.SharedWebViewRuntime
 import org.schabi.newpipe.extractor.exceptions.AntiBotException
 import org.schabi.newpipe.extractor.services.youtube.YoutubePoTokenResult
 import org.schabi.newpipe.extractor.services.youtube.sabr.exception.SabrProtocolException
+import org.schabi.newpipe.ktx.isNetworkRelated
 import java.io.Closeable
 import java.util.Base64
 import java.util.concurrent.CountDownLatch
@@ -111,8 +112,12 @@ object LocalDomPoTokenProvider {
     }
 
     private fun getState(): MintState {
+        var retriedStaleFailure = false
         while (true) {
             val task = ensureInitializationTask()
+            // A task that already finished belongs to an earlier attempt (usually the startup
+            // warm-up), so its failure must not fail this request without a fresh attempt.
+            val finishedBeforeRequest = task.isDone
             val state = try {
                 task.get()
             } catch (error: InterruptedException) {
@@ -124,12 +129,13 @@ object LocalDomPoTokenProvider {
                         initializationTask = null
                     }
                 }
-                val cause = error.cause ?: error
-                // keep anti-bot blocks unwrapped so the error panel shows the matching hint/action
-                if (cause is AntiBotException) throw cause
-                throw SabrProtocolException(
-                    "Global PO token initialization failed: ${cause.message}",
-                    cause,
+                if (finishedBeforeRequest && !retriedStaleFailure) {
+                    retriedStaleFailure = true
+                    continue
+                }
+                throw initializationError(
+                    error.cause ?: error,
+                    "Global PO token initialization failed",
                 )
             }
             if (!state.session.isExpired()) {
@@ -545,10 +551,7 @@ private class PersistentMintSession private constructor(
                 throw SabrProtocolException("Local DOM PO token initialization interrupted", error)
             }
             initialization.error.get()?.let {
-                throw SabrProtocolException(
-                    "Local DOM PO token initialization failed: ${it.message}",
-                    it,
-                )
+                throw initializationError(it, "Local DOM PO token initialization failed")
             }
             return initialization.session.get()
                 ?: throw SabrProtocolException(
@@ -560,6 +563,15 @@ private class PersistentMintSession private constructor(
 
 private const val LOCAL_DOM_GOOGLE_API_KEY =
     "AIzaSyDyT5W0Jh49F30Pqqtyfdf7pDLFKLJoAnw"
+
+/**
+ * Keeps anti-bot blocks and network failures unwrapped so the error panel shows the matching
+ * hint/action or the network error instead of a reportable protocol error.
+ */
+private fun initializationError(cause: Throwable, message: String): Throwable = when {
+    cause is AntiBotException || cause.isNetworkRelated -> cause
+    else -> SabrProtocolException("$message: ${cause.message}", cause)
+}
 
 private fun jsonString(value: String): String {
     return buildString(value.length + 2) {
