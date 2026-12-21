@@ -67,6 +67,7 @@ class ErrorInfo private constructor(
 
     companion object {
         const val SERVICE_NONE = "none"
+        internal const val MAX_STACK_TRACES = 20
 
         private fun getStackTrace(throwable: Throwable): String {
             StringWriter().use { stringWriter ->
@@ -80,7 +81,7 @@ class ErrorInfo private constructor(
         fun throwableToStringList(throwable: Throwable) = arrayOf(getStackTrace(throwable))
 
         fun throwableListToStringList(throwable: List<Throwable>) =
-            Array(min(throwable.size, 20)) { i -> getStackTrace(throwable[i]) }
+            Array(min(throwable.size, MAX_STACK_TRACES)) { i -> getStackTrace(throwable[i]) }
 
         private fun getServiceNameFromId(serviceId: Int) = NewPipe.getNameOfService(serviceId) +
                 if (serviceId != -1) {

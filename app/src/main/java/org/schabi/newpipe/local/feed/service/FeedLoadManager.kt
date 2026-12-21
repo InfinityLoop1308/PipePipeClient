@@ -14,6 +14,8 @@ import io.reactivex.rxjava3.schedulers.Schedulers
 import org.schabi.newpipe.R
 import org.schabi.newpipe.database.feed.model.FeedGroupEntity
 import org.schabi.newpipe.database.subscription.NotificationMode
+import org.schabi.newpipe.error.ErrorDisplayPolicy
+import org.schabi.newpipe.error.ErrorImpact
 import org.schabi.newpipe.error.ErrorInfo
 import org.schabi.newpipe.error.ErrorUtil
 import org.schabi.newpipe.error.UserAction
@@ -72,17 +74,21 @@ class FeedLoadManager(private val context: Context) {
         groupId: Long = FeedGroupEntity.GROUP_ALL_ID,
         ignoreOutdatedThreshold: Boolean = false,
     ): Single<List<FeedUpdateInfo>> = Single.defer {
-        val results = FeedResultsHolder()
+        val results = FeedResultsHolder(
+            collectWarnings = ErrorDisplayPolicy.shouldDisplay(context, ErrorImpact.WARNING)
+        )
         Single.defer { load(groupId, ignoreOutdatedThreshold, results) }
             .observeOn(AndroidSchedulers.mainThread())
             .doOnEvent { _, error ->
                 FeedEventManager.postEvent(FeedEventManager.Event.IdleEvent)
+                if (cancelSignal.get()) return@doOnEvent
+
                 val failures = if (error != null) listOf(error) else results.errorsIfAllFailed
-                if (!cancelSignal.get() && failures.isNotEmpty()) {
-                    ErrorUtil.createNotification(
-                        context, ErrorInfo(failures, UserAction.REQUESTED_FEED, "Loading feed")
-                    )
-                }
+                val issues = failures.ifEmpty { results.parsingWarnings }
+                if (issues.isEmpty()) return@doOnEvent
+
+                val report = ErrorInfo(issues, UserAction.REQUESTED_FEED, "Loading feed")
+                ErrorUtil.createNotification(context, if (failures.isEmpty()) report.asWarning() else report)
             }
     }
 
@@ -343,7 +349,7 @@ class FeedLoadManager(private val context: Context) {
 
                             // A clean empty feed is a success, as are usable streams with warnings.
                             if (info.errors.isEmpty() || info.streams.isNotEmpty()) {
-                                results.recordSuccess()
+                                results.recordSuccess(info)
                             } else {
                                 results.recordFailure(
                                     FeedLoadService.RequestException(
