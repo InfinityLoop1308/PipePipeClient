@@ -44,6 +44,8 @@ public class SponsorBlockCategoriesSettingsFragment extends BasePreferenceFragme
                     findPreference(getString(R.string.sponsor_block_category_preview_key));
             final SwitchPreference fillerCategoryPreference =
                     findPreference(getString(R.string.sponsor_block_category_filler_key));
+            final SwitchPreference hookCategoryPreference =
+                    findPreference(getString(R.string.sponsor_block_category_hook_key));
 
             sponsorCategoryPreference.setChecked(true);
             introCategoryPreference.setChecked(true);
@@ -54,6 +56,7 @@ public class SponsorBlockCategoriesSettingsFragment extends BasePreferenceFragme
             nonMusicCategoryPreference.setChecked(true);
             previewCategoryPreference.setChecked(true);
             fillerCategoryPreference.setChecked(true);
+            hookCategoryPreference.setChecked(true);
 
             return true;
         });
@@ -79,6 +82,8 @@ public class SponsorBlockCategoriesSettingsFragment extends BasePreferenceFragme
                     findPreference(getString(R.string.sponsor_block_category_preview_key));
             final SwitchPreference fillerCategoryPreference =
                     findPreference(getString(R.string.sponsor_block_category_filler_key));
+            final SwitchPreference hookCategoryPreference =
+                    findPreference(getString(R.string.sponsor_block_category_hook_key));
 
             sponsorCategoryPreference.setChecked(false);
             introCategoryPreference.setChecked(false);
@@ -89,6 +94,7 @@ public class SponsorBlockCategoriesSettingsFragment extends BasePreferenceFragme
             nonMusicCategoryPreference.setChecked(false);
             previewCategoryPreference.setChecked(false);
             fillerCategoryPreference.setChecked(false);
+            hookCategoryPreference.setChecked(false);
 
             return true;
         });
@@ -131,6 +137,9 @@ public class SponsorBlockCategoriesSettingsFragment extends BasePreferenceFragme
                         setColorPreference(editor,
                                 R.string.sponsor_block_category_filler_color_key,
                                 R.color.filler_segment);
+                        setColorPreference(editor,
+                                R.string.sponsor_block_category_hook_color_key,
+                                R.color.hook_segment);
                         setColorPreference(editor,
                                 R.string.sponsor_block_category_pending_color_key,
                                 R.color.pending_segment);

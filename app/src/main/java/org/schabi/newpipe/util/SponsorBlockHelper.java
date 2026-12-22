@@ -108,6 +108,12 @@ public final class SponsorBlockHelper {
                 return colorStr == null
                         ? context.getResources().getColor(R.color.filler_segment)
                         : Color.parseColor(colorStr);
+            case HOOK:
+                key = context.getString(R.string.sponsor_block_category_hook_color_key);
+                colorStr = prefs.getString(key, null);
+                return colorStr == null
+                        ? context.getResources().getColor(R.color.hook_segment)
+                        : Color.parseColor(colorStr);
             case PENDING:
                 key = context.getString(R.string.sponsor_block_category_pending_color_key);
                 colorStr = prefs.getString(key, null);
@@ -174,6 +180,8 @@ public final class SponsorBlockHelper {
                 return context.getString(R.string.sponsor_block_category_preview);
             case FILLER:
                 return context.getString(R.string.sponsor_block_category_filler);
+            case HOOK:
+                return context.getString(R.string.sponsor_block_category_hook);
             case PENDING:
                 return context.getString(R.string.sponsor_block_category_pending);
             default:
@@ -202,6 +210,8 @@ public final class SponsorBlockHelper {
                 return context.getString(R.string.sponsor_block_skip_preview_toast);
             case FILLER:
                 return context.getString(R.string.sponsor_block_skip_filler_toast);
+            case HOOK:
+                return context.getString(R.string.sponsor_block_skip_hook_toast);
             case PENDING:
                 return context.getString(R.string.sponsor_block_skip_pending_toast);
             default:
@@ -362,6 +372,11 @@ public final class SponsorBlockHelper {
             case FILLER:
                 key = prefs.getString(
                         context.getString(R.string.sponsor_block_category_filler_mode_key),
+                        defaultValue);
+                break;
+            case HOOK:
+                key = prefs.getString(
+                        context.getString(R.string.sponsor_block_category_hook_mode_key),
                         defaultValue);
                 break;
             default:

@@ -1915,4 +1915,7 @@
     <string name="feed_check_livestreams_key" translatable="false">feed_check_livestreams</string>
     <string name="show_error_warnings_key" translatable="false">show_error_warnings</string>
     <string name="report_all_panel_errors_key" translatable="false">report_all_panel_errors</string>
+    <string name="sponsor_block_category_hook_key" translatable="false">sponsor_block_category_hook</string>
+    <string name="sponsor_block_category_hook_mode_key" translatable="false">sponsor_block_category_hook_mode</string>
+    <string name="sponsor_block_category_hook_color_key" translatable="false">sponsor_block_category_hook_color</string>
 </resources>

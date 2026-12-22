@@ -1272,4 +1272,7 @@
 <string name="player_surface_failure">視訊輸出畫面已無法使用。</string>
 <string name="player_renderer_failure">無法解碼或轉譯媒體。</string>
 <string name="player_live_window_failure">無法跟上直播串流。</string>
+<string name="sponsor_block_category_hook">引子/問候</string>
+<string name="sponsor_block_skip_hook_toast">已跳過引子/問候</string>
+<string name="settings_category_sponsor_block_category_hook_summary">為後續內容鋪設懸念的引子，以及不含新資訊的開場問候或結尾道別。</string>
 </resources>

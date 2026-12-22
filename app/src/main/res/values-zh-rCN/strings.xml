@@ -1318,4 +1318,7 @@
 <string name="player_surface_failure">视频输出画面已不可用。</string>
 <string name="player_renderer_failure">无法解码或渲染媒体。</string>
 <string name="player_live_window_failure">无法跟上直播流。</string>
+<string name="sponsor_block_category_hook">引子/问候</string>
+<string name="sponsor_block_skip_hook_toast">已跳过引子/问候</string>
+<string name="settings_category_sponsor_block_category_hook_summary">为后续内容设置悬念的引子，以及不包含新信息的开场问候或结尾道别。</string>
 </resources>

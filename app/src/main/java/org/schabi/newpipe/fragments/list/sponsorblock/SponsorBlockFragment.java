@@ -373,7 +373,9 @@ public class SponsorBlockFragment
                 SponsorBlockHelper.convertCategoryToFriendlyName(
                         context, SponsorBlockCategory.PREVIEW),
                 SponsorBlockHelper.convertCategoryToFriendlyName(
-                        context, SponsorBlockCategory.FILLER)
+                        context, SponsorBlockCategory.FILLER),
+                SponsorBlockHelper.convertCategoryToFriendlyName(
+                        context, SponsorBlockCategory.HOOK)
         }, (dialog, which) -> {
             final SponsorBlockCategory category = SponsorBlockCategory.values()[which];
             final SponsorBlockAction action = category == SponsorBlockCategory.HIGHLIGHT

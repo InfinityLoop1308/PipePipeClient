@@ -1329,4 +1329,7 @@ Only add repositories you trust.</string>
 <string name="player_live_window_failure">Could not catch up to the live stream.</string>
 <string name="settings_category_errors_title">Errors</string>
 <string name="report_all_panel_errors">Allow reporting all errors from the error panel</string>
+<string name="sponsor_block_category_hook">Hook/Greetings</string>
+<string name="sponsor_block_skip_hook_toast">Skipped hook/greetings</string>
+<string name="settings_category_sponsor_block_category_hook_summary">Teasers for upcoming scenes, opening greetings, or goodbyes that add no new information.</string>
 </resources>
