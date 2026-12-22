@@ -448,6 +448,7 @@
         <item>@string/popup_player</item>
         <item>@string/download</item>
         <item>@string/add_to_playlist</item>
+        <item>@string/enqueue_stream</item>
         <item>@string/always_ask_open_action</item>
     </string-array>
     <string-array name="preferred_open_action_values_list">
@@ -457,6 +458,7 @@
         <item>@string/popup_player_key</item>
         <item>@string/download_key</item>
         <item>@string/add_to_playlist_key</item>
+        <item>@string/enqueue_key</item>
         <item>@string/always_ask_open_action_key</item>
     </string-array>
 
@@ -1918,4 +1920,5 @@
     <string name="sponsor_block_category_hook_key" translatable="false">sponsor_block_category_hook</string>
     <string name="sponsor_block_category_hook_mode_key" translatable="false">sponsor_block_category_hook_mode</string>
     <string name="sponsor_block_category_hook_color_key" translatable="false">sponsor_block_category_hook_color</string>
+    <string name="enqueue_key" translatable="false">enqueue</string>
 </resources>
