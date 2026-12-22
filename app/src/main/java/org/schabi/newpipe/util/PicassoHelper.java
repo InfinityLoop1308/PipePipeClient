@@ -31,6 +31,7 @@ import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
+import okhttp3.ResponseBody;
 
 public final class PicassoHelper {
     public static final String PLAYER_THUMBNAIL_TAG = "PICASSO_PLAYER_THUMBNAIL_TAG";
@@ -228,6 +229,20 @@ public final class PicassoHelper {
         final RequestCreator requestCreator = loadImageDefault(url, R.drawable.dummy_thumbnail)
                 .transform(transformation);
         return shouldSetTag ? requestCreator.tag(PLAYER_THUMBNAIL_TAG) : requestCreator;
+    }
+
+    /** Fetch the encoded image with the same cache and service headers as Picasso. */
+    static ResponseBody openImage(final String url) throws IOException {
+        if (!shouldLoadImages || isBlank(url)) {
+            throw new IOException("Image loading disabled or URL missing");
+        }
+        final Request request = new Request.Builder().url(url).build();
+        final Response response = picassoDownloaderClient.newCall(request).execute();
+        if (!response.isSuccessful()) {
+            response.close();
+            throw new IOException("Image request failed: HTTP " + response.code());
+        }
+        return response.body();
     }
 
     public static RequestCreator loadOrigin(final String url) {

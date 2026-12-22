@@ -3,10 +3,12 @@ package org.schabi.newpipe.util
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.ImageDecoder
+import android.graphics.drawable.Animatable
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -17,6 +19,7 @@ import android.view.animation.AccelerateInterpolator
 import android.view.animation.AlphaAnimation
 import android.view.animation.Animation
 import android.view.animation.DecelerateInterpolator
+import android.webkit.MimeTypeMap
 import android.webkit.URLUtil
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -25,20 +28,24 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
-import com.squareup.picasso.Picasso
-import com.squareup.picasso.Target
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.schabi.newpipe.R
 import org.schabi.newpipe.databinding.ActivityImageViewerBinding
 import org.schabi.newpipe.databinding.ItemImageViewerBinding
 import org.schabi.newpipe.extractor.Image
 import org.schabi.newpipe.util.external_communication.ShareUtils
 import java.io.IOException
+import java.nio.ByteBuffer
 
 
 class ImageViewerActivity : AppCompatActivity() {
@@ -62,7 +69,8 @@ class ImageViewerActivity : AppCompatActivity() {
     private lateinit var binding: ActivityImageViewerBinding
 
     private var urls: List<String> = emptyList()
-    private var current = -1
+    private val selectedPage = MutableStateFlow(-1)
+    private val current get() = selectedPage.value
 
     private lateinit var fadeOutAnim: Animation
     private lateinit var fadeInAnim: Animation
@@ -75,7 +83,8 @@ class ImageViewerActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         urls = intent.getStringArrayListExtra(KEY_IMAGE_URLS).orEmpty().map { it.replace("http://", "https://") }
-        current = intent.getIntExtra(KEY_SELECTED, urls.lastIndex)
+        selectedPage.value = savedInstanceState?.getInt(KEY_SELECTED)
+            ?: intent.getIntExtra(KEY_SELECTED, urls.lastIndex)
 
 
         fadeInAnim = AlphaAnimation(0F, 1F).apply {
@@ -135,53 +144,75 @@ class ImageViewerActivity : AppCompatActivity() {
         }
     }
 
-    class ImageAdapter(private val urls: List<String>) : RecyclerView.Adapter<ImageAdapter.ViewHolder>() {
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(KEY_SELECTED, current)
+    }
 
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
-            ViewHolder(ItemImageViewerBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+    private inner class ImageAdapter : RecyclerView.Adapter<ImageHolder>() {
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+            ImageHolder(ItemImageViewerBinding.inflate(layoutInflater, parent, false))
 
-        override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-            holder.onBind(position, urls)
+        override fun onBindViewHolder(holder: ImageHolder, position: Int) = holder.bind(position)
+
+        override fun onViewRecycled(holder: ImageHolder) = holder.clear()
+
+        override fun getItemCount() = urls.size
+    }
+
+    private inner class ImageHolder(private val views: ItemImageViewerBinding) :
+        RecyclerView.ViewHolder(views.root) {
+        private var loadJob: Job? = null
+
+        fun clear() {
+            loadJob?.cancel()
+            views.photoView.setImageDrawable(null)
+            views.loadTip.setOnClickListener(null)
         }
 
-        override fun getItemCount(): Int = urls.size
+        fun bind(position: Int) {
+            clear()
+            views.photoView.visibility = View.INVISIBLE
+            views.loadProgress.visibility = View.VISIBLE
+            views.loadText.visibility = View.GONE
+            views.loadTip.visibility = View.VISIBLE
 
-        class ViewHolder(val binding: ItemImageViewerBinding) : RecyclerView.ViewHolder(binding.root) {
+            loadJob = lifecycleScope.launch {
+                val image = try {
+                    withContext(Dispatchers.IO) { decodeImage(urls[position]) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.e("ImageViewer", "Failed to load image", e)
+                    views.loadProgress.visibility = View.GONE
+                    views.loadText.visibility = View.VISIBLE
+                    views.loadTip.setOnClickListener { bind(position) }
+                    return@launch
+                }
+                views.loadTip.visibility = View.GONE
+                views.photoView.setImageDrawable(image)
+                views.photoView.visibility = View.VISIBLE
 
-            fun onBind(position: Int, urls: List<String>) {
-                val context = itemView.context
-                val url = urls[position]
-                loadImages(context, url)
-            }
-
-            private fun loadImages(context: Context, url: String) {
-                PicassoHelper.loadBanner(url).into(object : Target {
-                    override fun onBitmapLoaded(bitmap: Bitmap?, from: Picasso.LoadedFrom?) {
-                        binding.photoView.visibility = View.VISIBLE
-                        binding.loadProgress.visibility = View.GONE
-                        binding.photoView.setImageBitmap(bitmap)
-                        binding.loadTip.visibility = View.GONE
-                    }
-
-                    override fun onBitmapFailed(e: Exception?, errorDrawable: Drawable?) {
-                        binding.photoView.visibility = View.INVISIBLE
-                        binding.loadProgress.visibility = View.GONE
-                        binding.loadText.visibility = View.VISIBLE
-                        binding.loadTip.setOnClickListener {
-                            loadImages(context, url) // retry
+                // ViewPager keeps adjacent pages attached. Animate only the visible page.
+                if (image is Animatable) {
+                    repeatOnLifecycle(Lifecycle.State.STARTED) {
+                        try {
+                            selectedPage.collect { if (it == position) image.start() else image.stop() }
+                        } finally {
+                            image.stop()
                         }
                     }
-
-                    override fun onPrepareLoad(placeHolderDrawable: Drawable?) {
-                        binding.photoView.visibility = View.INVISIBLE
-                        binding.loadProgress.visibility = View.VISIBLE
-                        binding.loadText.visibility = View.GONE
-                        binding.loadTip.visibility = View.VISIBLE
-                        binding.loadTip.setOnClickListener(null)
-                    }
-
-                })
+                }
             }
+        }
+    }
+
+    private fun decodeImage(url: String): Drawable = PicassoHelper.openImage(url).use { body ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            // YouTube serves GIF comments as animated WebP. Decode the content, not the suffix.
+            ImageDecoder.decodeDrawable(ImageDecoder.createSource(ByteBuffer.wrap(body.bytes())))
+        } else {
+            Drawable.createFromStream(body.byteStream(), null) ?: throw IOException("Invalid image")
         }
     }
 
@@ -229,13 +260,13 @@ class ImageViewerActivity : AppCompatActivity() {
     }
 
     private fun setupViewPager() {
-        binding.viewPager.adapter = ImageAdapter(urls)
+        binding.viewPager.adapter = ImageAdapter()
 
         binding.viewPager.offscreenPageLimit = 1 // Keep one page on each side loaded
         binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
-                current = position
+                selectedPage.value = position
                 updateCountIndicator(position)
             }
         })
@@ -250,11 +281,14 @@ class ImageViewerActivity : AppCompatActivity() {
     //region Save
     private fun downloadAndSaveCurrent() {
         val url = urls[current]
-        val fileName = URLUtil.guessFileName(url, "", "image/*").substringBeforeLast("@")
+        val name = Uri.parse(url).lastPathSegment.orEmpty().substringBeforeLast("@")
+        val mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(
+            name.substringAfterLast('.', "").lowercase()
+        )?.takeIf { it.startsWith("image/") } ?: "image/*"
         val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
-            putExtra(Intent.EXTRA_TITLE, fileName)
-            type = "image/*"
+            putExtra(Intent.EXTRA_TITLE, URLUtil.guessFileName(url, null, mimeType).substringBeforeLast("@"))
+            type = mimeType
         }
         saveImage.launch(intent)
     }
@@ -262,42 +296,29 @@ class ImageViewerActivity : AppCompatActivity() {
     private val saveImage =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK) {
-                result.data?.let {
-                    saveImage(it.data!!, current)
-                }
+                result.data?.data?.let { saveImage(it, urls[current]) }
             }
         }
 
-    private fun saveImage(uri: Uri, position: Int) {
-        lifecycleScope.launch(SupervisorJob()) {
-            PicassoHelper.loadOrigin(urls[position]).into(object : Target {
-                override fun onBitmapLoaded(bitmap: Bitmap?, from: Picasso.LoadedFrom?) {
-                    if (bitmap == null) return
-                    try {
-                        contentResolver.openOutputStream(uri)?.buffered(4096)?.use { stream ->
-                            bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream)
-                        }
-                        toast(R.string.success)
-                    } catch (e: IOException) {
-                        Log.e(javaClass.simpleName, "Failed to save", e)
-                        toast(R.string.download_failed)
+    private fun saveImage(uri: Uri, url: String) {
+        lifecycleScope.launch {
+            val message = try {
+                withContext(Dispatchers.IO) {
+                    // Preserve animation, transparency and the original format.
+                    PicassoHelper.openImage(url).use { body ->
+                        val output = contentResolver.openOutputStream(uri)
+                            ?: throw IOException("Cannot open destination")
+                        output.use { body.byteStream().copyTo(it) }
                     }
                 }
-
-                override fun onBitmapFailed(e: Exception?, errorDrawable: Drawable?) {
-                    Log.e(javaClass.simpleName, "Failed to load", e)
-                    toast(R.string.download_failed)
-                }
-
-                private fun toast(res: Int) {
-                    launch(Dispatchers.Main) {
-                        Toast.makeText(this@ImageViewerActivity, res, Toast.LENGTH_SHORT).show()
-                    }
-                }
-
-                override fun onPrepareLoad(placeHolderDrawable: Drawable?) {}
-
-            })
+                R.string.success
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("ImageViewer", "Failed to save image", e)
+                R.string.download_failed
+            }
+            Toast.makeText(this@ImageViewerActivity, message, Toast.LENGTH_SHORT).show()
         }
     }
 
