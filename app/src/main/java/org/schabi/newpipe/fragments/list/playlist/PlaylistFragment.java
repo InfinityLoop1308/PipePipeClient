@@ -140,10 +140,40 @@ public class PlaylistFragment extends BaseListInfoFragment<StreamInfoItem, Playl
         return headerBinding::getRoot;
     }
 
+    @Nullable
+    private org.schabi.newpipe.util.translate.TranslateBinder.SingleTargetController
+            playlistTitleTranslateController;
+
     @Override
     protected void initViews(final View rootView, final Bundle savedInstanceState) {
         super.initViews(rootView, savedInstanceState);
+        rootView.setTag(
+                R.id.translate_scope,
+                org.schabi.newpipe.util.translate.TranslateSession.playlistScope(url));
         infoListAdapter.setUseMiniVariant(true);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull final View view, @Nullable final Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        org.schabi.newpipe.util.translate.TranslateSession.scopeVersion.observe(
+                getViewLifecycleOwner(), v -> {
+                    if (getContext() == null) {
+                        return;
+                    }
+                    final var config = org.schabi.newpipe.util.translate.TranslateSettings
+                            .read(requireContext());
+                    final String scopeKey = org.schabi.newpipe.util.translate.TranslateSession
+                            .playlistScope(url);
+                    final boolean active = org.schabi.newpipe.util.translate.TranslateSession
+                            .isScopeActive(scopeKey, config);
+                    if (playlistTitleTranslateController != null) {
+                        playlistTitleTranslateController.setAutoTranslate(active);
+                    }
+                    if (infoListAdapter != null) {
+                        infoListAdapter.notifyDataSetChanged();
+                    }
+                });
     }
 
     private PlayQueue getPlayQueueStartingAt(final StreamInfoItem infoItem) {
@@ -181,6 +211,25 @@ public class PlaylistFragment extends BaseListInfoFragment<StreamInfoItem, Playl
 
         playlistBookmarkButton = menu.findItem(R.id.menu_item_bookmark);
         updateBookmarkButtons();
+        updatePlaylistTranslateMenuItem(menu.findItem(R.id.action_translate_playlist));
+    }
+
+    @Override
+    public void onPrepareOptionsMenu(@NonNull final Menu menu) {
+        super.onPrepareOptionsMenu(menu);
+        updatePlaylistTranslateMenuItem(menu.findItem(R.id.action_translate_playlist));
+    }
+
+    private void updatePlaylistTranslateMenuItem(@Nullable final MenuItem item) {
+        if (item == null || getContext() == null) {
+            return;
+        }
+        final var config = org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext());
+        final String scopeKey = org.schabi.newpipe.util.translate.TranslateSession.playlistScope(url);
+        final boolean active = org.schabi.newpipe.util.translate.TranslateSession
+                .isScopeActive(scopeKey, config);
+        org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+                item, requireContext(), active);
     }
 
     @Override
@@ -238,7 +287,23 @@ public class PlaylistFragment extends BaseListInfoFragment<StreamInfoItem, Playl
 
     @Override
     public boolean onOptionsItemSelected(final MenuItem item) {
-        if (item.getItemId() == R.id.action_settings) {
+        if (item.getItemId() == R.id.action_translate_playlist) {
+            final String scopeKey = org.schabi.newpipe.util.translate.TranslateSession.playlistScope(url);
+            if (scopeKey != null) {
+                final var config = org.schabi.newpipe.util.translate.TranslateSettings
+                        .read(requireContext());
+                final boolean active = org.schabi.newpipe.util.translate.TranslateSession
+                        .toggleScope(scopeKey, config);
+                org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+                        item, requireContext(), active);
+                android.widget.Toast.makeText(
+                        requireContext(),
+                        active ? R.string.translate_playlist_on_toast : R.string.translate_playlist_off_toast,
+                        android.widget.Toast.LENGTH_SHORT
+                ).show();
+            }
+            return true;
+        } else if (item.getItemId() == R.id.action_settings) {
             NavigationHelper.openSettings(requireContext());
         } else if (item.getItemId() == R.id.action_search_local) {
             openLocalFilter();
@@ -497,13 +562,23 @@ public class PlaylistFragment extends BaseListInfoFragment<StreamInfoItem, Playl
         super.setTitle(title);
         if (headerBinding != null) {
             headerBinding.playlistTitleView.setText(title);
-            new org.schabi.newpipe.util.translate.TranslateBinder.SingleTargetController(
-                    headerBinding.playlistTranslateButton,
-                    org.schabi.newpipe.util.translate.TranslateSurface.HEADERS,
-                    () -> title,
-                    translated -> headerBinding.playlistTitleView.setText(translated),
-                    () -> headerBinding.playlistTitleView.setText(title)
-            );
+            playlistTitleTranslateController =
+                    new org.schabi.newpipe.util.translate.TranslateBinder.SingleTargetController(
+                            headerBinding.playlistTranslateButton,
+                            org.schabi.newpipe.util.translate.TranslateSurface.HEADERS,
+                            () -> title,
+                            translated -> headerBinding.playlistTitleView.setText(translated),
+                            () -> headerBinding.playlistTitleView.setText(title)
+                    );
+            if (getContext() != null) {
+                final var config = org.schabi.newpipe.util.translate.TranslateSettings
+                        .read(requireContext());
+                final String scopeKey = org.schabi.newpipe.util.translate.TranslateSession
+                        .playlistScope(url);
+                playlistTitleTranslateController.setAutoTranslate(
+                        org.schabi.newpipe.util.translate.TranslateSession
+                                .isScopeActive(scopeKey, config));
+            }
         }
     }
 

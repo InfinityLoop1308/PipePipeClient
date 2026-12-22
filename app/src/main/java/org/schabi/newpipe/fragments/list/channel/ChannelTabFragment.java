@@ -114,6 +114,17 @@ public class ChannelTabFragment extends BaseListInfoFragment<InfoItem, ChannelTa
     }
 
     @Override
+    public void onViewCreated(@NonNull final View view, @Nullable final Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        org.schabi.newpipe.util.translate.TranslateSession.scopeVersion.observe(
+                getViewLifecycleOwner(), v -> {
+                    if (infoListAdapter != null) {
+                        infoListAdapter.notifyDataSetChanged();
+                    }
+                });
+    }
+
+    @Override
     protected Single<ChannelTabInfo> loadResult(final boolean forceLoad) {
         if (tabHandler == null) {
             return Single.error(new IllegalStateException(

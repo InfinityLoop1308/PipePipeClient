@@ -48,6 +48,9 @@ public class DescriptionFragment extends StateSaverFragment {
     StreamInfo streamInfo = null;
     final CompositeDisposable descriptionDisposables = new CompositeDisposable();
     FragmentDescriptionBinding binding;
+    @Nullable
+    private org.schabi.newpipe.util.translate.TranslateBinder.SingleTargetController
+            descriptionTranslateController;
 
     public DescriptionFragment() {
     }
@@ -86,6 +89,22 @@ public class DescriptionFragment extends StateSaverFragment {
     }
 
     @Override
+    public void onViewCreated(@NonNull final View view, @Nullable final Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        org.schabi.newpipe.util.translate.TranslateSession.scopeVersion.observe(
+                getViewLifecycleOwner(), v -> {
+                    if (descriptionTranslateController == null || getContext() == null) {
+                        return;
+                    }
+                    final var config = org.schabi.newpipe.util.translate.TranslateSettings
+                            .read(requireContext());
+                    final boolean active = org.schabi.newpipe.util.translate.TranslateSession
+                            .isGlobalTranslateActive(config);
+                    descriptionTranslateController.setAutoTranslate(active);
+                });
+    }
+
+    @Override
     public void onDestroy() {
         descriptionDisposables.clear();
         super.onDestroy();
@@ -115,17 +134,18 @@ public class DescriptionFragment extends StateSaverFragment {
         // start with disabled state. This also loads description content (!)
         disableDescriptionSelection();
 
-        new org.schabi.newpipe.util.translate.TranslateBinder.SingleTargetController(
-                binding.detailTranslateDescriptionButton,
-                org.schabi.newpipe.util.translate.TranslateSurface.DESCRIPTION,
-                () -> getPlainDescriptionText(description),
-                translated -> {
-                    binding.detailDescriptionView.setText(translated);
-                    TextLinkifier.createLinksFromPlainText(binding.detailDescriptionView,
-                            translated, streamInfo, descriptionDisposables);
-                },
-                this::loadDescriptionContent
-        );
+        descriptionTranslateController =
+                new org.schabi.newpipe.util.translate.TranslateBinder.SingleTargetController(
+                        binding.detailTranslateDescriptionButton,
+                        org.schabi.newpipe.util.translate.TranslateSurface.DESCRIPTION,
+                        () -> getPlainDescriptionText(description),
+                        translated -> {
+                            binding.detailDescriptionView.setText(translated);
+                            TextLinkifier.createLinksFromPlainText(binding.detailDescriptionView,
+                                    translated, streamInfo, descriptionDisposables);
+                        },
+                        this::loadDescriptionContent
+                );
 
         binding.detailSelectDescriptionButton.setOnClickListener(v -> {
             if (binding.detailDescriptionNoteView.getVisibility() == View.VISIBLE) {

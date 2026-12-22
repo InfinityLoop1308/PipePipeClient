@@ -3,12 +3,11 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-        android:id="@+id/action_translate_feed"
-        android:checkable="true"
+        android:id="@+id/action_translate_kiosk"
         android:icon="@drawable/ic_translate"
         android:orderInCategory="2"
-        android:title="@string/translate_feed_action"
-        app:showAsAction="ifRoom" />
+        android:title="@string/translate_all_off"
+        app:showAsAction="never" />
 
     <item
         android:id="@+id/action_search_local"

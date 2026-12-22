@@ -4,11 +4,10 @@
 
     <item
         android:id="@+id/action_translate_feed"
-        android:checkable="true"
         android:icon="@drawable/ic_translate"
         android:orderInCategory="0"
-        android:title="@string/translate_feed_action"
-        app:showAsAction="ifRoom" />
+        android:title="@string/translate_all_off"
+        app:showAsAction="always" />
 
     <item
         android:id="@+id/action_search"

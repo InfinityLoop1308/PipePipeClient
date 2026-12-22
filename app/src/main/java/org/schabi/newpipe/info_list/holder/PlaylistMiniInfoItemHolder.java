@@ -47,6 +47,10 @@ public class PlaylistMiniInfoItemHolder extends InfoItemHolder {
         itemUploaderView.setText(item.getUploaderName());
 
         PicassoHelper.loadPlaylistThumbnail(item.getThumbnailUrl()).into(itemThumbnailView);
+        org.schabi.newpipe.util.translate.TranslateBinder.bindStreamItem(
+                itemView.findViewById(R.id.itemTranslateButton),
+                itemTitleView,
+                item.getName());
 
         itemView.setOnClickListener(view -> {
             if (itemBuilder.getOnPlaylistSelectedListener() != null) {

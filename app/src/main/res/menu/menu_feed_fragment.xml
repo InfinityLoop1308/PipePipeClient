@@ -5,9 +5,8 @@
     <item
             android:orderInCategory="2"
             android:id="@+id/action_translate_feed"
-            android:checkable="true"
             android:icon="@drawable/ic_translate"
-            android:title="@string/translate_feed_action"
+            android:title="@string/translate_all_off"
             app:showAsAction="always" />
 
     <item

@@ -60,6 +60,17 @@ public class RelatedItemsFragment extends BaseListInfoFragment<InfoItem, Related
     }
 
     @Override
+    public void onViewCreated(@NonNull final View view, @Nullable final Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        org.schabi.newpipe.util.translate.TranslateSession.scopeVersion.observe(
+                getViewLifecycleOwner(), v -> {
+                    if (infoListAdapter != null) {
+                        infoListAdapter.notifyDataSetChanged();
+                    }
+                });
+    }
+
+    @Override
     public void onDestroyView() {
         headerBinding = null;
         super.onDestroyView();

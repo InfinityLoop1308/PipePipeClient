@@ -4,6 +4,13 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <item
+        android:id="@+id/action_translate_playlist"
+        android:icon="@drawable/ic_translate"
+        android:orderInCategory="1"
+        android:title="@string/translate_playlist_action"
+        app:showAsAction="always" />
+
+    <item
         android:id="@+id/action_search_local"
         android:icon="@drawable/ic_filter_alt"
         android:orderInCategory="3"

@@ -245,6 +245,10 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
             selectionToolbar?.update(controller)
             applySelectionToItems()
         }
+
+        org.schabi.newpipe.util.translate.TranslateSession.scopeVersion.observe(viewLifecycleOwner) {
+            groupAdapter.notifyDataSetChanged()
+        }
     }
 
     override fun onPause() {
@@ -432,7 +436,18 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
         org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
             menu.findItem(R.id.action_translate_feed),
             requireContext(),
-            org.schabi.newpipe.util.translate.TranslateSession.isFeedTranslateActive(
+            org.schabi.newpipe.util.translate.TranslateSession.isGlobalTranslateActive(
+                org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext())
+            )
+        )
+    }
+
+    override fun onPrepareOptionsMenu(menu: Menu) {
+        super.onPrepareOptionsMenu(menu)
+        org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+            menu.findItem(R.id.action_translate_feed),
+            requireContext(),
+            org.schabi.newpipe.util.translate.TranslateSession.isGlobalTranslateActive(
                 org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext())
             )
         )
@@ -440,10 +455,16 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId == R.id.action_translate_feed) {
-            val active = org.schabi.newpipe.util.translate.TranslateSession.toggleFeedTranslate()
+            val active = org.schabi.newpipe.util.translate.TranslateSession.toggleGlobalTranslateAll()
             org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
                 item, requireContext(), active
             )
+            activity?.invalidateOptionsMenu()
+            android.widget.Toast.makeText(
+                requireContext(),
+                if (active) R.string.translate_global_on_toast else R.string.translate_global_off_toast,
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
             groupAdapter.notifyDataSetChanged()
             return true
         } else if (item.itemId == R.id.action_multi_select) {

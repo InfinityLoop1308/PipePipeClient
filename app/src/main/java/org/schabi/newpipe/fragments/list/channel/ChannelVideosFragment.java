@@ -711,17 +711,50 @@ public class ChannelVideosFragment extends BaseListInfoFragment<StreamInfoItem, 
     // Utils
     //////////////////////////////////////////////////////////////////////////*/
 
+    @Nullable
+    private org.schabi.newpipe.util.translate.TranslateBinder.SingleTargetController
+            channelTitleTranslateController;
+
+    @Override
+    public void onViewCreated(@NonNull final View view, @Nullable final Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        org.schabi.newpipe.util.translate.TranslateSession.scopeVersion.observe(
+                getViewLifecycleOwner(), v -> {
+                    if (getContext() == null) {
+                        return;
+                    }
+                    final var config = org.schabi.newpipe.util.translate.TranslateSettings
+                            .read(requireContext());
+                    final boolean active = org.schabi.newpipe.util.translate.TranslateSession
+                            .isViewAutoTranslate(view, config);
+                    if (channelTitleTranslateController != null) {
+                        channelTitleTranslateController.setAutoTranslate(active);
+                    }
+                    if (infoListAdapter != null) {
+                        infoListAdapter.notifyDataSetChanged();
+                    }
+                });
+    }
+
     @Override
     public void setTitle(final String title) {
         super.setTitle(title);
         headerBinding.channelTitleView.setText(title);
-        new org.schabi.newpipe.util.translate.TranslateBinder.SingleTargetController(
-                headerBinding.channelTranslateButton,
-                org.schabi.newpipe.util.translate.TranslateSurface.HEADERS,
-                () -> title,
-                translated -> headerBinding.channelTitleView.setText(translated),
-                () -> headerBinding.channelTitleView.setText(title)
-        );
+        channelTitleTranslateController =
+                new org.schabi.newpipe.util.translate.TranslateBinder.SingleTargetController(
+                        headerBinding.channelTranslateButton,
+                        org.schabi.newpipe.util.translate.TranslateSurface.HEADERS,
+                        () -> title,
+                        translated -> headerBinding.channelTitleView.setText(translated),
+                        () -> headerBinding.channelTitleView.setText(title)
+                );
+        if (getContext() != null && getView() != null) {
+            final var config = org.schabi.newpipe.util.translate.TranslateSettings
+                    .read(requireContext());
+            final boolean active = org.schabi.newpipe.util.translate.TranslateSession
+                    .isViewAutoTranslate(getView(), config);
+            channelTitleTranslateController.setAutoTranslate(active);
+        }
     }
 
     private void showAddToGroupDialog() {

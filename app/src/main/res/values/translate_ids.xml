@@ -6,4 +6,5 @@
     <item name="translate_state" type="id" />
     <item name="translate_original" type="id" />
     <item name="translate_chat_binding" type="id" />
+    <item name="translate_scope" type="id" />
 </resources>

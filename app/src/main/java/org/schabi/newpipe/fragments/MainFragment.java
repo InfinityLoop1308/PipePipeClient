@@ -163,7 +163,7 @@ public class MainFragment extends BaseFragment
         org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
                 menu.findItem(R.id.action_translate_feed),
                 activity,
-                org.schabi.newpipe.util.translate.TranslateSession.isFeedTranslateActive(config));
+                org.schabi.newpipe.util.translate.TranslateSession.isGlobalTranslateActive(config));
 
         final ActionBar supportActionBar = activity.getSupportActionBar();
         if (supportActionBar != null) {
@@ -172,13 +172,28 @@ public class MainFragment extends BaseFragment
     }
 
     @Override
+    public void onPrepareOptionsMenu(@NonNull final Menu menu) {
+        super.onPrepareOptionsMenu(menu);
+        final var config = org.schabi.newpipe.util.translate.TranslateSettings.read(activity);
+        org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+                menu.findItem(R.id.action_translate_feed),
+                activity,
+                org.schabi.newpipe.util.translate.TranslateSession.isGlobalTranslateActive(config));
+    }
+
+    @Override
     public boolean onOptionsItemSelected(final MenuItem item) {
         if (item.getItemId() == R.id.action_translate_feed) {
             final boolean active = org.schabi.newpipe.util.translate.TranslateSession
-                    .toggleFeedTranslate();
+                    .toggleGlobalTranslateAll();
             org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
                     item, activity, active);
             activity.invalidateOptionsMenu();
+            android.widget.Toast.makeText(
+                    activity,
+                    active ? R.string.translate_global_on_toast : R.string.translate_global_off_toast,
+                    android.widget.Toast.LENGTH_SHORT
+            ).show();
             for (final Fragment child : getChildFragmentManager().getFragments()) {
                 if (child.getView() != null) {
                     final androidx.recyclerview.widget.RecyclerView rv =

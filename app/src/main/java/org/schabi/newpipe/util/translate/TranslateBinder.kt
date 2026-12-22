@@ -56,13 +56,20 @@ object TranslateBinder {
     }
 
     @JvmStatic
-    fun updateButtonTint(button: ImageView, active: Boolean, loading: Boolean = false, forceLight: Boolean = false) {
-        val color = if (active) {
-            resolveActiveColor(button.context, forceLight)
+    fun updateButtonTint(
+        button: ImageView,
+        active: Boolean,
+        loading: Boolean = false,
+        forceLight: Boolean = false,
+    ) {
+        if (active) {
+            button.setImageResource(R.drawable.ic_translate_on)
+            ImageViewCompat.setImageTintList(button, null)
         } else {
-            resolveIdleColor(button.context, forceLight)
+            button.setImageResource(R.drawable.ic_translate)
+            val color = resolveIdleColor(button.context, forceLight)
+            ImageViewCompat.setImageTintList(button, ColorStateList.valueOf(color))
         }
-        ImageViewCompat.setImageTintList(button, ColorStateList.valueOf(color))
         button.alpha = when {
             loading -> ALPHA_LOADING
             active -> ALPHA_ACTIVE
@@ -78,17 +85,20 @@ object TranslateBinder {
         if (item == null) return
         val config = TranslateSettings.read(context)
         item.isVisible = config.enabled
-        item.isChecked = active
+        // Use explicit ON/OFF label + check badge icon instead of a blank checkbox square
         item.title = context.getString(
-            if (active) R.string.translate_show_original else R.string.translate_feed_action
+            if (active) R.string.translate_all_on else R.string.translate_all_off
         )
-        val icon = item.icon?.mutate() ?: return
-        val color = if (active) {
-            ThemeHelper.resolveColorFromAttr(context, android.R.attr.colorAccent)
+        val icon = ContextCompat.getDrawable(
+            context,
+            if (active) R.drawable.ic_translate_on else R.drawable.ic_translate
+        )?.mutate() ?: return
+        if (!active) {
+            icon.setTint(Color.WHITE)
+            icon.alpha = 210
         } else {
-            ThemeHelper.resolveColorFromAttr(context, androidx.appcompat.R.attr.colorControlNormal)
+            icon.alpha = 255
         }
-        icon.setTint(color)
         item.icon = icon
     }
 
@@ -148,7 +158,7 @@ object TranslateBinder {
             return
         }
 
-        val autoActive = TranslateSession.isFeedTranslateActive(config)
+        val autoActive = TranslateSession.isViewAutoTranslate(titleView, config)
         val cached = TranslateRepository.getCached(text, config)
         if (cached != null) {
             binding.translatedText = cached.translatedText
@@ -334,6 +344,7 @@ object TranslateBinder {
         }
 
         val autoActive = TranslateSession.isCommentsTranslateAll()
+            || TranslateSession.isViewAutoTranslate(contentView, config)
         if (autoActive && (!config.skipSameScript || TranslateApi.needsTranslation(plainText, config.targetLanguage))) {
             val cached = TranslateRepository.getCached(plainText, config)
             if (cached != null) {
@@ -605,6 +616,30 @@ object TranslateBinder {
             return displayed == translated || displayed == formatOutput(orig, translated, config.displayMode)
         }
 
+        fun setAutoTranslate(active: Boolean) {
+            val text = originalTextSupplier.get()
+            if (text.isNullOrBlank()) return
+            val config = TranslateSettings.read(button.context)
+            if (!config.enabled) return
+            if (active) {
+                if (showingTranslation && lastOriginal == text) {
+                    return
+                }
+                if (config.skipSameScript
+                    && !TranslateApi.needsTranslation(text, config.targetLanguage)
+                ) {
+                    return
+                }
+                translateInternal(forceTranslate = false)
+            } else if (showingTranslation) {
+                showingTranslation = false
+                job?.cancel()
+                job = null
+                restoreOriginal.run()
+                updateButtonTint(button, active = false)
+            }
+        }
+
         fun toggle() {
             if (showingTranslation) {
                 showingTranslation = false
@@ -616,6 +651,10 @@ object TranslateBinder {
         }
 
         private fun translateNow() {
+            translateInternal(forceTranslate = true)
+        }
+
+        private fun translateInternal(forceTranslate: Boolean) {
             val text = originalTextSupplier.get()
             if (text.isNullOrBlank()) return
             val config = TranslateSettings.read(button.context)
@@ -644,11 +683,13 @@ object TranslateBinder {
                     updateButtonTint(button, active = true, loading = false)
                 }.onFailure {
                     updateButtonTint(button, active = false, loading = false)
-                    Toast.makeText(
-                        button.context,
-                        R.string.translate_failed_toast,
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    if (forceTranslate) {
+                        Toast.makeText(
+                            button.context,
+                            R.string.translate_failed_toast,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
             }
         }

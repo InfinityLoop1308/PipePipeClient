@@ -126,6 +126,12 @@ public class CommentsFragment extends BaseListInfoFragment<CommentsInfoItem, Com
                     .observe(getViewLifecycleOwner(), active ->
                             org.schabi.newpipe.util.translate.TranslateBinder.updateButtonTint(
                                     translateAllBtn, Boolean.TRUE.equals(active), false, false));
+            org.schabi.newpipe.util.translate.TranslateSession.scopeVersion
+                    .observe(getViewLifecycleOwner(), v -> {
+                        if (infoListAdapter != null) {
+                            infoListAdapter.notifyDataSetChanged();
+                        }
+                    });
         }
     }
 

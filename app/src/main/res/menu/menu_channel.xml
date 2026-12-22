@@ -13,6 +13,13 @@
         tools:visible="true" />
 
     <item
+        android:id="@+id/action_translate_channel"
+        android:icon="@drawable/ic_translate"
+        android:orderInCategory="1"
+        android:title="@string/translate_channel_action"
+        app:showAsAction="always" />
+
+    <item
         android:id="@+id/menu_item_share"
         android:icon="@drawable/ic_share"
         android:orderInCategory="2"

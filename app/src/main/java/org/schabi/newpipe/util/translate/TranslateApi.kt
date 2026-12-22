@@ -43,9 +43,9 @@ object TranslateApi {
 
     private val httpClient by lazy {
         DownloaderImpl.getInstance().client.newBuilder()
-            .callTimeout(15, TimeUnit.SECONDS)
-            .connectTimeout(10, TimeUnit.SECONDS)
-            .readTimeout(15, TimeUnit.SECONDS)
+            .callTimeout(12, TimeUnit.SECONDS)
+            .connectTimeout(8, TimeUnit.SECONDS)
+            .readTimeout(12, TimeUnit.SECONDS)
             .build()
     }
 
@@ -140,6 +140,57 @@ object TranslateApi {
             if (detected == null) detected = part.detectedSourceLang
         }
         return TranslateResult(sb.toString(), detected)
+    }
+
+    /**
+     * Translates up to ~25 short strings in a single HTTP POST request via Google's
+     * dict-chrome-ex endpoint (repeated `q=` form params). Returns null if the response count
+     * does not match [texts], allowing the caller to safely fall back to single-item requests.
+     */
+    fun translateBatch(texts: List<String>, config: TranslateConfig): List<TranslateResult>? {
+        if (texts.isEmpty()) return emptyList()
+        if (config.provider != TranslateProvider.GOOGLE) return null
+        val tl = urlEncode(config.targetLanguage)
+        val url = "https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=$tl"
+        val formBody = buildString {
+            texts.forEachIndexed { index, text ->
+                if (index > 0) append('&')
+                append("q=")
+                append(urlEncode(text))
+            }
+        }
+        val request = Request.Builder()
+            .url(url)
+            .header("User-Agent", USER_AGENT)
+            .header("Accept", "application/json")
+            .post(formBody.toRequestBody(FORM_MEDIA_TYPE))
+            .build()
+
+        httpClient.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) {
+                throw IOException("Batch translate HTTP ${response.code}")
+            }
+            val raw = response.body?.string() ?: throw IOException("Empty batch response")
+            val root = JsonParser.array().from(raw)
+            if (root.size != texts.size) {
+                Log.d(TAG, "Batch size mismatch: expected ${texts.size}, got ${root.size}")
+                return null
+            }
+            val out = ArrayList<TranslateResult>(root.size)
+            for (entry in root) {
+                when (entry) {
+                    is JsonArray -> out.add(
+                        TranslateResult(
+                            translatedText = entry.getString(0).orEmpty(),
+                            detectedSourceLang = if (entry.size > 1) entry.getString(1) else null,
+                        )
+                    )
+                    is String -> out.add(TranslateResult(translatedText = entry))
+                    else -> return null
+                }
+            }
+            return out
+        }
     }
 
     private fun translateChunk(chunk: String, config: TranslateConfig): TranslateResult {

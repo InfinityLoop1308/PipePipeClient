@@ -37,6 +37,9 @@ public class ChannelInfoFragment extends StateSaverFragment {
 
     private final CompositeDisposable disposables = new CompositeDisposable();
     private FragmentChannelInfoBinding binding;
+    @Nullable
+    private org.schabi.newpipe.util.translate.TranslateBinder.SingleTargetController
+            bioTranslateController;
 
     public static ChannelInfoFragment getInstance(final ChannelInfo channelInfo) {
         final ChannelInfoFragment fragment = new ChannelInfoFragment();
@@ -76,6 +79,22 @@ public class ChannelInfoFragment extends StateSaverFragment {
     }
 
     @Override
+    public void onViewCreated(@NonNull final View view, @Nullable final Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        org.schabi.newpipe.util.translate.TranslateSession.scopeVersion.observe(
+                getViewLifecycleOwner(), v -> {
+                    if (bioTranslateController == null || binding == null || getContext() == null) {
+                        return;
+                    }
+                    final var config = org.schabi.newpipe.util.translate.TranslateSettings
+                            .read(requireContext());
+                    final boolean active = org.schabi.newpipe.util.translate.TranslateSession
+                            .isViewAutoTranslate(binding.getRoot(), config);
+                    bioTranslateController.setAutoTranslate(active);
+                });
+    }
+
+    @Override
     public void onDestroy() {
         super.onDestroy();
         disposables.clear();
@@ -91,15 +110,16 @@ public class ChannelInfoFragment extends StateSaverFragment {
         } else {
             TextLinkifier.createLinksFromPlainText(
                     binding.descriptionView, description, null, disposables);
-            new org.schabi.newpipe.util.translate.TranslateBinder.SingleTargetController(
-                    binding.channelTranslateDescriptionButton,
-                    org.schabi.newpipe.util.translate.TranslateSurface.DESCRIPTION,
-                    () -> description,
-                    translated -> TextLinkifier.createLinksFromPlainText(
-                            binding.descriptionView, translated, null, disposables),
-                    () -> TextLinkifier.createLinksFromPlainText(
-                            binding.descriptionView, description, null, disposables)
-            );
+            bioTranslateController =
+                    new org.schabi.newpipe.util.translate.TranslateBinder.SingleTargetController(
+                            binding.channelTranslateDescriptionButton,
+                            org.schabi.newpipe.util.translate.TranslateSurface.DESCRIPTION,
+                            () -> description,
+                            translated -> TextLinkifier.createLinksFromPlainText(
+                                    binding.descriptionView, translated, null, disposables),
+                            () -> TextLinkifier.createLinksFromPlainText(
+                                    binding.descriptionView, description, null, disposables)
+                    );
         }
     }
 

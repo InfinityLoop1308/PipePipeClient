@@ -133,6 +133,10 @@ public class ChannelFragment extends BaseStateFragment<ChannelInfo>
     protected void initViews(final View rootView, final Bundle savedInstanceState) {
         super.initViews(rootView, savedInstanceState);
 
+        binding.getRoot().setTag(
+                R.id.translate_scope,
+                org.schabi.newpipe.util.translate.TranslateSession.channelScope(url));
+
         tabAdapter = new TabAdapter(getChildFragmentManager());
         binding.viewPager.setAdapter(tabAdapter);
         binding.tabLayout.setupWithViewPager(binding.viewPager);
@@ -186,13 +190,48 @@ public class ChannelFragment extends BaseStateFragment<ChannelInfo>
         }
         menuNotifyButton = menu.findItem(R.id.menu_item_notify);
         menuSearchButton = menu.findItem(R.id.menu_item_search);
+        updateChannelTranslateMenuItem(menu.findItem(R.id.action_translate_channel));
         updateSearchButton();
         monitorSubscription();
     }
 
     @Override
+    public void onPrepareOptionsMenu(@NonNull final Menu menu) {
+        super.onPrepareOptionsMenu(menu);
+        updateChannelTranslateMenuItem(menu.findItem(R.id.action_translate_channel));
+    }
+
+    private void updateChannelTranslateMenuItem(@Nullable final MenuItem item) {
+        if (item == null || getContext() == null) {
+            return;
+        }
+        final var config = org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext());
+        final String scopeKey = org.schabi.newpipe.util.translate.TranslateSession.channelScope(url);
+        final boolean active = org.schabi.newpipe.util.translate.TranslateSession
+                .isScopeActive(scopeKey, config);
+        org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+                item, requireContext(), active);
+    }
+
+    @Override
     public boolean onOptionsItemSelected(final MenuItem item) {
-        if (item.getItemId() == R.id.menu_item_notify) {
+        if (item.getItemId() == R.id.action_translate_channel) {
+            final String scopeKey = org.schabi.newpipe.util.translate.TranslateSession.channelScope(url);
+            if (scopeKey != null) {
+                final var config = org.schabi.newpipe.util.translate.TranslateSettings
+                        .read(requireContext());
+                final boolean active = org.schabi.newpipe.util.translate.TranslateSession
+                        .toggleScope(scopeKey, config);
+                org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+                        item, requireContext(), active);
+                android.widget.Toast.makeText(
+                        requireContext(),
+                        active ? R.string.translate_channel_on_toast : R.string.translate_channel_off_toast,
+                        android.widget.Toast.LENGTH_SHORT
+                ).show();
+            }
+            return true;
+        } else if (item.getItemId() == R.id.menu_item_notify) {
             final boolean value = !item.isChecked();
             item.setEnabled(false);
             setNotify(value);

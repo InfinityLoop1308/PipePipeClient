@@ -2160,6 +2160,11 @@ public final class VideoDetailFragment
                 binding.detailVideoTitleView, binding.detailThumbnailImageView);
         if (titleTranslateController != null) {
             titleTranslateController.reset();
+            final var translateConfig = org.schabi.newpipe.util.translate.TranslateSettings
+                    .read(activity);
+            titleTranslateController.setAutoTranslate(
+                    org.schabi.newpipe.util.translate.TranslateSession
+                            .isGlobalTranslateActive(translateConfig));
         }
         showMetaInfoInTextView(info.getMetaInfo(), binding.detailMetaInfoTextView,
                 binding.detailMetaInfoSeparator, disposables);

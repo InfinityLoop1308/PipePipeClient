@@ -60,11 +60,27 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@+id/itemTitleView"
+        android:layout_toStartOf="@+id/itemTranslateButton"
         android:layout_toRightOf="@+id/itemThumbnailView"
         android:lines="1"
         android:textAppearance="?android:attr/textAppearanceSmall"
         android:textSize="@dimen/video_item_search_uploader_text_size"
         tools:ignore="RtlHardcoded"
         tools:text="Uploader" />
+
+    <ImageView
+        android:id="@+id/itemTranslateButton"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_alignParentEnd="true"
+        android:layout_centerVertical="true"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:contentDescription="@string/translate_action"
+        android:focusable="true"
+        android:padding="3dp"
+        android:visibility="gone"
+        app:srcCompat="@drawable/ic_translate"
+        tools:visibility="visible" />
 
 </RelativeLayout>

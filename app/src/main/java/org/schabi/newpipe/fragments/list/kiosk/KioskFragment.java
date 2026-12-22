@@ -152,18 +152,34 @@ public class KioskFragment extends BaseListInfoFragment<StreamInfoItem, KioskInf
         inflater.inflate(R.menu.menu_kiosk, menu);
         final var config = org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext());
         org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
-                menu.findItem(R.id.action_translate_feed),
+                menu.findItem(R.id.action_translate_kiosk),
                 requireContext(),
-                org.schabi.newpipe.util.translate.TranslateSession.isFeedTranslateActive(config));
+                org.schabi.newpipe.util.translate.TranslateSession.isGlobalTranslateActive(config));
+    }
+
+    @Override
+    public void onPrepareOptionsMenu(@NonNull final Menu menu) {
+        super.onPrepareOptionsMenu(menu);
+        final var config = org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext());
+        org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+                menu.findItem(R.id.action_translate_kiosk),
+                requireContext(),
+                org.schabi.newpipe.util.translate.TranslateSession.isGlobalTranslateActive(config));
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull final MenuItem item) {
-        if (item.getItemId() == R.id.action_translate_feed) {
+        if (item.getItemId() == R.id.action_translate_kiosk) {
             final boolean active = org.schabi.newpipe.util.translate.TranslateSession
-                    .toggleFeedTranslate();
+                    .toggleGlobalTranslateAll();
             org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
                     item, requireContext(), active);
+            activity.invalidateOptionsMenu();
+            android.widget.Toast.makeText(
+                    requireContext(),
+                    active ? R.string.translate_global_on_toast : R.string.translate_global_off_toast,
+                    android.widget.Toast.LENGTH_SHORT
+            ).show();
             if (infoListAdapter != null) {
                 infoListAdapter.notifyDataSetChanged();
             }
@@ -179,6 +195,17 @@ public class KioskFragment extends BaseListInfoFragment<StreamInfoItem, KioskInf
     @Override
     public boolean onBackPressed() {
         return closeLocalFilterOnBack();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull final View view, @Nullable final Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        org.schabi.newpipe.util.translate.TranslateSession.scopeVersion.observe(
+                getViewLifecycleOwner(), v -> {
+                    if (infoListAdapter != null) {
+                        infoListAdapter.notifyDataSetChanged();
+                    }
+                });
     }
 
     /*//////////////////////////////////////////////////////////////////////////
