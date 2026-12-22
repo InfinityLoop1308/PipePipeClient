@@ -75,9 +75,9 @@ import org.schabi.newpipe.player.playqueue.SinglePlayQueue
 import org.schabi.newpipe.util.DeviceUtils
 import org.schabi.newpipe.util.Localization
 import org.schabi.newpipe.util.NavigationHelper
+import org.schabi.newpipe.info_list.dialog.StreamActionContext
 import org.schabi.newpipe.util.selection.SelectionController
 import org.schabi.newpipe.util.selection.SelectionToolbar
-import org.schabi.newpipe.util.selection.StreamSelectionActions
 import org.schabi.newpipe.util.NavigationHelper.openFeedChannelsFragment
 import org.schabi.newpipe.util.ThemeHelper.getGridSpanCountStreams
 import org.schabi.newpipe.util.ThemeHelper.getItemViewMode
@@ -248,7 +248,14 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
         super.onResume()
         updateRelativeTimeViews()
         selectionToolbar = SelectionToolbar.bind(
-            activity, R.menu.menu_stream_selection, selection, ::onSelectionAction
+            activity, R.menu.menu_stream_selection, selection,
+            {
+                // Keep display order and selections hidden by the search filter.
+                val streams = originalItems.asSequence().map { it.streamWithState.stream }
+                    .filter { selection.isSelected(it.uid) }.toList()
+                StreamActionContext.local(this, disposables, streams)
+            },
+            ::onSelectionAction
         )
 
         if (updateListViewModeOnResume) {
@@ -367,17 +374,7 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
         when (item.itemId) {
             R.id.action_selection_select_all -> selection.selectAll(shownKeys)
             R.id.action_selection_invert -> selection.invert(shownKeys)
-            else -> {
-                // in the order they are shown, including ones hidden by the search filter
-                val streams = originalItems
-                    .filter { selection.isSelected(it.streamWithState.stream.uid) }
-                    .map { it.streamWithState.stream }
-                val handled = StreamSelectionActions.handle(this, disposables, item, streams)
-                if (handled) {
-                    selection.exit()
-                }
-                return handled
-            }
+            else -> return false
         }
         return true
     }
@@ -724,7 +721,7 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
         val activity: Activity? = getActivity()
         if (context == null || context.resources == null || activity == null) return
 
-        InfoItemDialog.Builder(activity, context, this, item).create().show()
+        InfoItemDialog.Builder(activity, context, this, item, disposables).create().show()
     }
 
     private val listenerStreamItem = object : OnItemClickListener, OnItemLongClickListener {

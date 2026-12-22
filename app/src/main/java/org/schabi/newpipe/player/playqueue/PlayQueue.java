@@ -307,7 +307,7 @@ public abstract class PlayQueue implements Serializable {
      * @param items {@link PlayerMediaItem}s to append
      */
     public synchronized void append(@NonNull final List<PlayerMediaItem> items) {
-        appendInternal(items, false);
+        appendInternal(items, false, false);
     }
 
     /**
@@ -317,23 +317,35 @@ public abstract class PlayQueue implements Serializable {
      * @param items {@link PlayerMediaItem}s to append
      */
     public synchronized void appendAutoQueued(@NonNull final List<PlayerMediaItem> items) {
-        appendInternal(items, true);
+        appendInternal(items, true, false);
     }
 
-    private synchronized void appendInternal(@NonNull final List<PlayerMediaItem> items,
-                                             final boolean autoQueued) {
+    /** Enqueue the whole selection in order, even when the rest of the queue is shuffled. */
+    public synchronized void enqueueNext(@NonNull final List<PlayerMediaItem> items) {
+        appendInternal(items, false, true);
+    }
+
+    private void appendInternal(@NonNull final List<PlayerMediaItem> items,
+                                final boolean autoQueued, final boolean enqueueNext) {
         final List<PlayerMediaItem> itemList = new ArrayList<>(items);
 
-        if (isShuffled()) {
-            backup.addAll(itemList);
-            Collections.shuffle(itemList);
-        }
-        if (!itemList.isEmpty() && !streams.isEmpty() && autoQueuedUuid != null
-                && autoQueuedUuid.equals(streams.get(streams.size() - 1).getUuid())
-                && !autoQueued) {
-            // A user enqueue overrides the speculative auto-enqueued tail.
-            streams.remove(streams.size() - 1);
+        if (!itemList.isEmpty() && !autoQueued && autoQueuedUuid != null
+                && streams.size() - 1 > getIndex()
+                && autoQueuedUuid.equals(streams.get(streams.size() - 1).getUuid())) {
+            // A user enqueue overrides the speculative tail, but not a track already playing.
+            final PlayerMediaItem tail = streams.remove(streams.size() - 1);
+            if (backup != null) {
+                backup.remove(tail);
+            }
             autoQueuedUuid = null;
+        }
+        if (isShuffled()) {
+            if (enqueueNext) {
+                backup.addAll(backup.indexOf(getItem()) + 1, itemList);
+            } else {
+                backup.addAll(itemList);
+                Collections.shuffle(itemList);
+            }
         }
         streams.addAll(itemList);
         if (autoQueued && !itemList.isEmpty()) {
@@ -341,6 +353,16 @@ public abstract class PlayQueue implements Serializable {
         }
 
         broadcast(new AppendEvent(itemList.size()));
+        if (enqueueNext) {
+            // A speculative tail may have been removed, so compute the source after appending.
+            final int source = streams.size() - itemList.size();
+            final int target = getIndex() + 1;
+            if (source > target) {
+                for (int i = 0; i < itemList.size(); i++) {
+                    move(source + i, target + i);
+                }
+            }
+        }
     }
 
     /**

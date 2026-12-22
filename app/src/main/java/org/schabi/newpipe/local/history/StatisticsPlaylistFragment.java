@@ -43,7 +43,7 @@ import org.schabi.newpipe.settings.HistorySettingsFragment;
 import org.schabi.newpipe.util.KeyboardUtil;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.OnClickGesture;
-import org.schabi.newpipe.info_list.dialog.StreamDialogDefaultEntry;
+import org.schabi.newpipe.info_list.dialog.StreamAction;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -487,16 +487,13 @@ public class StatisticsPlaylistFragment
 
         try {
             final InfoItemDialog.Builder dialogBuilder =
-                    new InfoItemDialog.Builder(getActivity(), context, this, infoItem);
+                    new InfoItemDialog.Builder(getActivity(), context, this, infoItem, selectionDisposables);
 
             // set entries in the middle; the others are added automatically
             dialogBuilder
-                    .addEntry(StreamDialogDefaultEntry.DELETE)
+                    .addEntry(R.string.delete, (f, i) -> deleteEntry(item))
                     .setAction(
-                            StreamDialogDefaultEntry.DELETE,
-                            (f, i) -> deleteEntry(item))
-                    .setAction(
-                            StreamDialogDefaultEntry.START_HERE_ON_BACKGROUND,
+                            StreamAction.START_HERE_ON_BACKGROUND,
                             (f, i) -> NavigationHelper.playOnBackgroundPlayer(
                                     context, getPlayQueueStartingAt(item), true))
                     .create()

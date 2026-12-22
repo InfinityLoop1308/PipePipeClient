@@ -49,7 +49,7 @@ import org.schabi.newpipe.error.UserAction;
 import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 import org.schabi.newpipe.fragments.BackPressable;
 import org.schabi.newpipe.info_list.dialog.InfoItemDialog;
-import org.schabi.newpipe.info_list.dialog.StreamDialogDefaultEntry;
+import org.schabi.newpipe.info_list.dialog.StreamAction;
 import org.schabi.newpipe.local.BaseLocalListFragment;
 import org.schabi.newpipe.local.dialog.PlaylistDialog;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
@@ -1337,56 +1337,35 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
         try {
             final Context context = getContext();
             final InfoItemDialog.Builder dialogBuilder =
-                    new InfoItemDialog.Builder(getActivity(), context, this, infoItem);
+                    new InfoItemDialog.Builder(getActivity(), context, this, infoItem, selectionDisposables);
 
-            // add entries in the middle
-            dialogBuilder.addAllEntries(
-                    StreamDialogDefaultEntry.SET_AS_PLAYLIST_THUMBNAIL,
-                    StreamDialogDefaultEntry.DELETE
-            );
+            dialogBuilder.setAction(StreamAction.START_HERE_ON_BACKGROUND,
+                    (f, i) -> NavigationHelper.playOnBackgroundPlayer(
+                            context, getPlayQueueStartingAt(item), true))
+                    .addEntry(R.string.set_as_playlist_thumbnail,
+                            (f, i) -> changeThumbnailUrl(item.getStreamEntity().getThumbnailUrl()))
+                    .addEntry(R.string.delete, (f, i) -> deleteItem(item));
 
             final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(
                     requireContext());
             if (prefs.getBoolean(getString(R.string.auto_background_play_key), false)) {
-                dialogBuilder.addEntry(StreamDialogDefaultEntry.SHOW_STREAM_DETAILS);
+                dialogBuilder.addEntry(R.string.show_stream_details, (f, i) ->
+                        NavigationHelper.openVideoDetailFragment(requireContext(), getFM(),
+                                i.getServiceId(), i.getUrl(), i.getName(), null, false));
             }
-
-
-            if(itemListAdapter.isFilterEnabled) {
-                dialogBuilder.addEntry(StreamDialogDefaultEntry.NAVIGATE_TO);
+            if (itemListAdapter.isFilterEnabled) {
+                dialogBuilder.addEntry(R.string.navigate_to, (f, i) -> {
+                    destroyCustomViewInActionBar();
+                    final int targetIndex = utils.getIndexInQueue(item, getPlayQueue(),
+                            itemListAdapter.sortMode) + 1;
+                    if (targetIndex <= 100) {
+                        itemsList.smoothScrollToPosition(targetIndex);
+                    } else {
+                        itemsList.scrollToPosition(targetIndex);
+                    }
+                });
             }
-
-            // set custom actions
-            // all entries modified below have already been added within the builder
-            dialogBuilder
-                    .setAction(
-                            StreamDialogDefaultEntry.START_HERE_ON_BACKGROUND,
-                            (f, i) -> NavigationHelper.playOnBackgroundPlayer(
-                                    context, getPlayQueueStartingAt(item), true))
-                    .setAction(
-                            StreamDialogDefaultEntry.SET_AS_PLAYLIST_THUMBNAIL,
-                            (f, i) ->
-                                    changeThumbnailUrl(item.getStreamEntity().getThumbnailUrl()))
-                    .setAction(
-                            StreamDialogDefaultEntry.DELETE,
-                            (f, i) -> deleteItem(item))
-                    .setAction(
-                            StreamDialogDefaultEntry.NAVIGATE_TO,
-                            (f, i) -> {
-                                destroyCustomViewInActionBar();
-                                int targetIndex = utils.getIndexInQueue(item, getPlayQueue(), itemListAdapter.sortMode) + 1;
-                                if (targetIndex <= 100) {
-                                    itemsList.smoothScrollToPosition(targetIndex);
-                                } else {
-                                    itemsList.scrollToPosition(targetIndex);
-                                }
-                            })
-                    .setAction(
-                            StreamDialogDefaultEntry.SHOW_STREAM_DETAILS,
-                            (f, i) -> NavigationHelper.openVideoDetailFragment(requireContext(), getFM(),
-                                    i.getServiceId(), i.getUrl(), i.getName(), null, false))
-                    .create()
-                    .show();
+            dialogBuilder.create().show();
         } catch (final IllegalArgumentException e) {
             InfoItemDialog.Builder.reportErrorDuringInitialization(e, infoItem);
         }

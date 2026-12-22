@@ -45,9 +45,9 @@ import org.schabi.newpipe.util.OnClickGesture;
 import org.schabi.newpipe.util.StateSaver;
 import org.schabi.newpipe.util.ThemeHelper;
 import org.schabi.newpipe.util.ToolbarFilterHelper;
+import org.schabi.newpipe.info_list.dialog.StreamActionContext;
 import org.schabi.newpipe.util.selection.SelectionController;
 import org.schabi.newpipe.util.selection.SelectionToolbar;
-import org.schabi.newpipe.util.selection.StreamSelectionActions;
 import org.schabi.newpipe.views.SuperScrollLayoutManager;
 
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
@@ -79,7 +79,7 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
     protected final SelectionController<String> selection = new SelectionController<>();
     @Nullable
     private SelectionToolbar selectionToolbar;
-    private final CompositeDisposable selectionDisposables = new CompositeDisposable();
+    protected final CompositeDisposable selectionDisposables = new CompositeDisposable();
     private static final String SELECTION_STATE_KEY = "list_selection";
     private int focusedPosition = -1;
     private int hiddenItemCount;
@@ -693,7 +693,7 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
 
     protected void showInfoItemDialog(final StreamInfoItem item) {
         try {
-            new InfoItemDialog.Builder(getActivity(), getContext(), this, item).create().show();
+            new InfoItemDialog.Builder(getActivity(), getContext(), this, item, selectionDisposables).create().show();
         } catch (final IllegalArgumentException e) {
             InfoItemDialog.Builder.reportErrorDuringInitialization(e, item);
         }
@@ -755,6 +755,7 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
             return;
         }
         selectionToolbar = SelectionToolbar.bind(activity, getSelectionMenu(), selection,
+                () -> StreamActionContext.online(this, selectionDisposables, getStreamItems(true)),
                 this::onSelectionAction);
     }
 
@@ -798,12 +799,7 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
             selection.invert(getStreamKeys());
             return true;
         }
-        final boolean handled = StreamSelectionActions.handle(this, selectionDisposables, item,
-                StreamSelectionActions.toEntities(getStreamItems(true)));
-        if (handled) {
-            selection.exit();
-        }
-        return handled;
+        return false;
     }
 
     /*//////////////////////////////////////////////////////////////////////////

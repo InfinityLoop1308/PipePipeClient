@@ -9,44 +9,27 @@
         app:showAsAction="ifRoom" />
 
     <item
-        android:id="@+id/action_selection_add_to_playlist"
-        android:icon="@drawable/ic_playlist_add"
-        android:title="@string/add_to_playlist"
-        app:showAsAction="ifRoom" />
-
-    <item
         android:id="@+id/action_selection_delete"
+        android:orderInCategory="2"
         android:icon="@drawable/ic_delete"
         android:title="@string/play_queue_remove"
         app:showAsAction="ifRoom" />
 
     <item
-        android:id="@+id/action_selection_download"
-        android:title="@string/download"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/action_selection_enqueue"
-        android:title="@string/enqueue_stream"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/action_selection_background"
-        android:title="@string/start_here_on_background"
-        app:showAsAction="never" />
-
-    <item
         android:id="@+id/action_selection_move_top"
+        android:orderInCategory="100"
         android:title="@string/move_to_top"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_selection_move_bottom"
+        android:orderInCategory="100"
         android:title="@string/move_to_bottom"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_selection_invert"
+        android:orderInCategory="100"
         android:title="@string/invert_selection"
         app:showAsAction="never" />
 </menu>

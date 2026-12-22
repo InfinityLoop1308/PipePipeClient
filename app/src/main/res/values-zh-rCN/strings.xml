@@ -1321,4 +1321,6 @@
 <string name="sponsor_block_category_hook">引子/问候</string>
 <string name="sponsor_block_skip_hook_toast">已跳过引子/问候</string>
 <string name="settings_category_sponsor_block_category_hook_summary">为后续内容设置悬念的引子，以及不包含新信息的开场问候或结尾道别。</string>
+<string name="subscribe_selected_channels_confirm">订阅所有选中视频的频道？</string>
+<string name="subscribe_selected_channels_result">新增订阅：%1$d，失败：%2$d。</string>
 </resources>
