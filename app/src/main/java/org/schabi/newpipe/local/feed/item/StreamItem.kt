@@ -17,6 +17,7 @@ import org.schabi.newpipe.extractor.stream.StreamType.AUDIO_STREAM
 import org.schabi.newpipe.extractor.stream.StreamType.LIVE_STREAM
 import org.schabi.newpipe.extractor.stream.StreamType.VIDEO_STREAM
 import org.schabi.newpipe.util.Localization
+import org.schabi.newpipe.util.ThumbnailGestureHelper
 import org.schabi.newpipe.util.dearrow.DeArrowBinder
 import org.schabi.newpipe.util.dearrow.DeArrowRow
 import org.schabi.newpipe.util.StreamTypeUtil
@@ -144,6 +145,15 @@ data class StreamItem(
 
         viewBinding.itemAdditionalDetails.text =
             getStreamInfoDetailLine(viewBinding.itemAdditionalDetails.context)
+
+        ThumbnailGestureHelper.attach(
+            thumbnailView = viewBinding.itemThumbnailView,
+            rootView = viewBinding.root,
+            streamUrl = stream.url,
+            uploaderUrl = stream.uploaderUrl,
+            uploaderName = stream.uploader,
+            serviceId = stream.serviceId
+        )
 
         execBindEnd?.accept(viewBinding)
         bindSelection(viewBinding)
