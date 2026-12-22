@@ -153,6 +153,29 @@ public class StatisticsPlaylistFragment
                                     @NonNull final MenuInflater inflater) {
         super.onCreateOptionsMenu(menu, inflater);
         inflater.inflate(R.menu.menu_history, menu);
+        updateHistoryTranslateMenu(menu);
+    }
+
+    @Override
+    public void onPrepareOptionsMenu(@NonNull final Menu menu) {
+        super.onPrepareOptionsMenu(menu);
+        updateHistoryTranslateMenu(menu);
+    }
+
+    private void updateHistoryTranslateMenu(@NonNull final Menu menu) {
+        final MenuItem item = menu.findItem(R.id.action_translate_global);
+        if (item == null || getContext() == null) {
+            return;
+        }
+        if (getParentFragment() instanceof org.schabi.newpipe.fragments.MainFragment || useAsFrontPage) {
+            item.setVisible(false);
+        } else {
+            final var config = org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext());
+            org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+                    item,
+                    requireContext(),
+                    org.schabi.newpipe.util.translate.TranslateSession.isGlobalTranslateActive(config));
+        }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -165,6 +188,12 @@ public class StatisticsPlaylistFragment
         if (!useAsFrontPage) {
             setTitle(getString(R.string.title_last_played));
         }
+        org.schabi.newpipe.util.translate.TranslateSession.scopeVersion.observe(
+                getViewLifecycleOwner(), v -> {
+                    if (itemListAdapter != null) {
+                        itemListAdapter.notifyDataSetChanged();
+                    }
+                });
     }
 
     @Override
@@ -206,7 +235,22 @@ public class StatisticsPlaylistFragment
 
     @Override
     public boolean onOptionsItemSelected(final MenuItem item) {
-        if (item.getItemId() == R.id.action_multi_select) {
+        if (item.getItemId() == R.id.action_translate_global) {
+            final boolean active = org.schabi.newpipe.util.translate.TranslateSession
+                    .toggleGlobalTranslateAll();
+            org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+                    item, requireContext(), active);
+            activity.invalidateOptionsMenu();
+            android.widget.Toast.makeText(
+                    requireContext(),
+                    active ? R.string.translate_global_on_toast : R.string.translate_global_off_toast,
+                    android.widget.Toast.LENGTH_SHORT
+            ).show();
+            if (itemListAdapter != null) {
+                itemListAdapter.notifyDataSetChanged();
+            }
+            return true;
+        } else if (item.getItemId() == R.id.action_multi_select) {
             selection.enter();
         } else if (item.getItemId() == R.id.action_history_clear) {
             HistorySettingsFragment

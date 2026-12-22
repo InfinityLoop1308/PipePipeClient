@@ -433,24 +433,34 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
         inflater.inflate(R.menu.menu_feed_fragment, menu)
         inflater.inflate(R.menu.menu_multi_select, menu)
         updateTogglePlayedItemsButton(menu.findItem(R.id.menu_item_feed_toggle_played_items))
-        org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
-            menu.findItem(R.id.action_translate_feed),
-            requireContext(),
-            org.schabi.newpipe.util.translate.TranslateSession.isGlobalTranslateActive(
-                org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext())
+        val feedTranslateItem = menu.findItem(R.id.action_translate_feed)
+        if (parentFragment is org.schabi.newpipe.fragments.MainFragment) {
+            feedTranslateItem?.isVisible = false
+        } else {
+            org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+                feedTranslateItem,
+                requireContext(),
+                org.schabi.newpipe.util.translate.TranslateSession.isGlobalTranslateActive(
+                    org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext())
+                )
             )
-        )
+        }
     }
 
     override fun onPrepareOptionsMenu(menu: Menu) {
         super.onPrepareOptionsMenu(menu)
-        org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
-            menu.findItem(R.id.action_translate_feed),
-            requireContext(),
-            org.schabi.newpipe.util.translate.TranslateSession.isGlobalTranslateActive(
-                org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext())
+        val feedTranslateItem = menu.findItem(R.id.action_translate_feed)
+        if (parentFragment is org.schabi.newpipe.fragments.MainFragment) {
+            feedTranslateItem?.isVisible = false
+        } else {
+            org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+                feedTranslateItem,
+                requireContext(),
+                org.schabi.newpipe.util.translate.TranslateSession.isGlobalTranslateActive(
+                    org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext())
+                )
             )
-        )
+        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

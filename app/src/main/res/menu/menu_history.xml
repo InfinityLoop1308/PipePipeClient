@@ -4,6 +4,13 @@
     tools:context="org.schabi.newpipe.history.HistoryActivity">
 
     <item
+        android:id="@+id/action_translate_global"
+        android:icon="@drawable/ic_translate"
+        android:orderInCategory="0"
+        android:title="@string/translate_all_off"
+        app:showAsAction="always" />
+
+    <item
             android:id="@+id/action_search_local"
             android:icon="@drawable/ic_filter_alt"
             android:orderInCategory="3"

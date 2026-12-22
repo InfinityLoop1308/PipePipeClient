@@ -150,17 +150,31 @@ public class KioskFragment extends BaseListInfoFragment<StreamInfoItem, KioskInf
             supportActionBar.setDisplayHomeAsUpEnabled(false);
         }
         inflater.inflate(R.menu.menu_kiosk, menu);
-        final var config = org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext());
-        org.schabi.newpipe.util.translate.TranslateBinder.updateTitlesMenuItem(
-                menu.findItem(R.id.action_translate_kiosk),
-                requireContext(),
-                org.schabi.newpipe.util.translate.TranslateSession.isFeedTranslateActive(config));
+        updateKioskTranslateMenu(menu);
     }
 
     @Override
     public void onPrepareOptionsMenu(@NonNull final Menu menu) {
         super.onPrepareOptionsMenu(menu);
+        updateKioskTranslateMenu(menu);
+    }
+
+    private void updateKioskTranslateMenu(@NonNull final Menu menu) {
         final var config = org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext());
+        final MenuItem globalItem = menu.findItem(R.id.action_translate_global);
+        if (globalItem != null) {
+            final boolean isHostedInMain = getParentFragment()
+                    instanceof org.schabi.newpipe.fragments.MainFragment;
+            if (isHostedInMain || useAsFrontPage) {
+                globalItem.setVisible(false);
+            } else {
+                org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+                        globalItem,
+                        requireContext(),
+                        org.schabi.newpipe.util.translate.TranslateSession
+                                .isGlobalTranslateActive(config));
+            }
+        }
         org.schabi.newpipe.util.translate.TranslateBinder.updateTitlesMenuItem(
                 menu.findItem(R.id.action_translate_kiosk),
                 requireContext(),
@@ -169,6 +183,22 @@ public class KioskFragment extends BaseListInfoFragment<StreamInfoItem, KioskInf
 
     @Override
     public boolean onOptionsItemSelected(@NonNull final MenuItem item) {
+        if (item.getItemId() == R.id.action_translate_global) {
+            final boolean active = org.schabi.newpipe.util.translate.TranslateSession
+                    .toggleGlobalTranslateAll();
+            org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+                    item, requireContext(), active);
+            activity.invalidateOptionsMenu();
+            android.widget.Toast.makeText(
+                    requireContext(),
+                    active ? R.string.translate_global_on_toast : R.string.translate_global_off_toast,
+                    android.widget.Toast.LENGTH_SHORT
+            ).show();
+            if (infoListAdapter != null) {
+                infoListAdapter.notifyDataSetChanged();
+            }
+            return true;
+        }
         if (item.getItemId() == R.id.action_translate_kiosk) {
             final boolean active = org.schabi.newpipe.util.translate.TranslateSession
                     .toggleTitlesOnly();

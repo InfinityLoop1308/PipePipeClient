@@ -139,6 +139,48 @@ class SubscriptionFragment : BaseStateFragment<SubscriptionState>() {
 
         activity.supportActionBar?.setDisplayShowTitleEnabled(true)
         activity.supportActionBar?.setTitle(R.string.tab_subscriptions)
+
+        if (parentFragment !is org.schabi.newpipe.fragments.MainFragment) {
+            inflater.inflate(R.menu.menu_subscription, menu)
+            org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+                menu.findItem(R.id.action_translate_global),
+                requireContext(),
+                org.schabi.newpipe.util.translate.TranslateSession.isGlobalTranslateActive(
+                    org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext())
+                )
+            )
+        }
+    }
+
+    override fun onPrepareOptionsMenu(menu: Menu) {
+        super.onPrepareOptionsMenu(menu)
+        val item = menu.findItem(R.id.action_translate_global)
+        if (item != null && parentFragment !is org.schabi.newpipe.fragments.MainFragment) {
+            org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+                item,
+                requireContext(),
+                org.schabi.newpipe.util.translate.TranslateSession.isGlobalTranslateActive(
+                    org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext())
+                )
+            )
+        }
+    }
+
+    override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean {
+        if (item.itemId == R.id.action_translate_global) {
+            val active = org.schabi.newpipe.util.translate.TranslateSession.toggleGlobalTranslateAll()
+            org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+                item, requireContext(), active
+            )
+            activity?.invalidateOptionsMenu()
+            android.widget.Toast.makeText(
+                requireContext(),
+                if (active) R.string.translate_global_on_toast else R.string.translate_global_off_toast,
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+            return true
+        }
+        return super.onOptionsItemSelected(item)
     }
 
     private fun setupBroadcastReceiver() {
