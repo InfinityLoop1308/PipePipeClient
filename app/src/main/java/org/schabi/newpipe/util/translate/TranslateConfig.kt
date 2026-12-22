@@ -90,7 +90,7 @@ object TranslateSettings {
             ?: "en"
         val resolvedLang = resolveLanguageCode(rawLang)
         return TranslateConfig(
-            enabled = prefs.getBoolean(context.getString(R.string.translate_enable_key), true),
+            enabled = prefs.getBoolean(context.getString(R.string.translate_enable_key), false),
             targetLanguage = resolvedLang,
             provider = TranslateProvider.fromPref(
                 prefs.getString(context.getString(R.string.translate_provider_key), "google")

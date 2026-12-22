@@ -8,7 +8,7 @@
         android:title="@string/translation_category_general">
 
         <SwitchPreference
-            android:defaultValue="true"
+            android:defaultValue="false"
             android:key="@string/translate_enable_key"
             android:summary="@string/translate_enable_summary"
             android:title="@string/translate_enable_title"
