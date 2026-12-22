@@ -62,6 +62,17 @@ class ChatListView(
         }
     }
 
+    fun setTranslateEnabled(enabled: Boolean) {
+        if (adapter.translateEnabled != enabled) {
+            adapter.translateEnabled = enabled
+            adapter.notifyDataSetChanged()
+        }
+    }
+
+    fun refreshTranslations() {
+        adapter.notifyDataSetChanged()
+    }
+
     fun scrollToEnd() {
         if (adapter.itemCount > 0) {
             list.scrollToPosition(adapter.itemCount - 1)
@@ -71,6 +82,8 @@ class ChatListView(
 
 class ChatAdapter(private val forceLight: Boolean) :
     ListAdapter<BulletCommentsInfoItem, RecyclerView.ViewHolder>(Diff) {
+
+    var translateEnabled: Boolean = false
 
     object Diff : DiffUtil.ItemCallback<BulletCommentsInfoItem>() {
         override fun areItemsTheSame(a: BulletCommentsInfoItem, b: BulletCommentsInfoItem) =
@@ -97,25 +110,25 @@ class ChatAdapter(private val forceLight: Boolean) :
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val item = getItem(position)
-        if (holder is SuperChatHolder) holder.bind(item) else (holder as MessageHolder).bind(item)
+        if (holder is SuperChatHolder) {
+            holder.bind(item, translateEnabled)
+        } else {
+            (holder as MessageHolder).bind(item, translateEnabled)
+        }
     }
 
     private class MessageHolder(view: View, private val forceLight: Boolean) :
         RecyclerView.ViewHolder(view) {
-        fun bind(item: BulletCommentsInfoItem) {
+        fun bind(item: BulletCommentsInfoItem, translateEnabled: Boolean) {
             val name = item.authorName?.takeIf { it.isNotBlank() }
                 ?: itemView.context.getString(R.string.chat_anonymous)
-            val text = SpannableStringBuilder(name)
-            text.setSpan(StyleSpan(Typeface.BOLD), 0, name.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            text.setSpan(
-                ForegroundColorSpan(if (forceLight) 0xFFBBBBBB.toInt() else 0xFF888888.toInt()),
-                0, name.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+            org.schabi.newpipe.util.translate.TranslateBinder.bindChatMessage(
+                itemView as TextView,
+                name,
+                item.commentText.orEmpty(),
+                forceLight,
+                translateEnabled,
             )
-            text.append("  ").append(item.commentText.orEmpty())
-            (itemView as TextView).apply {
-                if (forceLight) setTextColor(Color.WHITE)
-                this.text = text
-            }
         }
     }
 
@@ -126,10 +139,9 @@ class ChatAdapter(private val forceLight: Boolean) :
         private val amount = view.findViewById<TextView>(R.id.chat_sc_amount)
         private val text = view.findViewById<TextView>(R.id.chat_sc_text)
 
-        fun bind(item: BulletCommentsInfoItem) {
+        fun bind(item: BulletCommentsInfoItem, translateEnabled: Boolean = false) {
             val body = item.argbColor or 0xFF000000.toInt()
             val headerColor = ColorUtils.blendARGB(body, Color.BLACK, 0.2f)
-            val fg = if (ColorUtils.calculateLuminance(body) > 0.5) Color.BLACK else Color.WHITE
             val radius = itemView.resources.displayMetrics.density * 8
             itemView.background = GradientDrawable().apply {
                 setColor(body)
@@ -143,7 +155,6 @@ class ChatAdapter(private val forceLight: Boolean) :
                 if (ColorUtils.calculateLuminance(headerColor) > 0.5) Color.BLACK else Color.WHITE
             name.setTextColor(headerFg)
             amount.setTextColor(headerFg)
-            text.setTextColor(fg)
             name.text = item.authorName?.takeIf { it.isNotBlank() }
                 ?: itemView.context.getString(R.string.chat_anonymous)
             amount.text = item.amountText.orEmpty()
@@ -155,8 +166,14 @@ class ChatAdapter(private val forceLight: Boolean) :
                 avatar.visibility = View.VISIBLE
                 PicassoHelper.loadAvatar(avatarUrl).into(avatar)
             }
-            text.text = item.commentText.orEmpty()
-            text.visibility = if (item.commentText.isNullOrEmpty()) View.GONE else View.VISIBLE
+            val comment = item.commentText.orEmpty()
+            text.visibility = if (comment.isEmpty()) View.GONE else View.VISIBLE
+            org.schabi.newpipe.util.translate.TranslateBinder.bindChatSuperChatText(
+                text,
+                comment,
+                body,
+                translateEnabled,
+            )
         }
     }
 }

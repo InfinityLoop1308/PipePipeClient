@@ -10,6 +10,7 @@
         android:id="@+id/playlist_title_view"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_toStartOf="@+id/playlist_translate_button"
         android:ellipsize="end"
         android:maxLines="2"
         android:paddingHorizontal="@dimen/video_item_search_padding"
@@ -17,6 +18,21 @@
         android:textAppearance="?android:attr/textAppearanceLarge"
         android:textSize="@dimen/playlist_detail_title_text_size"
         tools:text="Mix musics #23 title Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc tristique vitae sem vitae blanditLorem ipsumLorem ipsumLorem ipsumLorem ipsumLorem ipsumLorem ipsumLorem ipsum" />
+
+    <ImageButton
+        android:id="@+id/playlist_translate_button"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentTop="true"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="6dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/translate_action"
+        android:padding="6dp"
+        android:visibility="gone"
+        app:srcCompat="@drawable/ic_translate"
+        tools:visibility="visible" />
 
     <RelativeLayout
         android:id="@+id/playlist_meta"

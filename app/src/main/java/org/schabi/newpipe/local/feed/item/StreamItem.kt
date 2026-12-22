@@ -19,6 +19,7 @@ import org.schabi.newpipe.extractor.stream.StreamType.VIDEO_STREAM
 import org.schabi.newpipe.util.Localization
 import org.schabi.newpipe.util.dearrow.DeArrowBinder
 import org.schabi.newpipe.util.dearrow.DeArrowRow
+import org.schabi.newpipe.util.translate.TranslateBinder
 import org.schabi.newpipe.util.StreamTypeUtil
 import org.schabi.newpipe.util.ThemeHelper
 import java.util.concurrent.TimeUnit
@@ -140,6 +141,11 @@ data class StreamItem(
                 stream.serviceId, stream.url, stream.thumbnailUrl
             ),
             viewBinding.itemVideoTitleView, viewBinding.itemThumbnailView
+        )
+        TranslateBinder.bindStreamItem(
+            viewBinding.itemTranslateButton,
+            viewBinding.itemVideoTitleView,
+            stream.title
         )
 
         viewBinding.itemAdditionalDetails.text =

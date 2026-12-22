@@ -429,10 +429,24 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
         inflater.inflate(R.menu.menu_feed_fragment, menu)
         inflater.inflate(R.menu.menu_multi_select, menu)
         updateTogglePlayedItemsButton(menu.findItem(R.id.menu_item_feed_toggle_played_items))
+        org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+            menu.findItem(R.id.action_translate_feed),
+            requireContext(),
+            org.schabi.newpipe.util.translate.TranslateSession.isFeedTranslateActive(
+                org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext())
+            )
+        )
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.action_multi_select) {
+        if (item.itemId == R.id.action_translate_feed) {
+            val active = org.schabi.newpipe.util.translate.TranslateSession.toggleFeedTranslate()
+            org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+                item, requireContext(), active
+            )
+            groupAdapter.notifyDataSetChanged()
+            return true
+        } else if (item.itemId == R.id.action_multi_select) {
             selection.enter()
             return true
         } else if (item.itemId == R.id.menu_item_feed_toggle_played_items) {

@@ -159,6 +159,11 @@ public class MainFragment extends BaseFragment
                     + "menu = [" + menu + "], inflater = [" + inflater + "]");
         }
         inflater.inflate(R.menu.menu_main_fragment, menu);
+        final var config = org.schabi.newpipe.util.translate.TranslateSettings.read(activity);
+        org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+                menu.findItem(R.id.action_translate_feed),
+                activity,
+                org.schabi.newpipe.util.translate.TranslateSession.isFeedTranslateActive(config));
 
         final ActionBar supportActionBar = activity.getSupportActionBar();
         if (supportActionBar != null) {
@@ -168,6 +173,23 @@ public class MainFragment extends BaseFragment
 
     @Override
     public boolean onOptionsItemSelected(final MenuItem item) {
+        if (item.getItemId() == R.id.action_translate_feed) {
+            final boolean active = org.schabi.newpipe.util.translate.TranslateSession
+                    .toggleFeedTranslate();
+            org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+                    item, activity, active);
+            activity.invalidateOptionsMenu();
+            for (final Fragment child : getChildFragmentManager().getFragments()) {
+                if (child.getView() != null) {
+                    final androidx.recyclerview.widget.RecyclerView rv =
+                            child.getView().findViewById(R.id.items_list);
+                    if (rv != null && rv.getAdapter() != null) {
+                        rv.getAdapter().notifyDataSetChanged();
+                    }
+                }
+            }
+            return true;
+        }
         if (item.getItemId() == R.id.action_search) {
             try {
                 final int selectedServiceId = ServiceHelper.getSelectedServiceId(activity);

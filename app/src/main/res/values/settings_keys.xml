@@ -1915,4 +1915,108 @@
     <string name="feed_check_livestreams_key" translatable="false">feed_check_livestreams</string>
     <string name="show_error_warnings_key" translatable="false">show_error_warnings</string>
     <string name="report_all_panel_errors_key" translatable="false">report_all_panel_errors</string>
+
+    <string name="translate_enable_key" translatable="false">translate_enable</string>
+    <string name="translate_target_language_key" translatable="false">translate_target_language</string>
+    <string name="translate_provider_key" translatable="false">translate_provider</string>
+    <string name="translate_display_mode_key" translatable="false">translate_display_mode</string>
+    <string name="translate_skip_same_script_key" translatable="false">translate_skip_same_script</string>
+    <string name="translate_auto_feed_key" translatable="false">translate_auto_feed</string>
+    <string name="translate_show_on_feed_key" translatable="false">translate_show_on_feed</string>
+    <string name="translate_show_on_title_key" translatable="false">translate_show_on_title</string>
+    <string name="translate_show_on_description_key" translatable="false">translate_show_on_description</string>
+    <string name="translate_show_on_comments_key" translatable="false">translate_show_on_comments</string>
+    <string name="translate_show_on_chat_key" translatable="false">translate_show_on_chat</string>
+    <string name="translate_show_on_headers_key" translatable="false">translate_show_on_headers</string>
+    <string name="translate_instance_url_key" translatable="false">translate_instance_url</string>
+    <string name="translate_api_key_key" translatable="false">translate_api_key</string>
+    <string name="translate_clear_cache_key" translatable="false">translate_clear_cache</string>
+
+    <string-array name="translate_provider_values" translatable="false">
+        <item>google</item>
+        <item>lingva</item>
+        <item>libre</item>
+    </string-array>
+    <string-array name="translate_display_mode_values" translatable="false">
+        <item>replace</item>
+        <item>append</item>
+    </string-array>
+    <string-array name="translate_language_codes" translatable="false">
+        <item>system</item>
+        <item>en</item>
+        <item>zh-CN</item>
+        <item>zh-TW</item>
+        <item>ja</item>
+        <item>ko</item>
+        <item>es</item>
+        <item>fr</item>
+        <item>de</item>
+        <item>pt</item>
+        <item>ru</item>
+        <item>it</item>
+        <item>nl</item>
+        <item>pl</item>
+        <item>tr</item>
+        <item>ar</item>
+        <item>hi</item>
+        <item>bn</item>
+        <item>ta</item>
+        <item>te</item>
+        <item>th</item>
+        <item>vi</item>
+        <item>id</item>
+        <item>ms</item>
+        <item>tl</item>
+        <item>uk</item>
+        <item>cs</item>
+        <item>ro</item>
+        <item>hu</item>
+        <item>sv</item>
+        <item>no</item>
+        <item>da</item>
+        <item>fi</item>
+        <item>el</item>
+        <item>he</item>
+        <item>fa</item>
+        <item>ur</item>
+    </string-array>
+    <string-array name="translate_language_names" translatable="false">
+        <item>Follow system language</item>
+        <item>English</item>
+        <item>Chinese (Simplified)</item>
+        <item>Chinese (Traditional)</item>
+        <item>Japanese</item>
+        <item>Korean</item>
+        <item>Spanish</item>
+        <item>French</item>
+        <item>German</item>
+        <item>Portuguese</item>
+        <item>Russian</item>
+        <item>Italian</item>
+        <item>Dutch</item>
+        <item>Polish</item>
+        <item>Turkish</item>
+        <item>Arabic</item>
+        <item>Hindi</item>
+        <item>Bengali</item>
+        <item>Tamil</item>
+        <item>Telugu</item>
+        <item>Thai</item>
+        <item>Vietnamese</item>
+        <item>Indonesian</item>
+        <item>Malay</item>
+        <item>Filipino (Tagalog)</item>
+        <item>Ukrainian</item>
+        <item>Czech</item>
+        <item>Romanian</item>
+        <item>Hungarian</item>
+        <item>Swedish</item>
+        <item>Norwegian</item>
+        <item>Danish</item>
+        <item>Finnish</item>
+        <item>Greek</item>
+        <item>Hebrew</item>
+        <item>Persian</item>
+        <item>Urdu</item>
+    </string-array>
 </resources>

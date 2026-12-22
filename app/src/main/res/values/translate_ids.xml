@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- View tags for TranslateBinder so recycled views can discard stale results cleanly
+         without colliding with other features such as DeArrow. -->
+    <item name="translate_binding" type="id" />
+    <item name="translate_state" type="id" />
+    <item name="translate_original" type="id" />
+    <item name="translate_chat_binding" type="id" />
+</resources>

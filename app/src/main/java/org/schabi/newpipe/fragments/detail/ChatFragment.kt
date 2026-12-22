@@ -36,6 +36,40 @@ class ChatFragment : Fragment() {
         jump = view.findViewById(R.id.chat_jump_to_latest)
         chat = ChatListView(list, jump, forceLight = false)
         val pinned = PinnedScView(view.findViewById(R.id.chat_pinned_root))
+        val translateBtn = view.findViewById<android.widget.ImageButton>(R.id.chat_translate_button)
+        val config = org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext())
+        translateBtn.visibility = if (config.isSurfaceVisible(
+                org.schabi.newpipe.util.translate.TranslateSurface.CHAT
+            )
+        ) View.VISIBLE else View.GONE
+        translateBtn.setOnClickListener {
+            val enabled = org.schabi.newpipe.util.translate.TranslateSession.toggleChatTranslate()
+            android.widget.Toast.makeText(
+                context,
+                if (enabled) R.string.translate_chat_on_toast else R.string.translate_chat_off_toast,
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+        }
+        translateBtn.setOnLongClickListener {
+            org.schabi.newpipe.util.translate.TranslateSettings.showLanguagePicker(requireContext()) {
+                chat.refreshTranslations()
+            }
+            true
+        }
+        org.schabi.newpipe.util.translate.TranslateSession.chatTranslateEnabled
+            .observe(viewLifecycleOwner) { enabled ->
+                val active = enabled == true
+                chat.setTranslateEnabled(active)
+                org.schabi.newpipe.util.translate.TranslateBinder.updateButtonTint(
+                    translateBtn, active = active, loading = false, forceLight = false
+                )
+            }
+        org.schabi.newpipe.util.translate.TranslateSession.configVersion
+            .observe(viewLifecycleOwner) {
+                if (org.schabi.newpipe.util.translate.TranslateSession.isChatTranslateEnabled()) {
+                    chat.refreshTranslations()
+                }
+            }
         ChatStore.pinned.observe(viewLifecycleOwner) { pinned.submit(it) }
         ChatStore.items.observe(viewLifecycleOwner) { items ->
             empty.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE

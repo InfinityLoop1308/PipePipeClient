@@ -715,6 +715,13 @@ public class ChannelVideosFragment extends BaseListInfoFragment<StreamInfoItem, 
     public void setTitle(final String title) {
         super.setTitle(title);
         headerBinding.channelTitleView.setText(title);
+        new org.schabi.newpipe.util.translate.TranslateBinder.SingleTargetController(
+                headerBinding.channelTranslateButton,
+                org.schabi.newpipe.util.translate.TranslateSurface.HEADERS,
+                () -> title,
+                translated -> headerBinding.channelTitleView.setText(translated),
+                () -> headerBinding.channelTitleView.setText(title)
+        );
     }
 
     private void showAddToGroupDialog() {

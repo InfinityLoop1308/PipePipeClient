@@ -336,6 +336,9 @@ public final class InfoItemDialog {
             addEntry(StreamDialogDefaultEntry.SHOW_CHANNEL_DETAILS);
             addEntry(StreamDialogDefaultEntry.ADD_TO_FILTER_LIST);
             addEntry(StreamDialogDefaultEntry.SUBSCRIBE_TO_CHANNEL);
+            if (org.schabi.newpipe.util.translate.TranslateSettings.read(activity).getEnabled()) {
+                addEntry(StreamDialogDefaultEntry.TRANSLATE_TITLE);
+            }
             return this;
         }
 

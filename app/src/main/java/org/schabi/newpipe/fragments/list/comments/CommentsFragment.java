@@ -91,6 +91,42 @@ public class CommentsFragment extends BaseListInfoFragment<CommentsInfoItem, Com
             startLoading(false);
             itemsList.scrollToPosition(0);
         });
+
+        final android.widget.ImageButton translateAllBtn =
+                rootView.findViewById(R.id.comment_translate_all_button);
+        if (translateAllBtn != null) {
+            final boolean show = org.schabi.newpipe.util.translate.TranslateSettings
+                    .read(requireContext())
+                    .isSurfaceVisible(org.schabi.newpipe.util.translate.TranslateSurface.COMMENTS);
+            translateAllBtn.setVisibility(show ? View.VISIBLE : View.GONE);
+            org.schabi.newpipe.util.translate.TranslateBinder.updateButtonTint(
+                    translateAllBtn,
+                    org.schabi.newpipe.util.translate.TranslateSession.isCommentsTranslateAll(),
+                    false,
+                    false);
+            translateAllBtn.setOnClickListener(v -> {
+                final boolean active = org.schabi.newpipe.util.translate.TranslateSession
+                        .toggleCommentsTranslateAll();
+                org.schabi.newpipe.util.translate.TranslateBinder.updateButtonTint(
+                        translateAllBtn, active, false, false);
+                if (infoListAdapter != null) {
+                    infoListAdapter.notifyDataSetChanged();
+                }
+            });
+            translateAllBtn.setOnLongClickListener(v -> {
+                org.schabi.newpipe.util.translate.TranslateSettings.showLanguagePicker(
+                        requireContext(), () -> {
+                            if (infoListAdapter != null) {
+                                infoListAdapter.notifyDataSetChanged();
+                            }
+                        });
+                return true;
+            });
+            org.schabi.newpipe.util.translate.TranslateSession.commentsTranslateAll
+                    .observe(getViewLifecycleOwner(), active ->
+                            org.schabi.newpipe.util.translate.TranslateBinder.updateButtonTint(
+                                    translateAllBtn, Boolean.TRUE.equals(active), false, false));
+        }
     }
 
     @Override

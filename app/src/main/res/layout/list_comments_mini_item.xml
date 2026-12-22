@@ -93,6 +93,22 @@
         android:textSize="@dimen/video_item_search_upload_date_text_size"
         tools:text="1 year ago" />
 
+    <ImageView
+        android:id="@+id/itemTranslateButton"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_below="@id/itemCommentContentView"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="-3dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:contentDescription="@string/translate_action"
+        android:focusable="true"
+        android:padding="3dp"
+        android:visibility="gone"
+        app:srcCompat="@drawable/ic_translate"
+        tools:visibility="visible" />
+
     <Button
         android:id="@+id/itemContentReplyButton"
         style="?android:attr/borderlessButtonStyle"

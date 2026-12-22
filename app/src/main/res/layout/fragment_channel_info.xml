@@ -21,6 +21,23 @@
             android:textStyle="bold"
             app:layout_constraintTop_toTopOf="parent" />
 
+        <ImageView
+            android:id="@+id/channel_translate_description_button"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginEnd="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:contentDescription="@string/translate_action"
+            android:focusable="true"
+            android:padding="5dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@+id/description_title"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/description_title"
+            app:srcCompat="@drawable/ic_translate"
+            tools:visibility="visible" />
+
         <org.schabi.newpipe.views.NewPipeTextView
             android:id="@+id/description_view"
             android:layout_width="match_parent"

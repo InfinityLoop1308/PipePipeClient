@@ -214,6 +214,10 @@ public enum StreamDialogDefaultEntry {
         }
     }),
 
+    TRANSLATE_TITLE(R.string.translate_title_menu, (fragment, item) ->
+            org.schabi.newpipe.util.translate.TranslateBinder
+                    .translateAndShowDialog(fragment, item.getName())),
+
     NAVIGATE_TO(R.string.navigate_to, (fragment, item) -> {
         throw new UnsupportedOperationException("This needs to be implemented manually "
                 + "by using InfoItemDialog.Builder.setAction()");

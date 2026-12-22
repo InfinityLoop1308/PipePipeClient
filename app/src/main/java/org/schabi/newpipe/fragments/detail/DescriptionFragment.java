@@ -108,11 +108,24 @@ public class DescriptionFragment extends StateSaverFragment {
                 || description == Description.EMPTY_DESCRIPTION) {
             binding.detailDescriptionView.setVisibility(View.GONE);
             binding.detailSelectDescriptionButton.setVisibility(View.GONE);
+            binding.detailTranslateDescriptionButton.setVisibility(View.GONE);
             return;
         }
 
         // start with disabled state. This also loads description content (!)
         disableDescriptionSelection();
+
+        new org.schabi.newpipe.util.translate.TranslateBinder.SingleTargetController(
+                binding.detailTranslateDescriptionButton,
+                org.schabi.newpipe.util.translate.TranslateSurface.DESCRIPTION,
+                () -> getPlainDescriptionText(description),
+                translated -> {
+                    binding.detailDescriptionView.setText(translated);
+                    TextLinkifier.createLinksFromPlainText(binding.detailDescriptionView,
+                            translated, streamInfo, descriptionDisposables);
+                },
+                this::loadDescriptionContent
+        );
 
         binding.detailSelectDescriptionButton.setOnClickListener(v -> {
             if (binding.detailDescriptionNoteView.getVisibility() == View.VISIBLE) {
@@ -122,6 +135,14 @@ public class DescriptionFragment extends StateSaverFragment {
                 enableDescriptionSelection();
             }
         });
+    }
+
+    private String getPlainDescriptionText(final Description description) {
+        if (description.getType() == Description.HTML) {
+            return HtmlCompat.fromHtml(description.getContent(), HtmlCompat.FROM_HTML_MODE_LEGACY)
+                    .toString();
+        }
+        return description.getContent();
     }
 
     private void enableDescriptionSelection() {

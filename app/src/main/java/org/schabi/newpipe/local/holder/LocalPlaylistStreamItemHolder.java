@@ -18,6 +18,7 @@ import org.schabi.newpipe.local.history.HistoryRecordManager;
 import org.schabi.newpipe.util.Localization;
 import org.schabi.newpipe.util.dearrow.DeArrowBinder;
 import org.schabi.newpipe.util.dearrow.DeArrowRow;
+import org.schabi.newpipe.util.translate.TranslateBinder;
 import org.schabi.newpipe.views.AnimatedProgressBar;
 
 import java.time.format.DateTimeFormatter;
@@ -105,6 +106,10 @@ public class LocalPlaylistStreamItemHolder extends LocalItemHolder {
                 item.getStreamEntity().getUrl(),
                 item.getStreamEntity().getThumbnailUrl()),
                 itemVideoTitleView, itemThumbnailView);
+        TranslateBinder.bindStreamItem(
+                itemView.findViewById(R.id.itemTranslateButton),
+                itemVideoTitleView,
+                item.getStreamEntity().getTitle());
 
         itemView.setOnClickListener(view -> {
             if (itemBuilder.getOnItemSelectedListener() != null) {

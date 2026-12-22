@@ -100,6 +100,19 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="top" />
+
+        <ImageButton
+            android:id="@+id/chatPanelTranslateButton"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="6dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/translate_action"
+            android:padding="5dp"
+            android:src="@drawable/ic_translate"
+            android:visibility="gone"
+            tools:visibility="visible" />
     </FrameLayout>
 
     <!-- transparent background is needed for selectableItemBackgroundBorderless to work -->

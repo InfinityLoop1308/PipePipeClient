@@ -61,7 +61,7 @@
             android:layout_marginLeft="8dp"
             android:layout_marginTop="6dp"
             android:layout_marginRight="8dp"
-            android:layout_toLeftOf="@id/channel_subscribe_button"
+            android:layout_toLeftOf="@id/channel_buttons_layout"
             android:layout_toRightOf="@id/avatars_layout"
             android:ellipsize="end"
             android:lines="1"
@@ -110,6 +110,18 @@
                 android:layout_marginRight="2dp"
                 android:orientation="horizontal"
                 tools:ignore="RtlHardcoded">
+
+            <ImageButton
+                    android:id="@+id/channel_translate_button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/translate_action"
+                    android:padding="8dp"
+                    android:visibility="gone"
+                    app:srcCompat="@drawable/ic_translate"
+                    tools:visibility="visible" />
 
             <ImageButton
                     android:id="@+id/channel_add_to_group_button"

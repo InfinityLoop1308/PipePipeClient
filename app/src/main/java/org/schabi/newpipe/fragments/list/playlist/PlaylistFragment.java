@@ -497,6 +497,13 @@ public class PlaylistFragment extends BaseListInfoFragment<StreamInfoItem, Playl
         super.setTitle(title);
         if (headerBinding != null) {
             headerBinding.playlistTitleView.setText(title);
+            new org.schabi.newpipe.util.translate.TranslateBinder.SingleTargetController(
+                    headerBinding.playlistTranslateButton,
+                    org.schabi.newpipe.util.translate.TranslateSurface.HEADERS,
+                    () -> title,
+                    translated -> headerBinding.playlistTitleView.setText(translated),
+                    () -> headerBinding.playlistTitleView.setText(title)
+            );
         }
     }
 

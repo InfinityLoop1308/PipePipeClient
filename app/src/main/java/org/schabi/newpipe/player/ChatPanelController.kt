@@ -34,6 +34,21 @@ class ChatPanelController(private val player: Player) {
     }
     private val pinnedObserver = Observer<List<PinnedSc>> { pinnedView?.submit(it) }
     private val availableObserver = Observer<Boolean?> { update() }
+    private val translateObserver = Observer<Boolean> { enabled ->
+        val active = enabled == true
+        chatList?.setTranslateEnabled(active)
+        org.schabi.newpipe.util.translate.TranslateBinder.updateButtonTint(
+            player.binding.chatPanelTranslateButton,
+            active = active,
+            loading = false,
+            forceLight = true,
+        )
+    }
+    private val translateConfigObserver = Observer<Int> {
+        if (org.schabi.newpipe.util.translate.TranslateSession.isChatTranslateEnabled()) {
+            chatList?.refreshTranslations()
+        }
+    }
 
     /** Whether the user wants the panel open (it is only shown while [canShow]). */
     val isWanted: Boolean
@@ -99,6 +114,23 @@ class ChatPanelController(private val player: Player) {
         val binding = player.binding
         if (value && chatList == null) {
             chatList = ChatListView(binding.chatPanelList, null, forceLight = true)
+            chatList?.setTranslateEnabled(
+                org.schabi.newpipe.util.translate.TranslateSession.isChatTranslateEnabled()
+            )
+            binding.chatPanelTranslateButton.setOnClickListener {
+                val active = org.schabi.newpipe.util.translate.TranslateSession.toggleChatTranslate()
+                android.widget.Toast.makeText(
+                    player.context,
+                    if (active) R.string.translate_chat_on_toast else R.string.translate_chat_off_toast,
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+            }
+            binding.chatPanelTranslateButton.setOnLongClickListener {
+                org.schabi.newpipe.util.translate.TranslateSettings.showLanguagePicker(player.context) {
+                    chatList?.refreshTranslations()
+                }
+                true
+            }
             val pinnedRoot = binding.chatPanelPinned.root
             pinnedRoot.setBackgroundColor(0xE6000000.toInt())
             pinnedView = PinnedScView(pinnedRoot)
@@ -116,6 +148,16 @@ class ChatPanelController(private val player: Player) {
             }
         }
         if (value) {
+            val showTranslate = org.schabi.newpipe.util.translate.TranslateSettings
+                .read(player.context)
+                .isSurfaceVisible(org.schabi.newpipe.util.translate.TranslateSurface.CHAT)
+            binding.chatPanelTranslateButton.visibility = if (showTranslate) View.VISIBLE else View.GONE
+            org.schabi.newpipe.util.translate.TranslateBinder.updateButtonTint(
+                binding.chatPanelTranslateButton,
+                active = org.schabi.newpipe.util.translate.TranslateSession.isChatTranslateEnabled(),
+                loading = false,
+                forceLight = true,
+            )
             // Bound the panel to the screen: an unbounded list would otherwise grow the player
             // layout and push the video out of view.
             val metrics = player.context.resources.displayMetrics
@@ -141,6 +183,10 @@ class ChatPanelController(private val player: Player) {
             ChatStore.items.observeForever(itemsObserver)
             ChatStore.available.observeForever(availableObserver)
             ChatStore.pinned.observeForever(pinnedObserver)
+            org.schabi.newpipe.util.translate.TranslateSession.chatTranslateEnabled
+                .observeForever(translateObserver)
+            org.schabi.newpipe.util.translate.TranslateSession.configVersion
+                .observeForever(translateConfigObserver)
         }
     }
 
@@ -150,6 +196,10 @@ class ChatPanelController(private val player: Player) {
             ChatStore.items.removeObserver(itemsObserver)
             ChatStore.available.removeObserver(availableObserver)
             ChatStore.pinned.removeObserver(pinnedObserver)
+            org.schabi.newpipe.util.translate.TranslateSession.chatTranslateEnabled
+                .removeObserver(translateObserver)
+            org.schabi.newpipe.util.translate.TranslateSession.configVersion
+                .removeObserver(translateConfigObserver)
         }
     }
 

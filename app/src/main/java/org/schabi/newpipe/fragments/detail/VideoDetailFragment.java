@@ -102,6 +102,8 @@ import org.schabi.newpipe.sleep.SleepTimerService;
 import org.schabi.newpipe.util.*;
 import org.schabi.newpipe.util.dearrow.DeArrowBinder;
 import org.schabi.newpipe.util.dearrow.DeArrowRow;
+import org.schabi.newpipe.util.translate.TranslateBinder;
+import org.schabi.newpipe.util.translate.TranslateSurface;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 
 import java.util.*;
@@ -244,6 +246,8 @@ public final class VideoDetailFragment
     //////////////////////////////////////////////////////////////////////////*/
 
     private FragmentVideoDetailBinding binding;
+    @Nullable
+    private TranslateBinder.SingleTargetController titleTranslateController;
 
     private TabAdapter pageAdapter;
 
@@ -780,6 +784,17 @@ public final class VideoDetailFragment
         binding.detailTitleRootLayout.setOnLongClickListener(this);
         binding.detailToggleSecondaryControlsView.setOnClickListener(this);
         binding.detailToggleSecondaryControlsView.setOnLongClickListener(this);
+        titleTranslateController = new TranslateBinder.SingleTargetController(
+                binding.detailTranslateTitleButton,
+                TranslateSurface.TITLE,
+                () -> currentInfo != null ? currentInfo.getName() : title,
+                translated -> {
+                    binding.detailVideoTitleView.setText(translated);
+                    binding.detailVideoTitleView.setMaxLines(10);
+                },
+                () -> binding.detailVideoTitleView.setText(
+                        currentInfo != null ? currentInfo.getName() : title)
+        );
         binding.detailUploaderRootLayout.setOnClickListener(this);
         binding.detailUploaderRootLayout.setOnLongClickListener(this);
         binding.detailThumbnailRootLayout.setOnClickListener(this);
@@ -1010,7 +1025,10 @@ public final class VideoDetailFragment
             // the tabs failed to, so the tabs must also belong to this stream.
             final String shown = binding.detailVideoTitleView.getText().toString();
             if ((info.getName().equals(shown)
-                    || DeArrowBinder.isShowingTitle(activity, info, shown))
+                    || DeArrowBinder.isShowingTitle(activity, info, shown)
+                    || (titleTranslateController != null
+                            && titleTranslateController.isShowingTranslation(shown))
+                    || TranslateBinder.isShowingTranslation(activity, info.getName(), shown))
                     && info.getUrl().equals(tabsBuiltForUrl)) {
                 return;
             }
@@ -2140,6 +2158,9 @@ public final class VideoDetailFragment
         // top and never blanks this view.
         DeArrowBinder.bind(DeArrowRow.fromDetail(info.getServiceId(), info.getUrl()),
                 binding.detailVideoTitleView, binding.detailThumbnailImageView);
+        if (titleTranslateController != null) {
+            titleTranslateController.reset();
+        }
         showMetaInfoInTextView(info.getMetaInfo(), binding.detailMetaInfoTextView,
                 binding.detailMetaInfoSeparator, disposables);
 

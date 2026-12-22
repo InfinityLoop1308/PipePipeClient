@@ -87,9 +87,19 @@ public class ChannelInfoFragment extends StateSaverFragment {
         if (description == null || description.isEmpty()) {
             binding.descriptionTitle.setVisibility(View.GONE);
             binding.descriptionView.setVisibility(View.GONE);
+            binding.channelTranslateDescriptionButton.setVisibility(View.GONE);
         } else {
             TextLinkifier.createLinksFromPlainText(
                     binding.descriptionView, description, null, disposables);
+            new org.schabi.newpipe.util.translate.TranslateBinder.SingleTargetController(
+                    binding.channelTranslateDescriptionButton,
+                    org.schabi.newpipe.util.translate.TranslateSurface.DESCRIPTION,
+                    () -> description,
+                    translated -> TextLinkifier.createLinksFromPlainText(
+                            binding.descriptionView, translated, null, disposables),
+                    () -> TextLinkifier.createLinksFromPlainText(
+                            binding.descriptionView, description, null, disposables)
+            );
         }
     }
 

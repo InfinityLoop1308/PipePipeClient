@@ -33,6 +33,7 @@ import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.PicassoHelper;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 import org.schabi.newpipe.util.external_communication.TimestampExtractor;
+import org.schabi.newpipe.util.translate.TranslateBinder;
 
 import java.util.Objects;
 
@@ -121,6 +122,19 @@ public class CommentsMiniInfoItemHolder extends InfoItemHolder {
             }
         }
         linkify();
+
+        TranslateBinder.bindCommentItem(
+                itemView.findViewById(R.id.itemTranslateButton),
+                itemContentView,
+                commentContent,
+                commentText,
+                isTranslated -> {
+                    if (isTranslated) {
+                        itemContentView.setMaxLines(COMMENT_EXPANDED_LINES);
+                    }
+                    linkify();
+                    determineLinkFocus();
+                });
 
 
         if (item.getLikeCount() >= 0) {

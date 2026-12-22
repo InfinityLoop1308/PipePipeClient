@@ -36,4 +36,17 @@
         android:layout_marginBottom="12dp"
         android:text="@string/chat_jump_to_latest"
         android:visibility="gone" />
+
+    <ImageButton
+        android:id="@+id/chat_translate_button"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="8dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/translate_action"
+        android:padding="6dp"
+        android:src="@drawable/ic_translate"
+        android:visibility="gone"
+        tools:visibility="visible" />
 </FrameLayout>

@@ -150,10 +150,25 @@ public class KioskFragment extends BaseListInfoFragment<StreamInfoItem, KioskInf
             supportActionBar.setDisplayHomeAsUpEnabled(false);
         }
         inflater.inflate(R.menu.menu_kiosk, menu);
+        final var config = org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext());
+        org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+                menu.findItem(R.id.action_translate_feed),
+                requireContext(),
+                org.schabi.newpipe.util.translate.TranslateSession.isFeedTranslateActive(config));
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull final MenuItem item) {
+        if (item.getItemId() == R.id.action_translate_feed) {
+            final boolean active = org.schabi.newpipe.util.translate.TranslateSession
+                    .toggleFeedTranslate();
+            org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+                    item, requireContext(), active);
+            if (infoListAdapter != null) {
+                infoListAdapter.notifyDataSetChanged();
+            }
+            return true;
+        }
         if (item.getItemId() == R.id.action_search_local) {
             openLocalFilter();
             return true;

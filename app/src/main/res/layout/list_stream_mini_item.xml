@@ -59,12 +59,28 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@+id/itemVideoTitleView"
+        android:layout_toStartOf="@+id/itemTranslateButton"
         android:layout_toEndOf="@+id/itemThumbnailView"
         android:layout_toRightOf="@+id/itemThumbnailView"
         android:lines="1"
         android:textAppearance="?android:attr/textAppearanceSmall"
         android:textSize="@dimen/video_item_search_uploader_text_size"
         tools:text="Uploader" />
+
+    <ImageView
+        android:id="@+id/itemTranslateButton"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_below="@+id/itemVideoTitleView"
+        android:layout_alignParentEnd="true"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:clickable="true"
+        android:contentDescription="@string/translate_action"
+        android:focusable="true"
+        android:padding="2dp"
+        android:src="@drawable/ic_translate"
+        android:visibility="gone"
+        tools:visibility="visible" />
 
     <org.schabi.newpipe.views.AnimatedProgressBar
         android:id="@+id/itemProgressView"

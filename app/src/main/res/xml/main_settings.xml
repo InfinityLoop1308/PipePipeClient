@@ -77,6 +77,12 @@
         android:title="@string/sponsor_block"
         app:iconSpaceReserved="false" />
 
+    <PreferenceScreen
+        android:fragment="org.schabi.newpipe.settings.TranslationSettingsFragment"
+        android:icon="@drawable/ic_translate"
+        android:title="@string/translation_settings_title"
+        app:iconSpaceReserved="false" />
+
 <!--    <PreferenceScreen-->
 <!--            android:fragment="org.schabi.newpipe.settings.ProxySettingsFragment"-->
 <!--            android:icon="@drawable/ic_proxy"-->

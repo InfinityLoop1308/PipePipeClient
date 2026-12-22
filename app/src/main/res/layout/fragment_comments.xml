@@ -4,15 +4,37 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
-    <androidx.compose.ui.platform.ComposeView
-        android:id="@+id/comment_sort"
+    <LinearLayout
+        android:id="@+id/comment_header_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:visibility="gone" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <androidx.compose.ui.platform.ComposeView
+            android:id="@+id/comment_sort"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:visibility="gone" />
+
+        <ImageButton
+            android:id="@+id/comment_translate_all_button"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_gravity="end|center_vertical"
+            android:layout_marginEnd="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/translate_all_comments"
+            android:padding="6dp"
+            android:src="@drawable/ic_translate"
+            android:visibility="gone"
+            tools:visibility="visible" />
+    </LinearLayout>
 
     <org.schabi.newpipe.views.NewPipeRecyclerView
         android:id="@+id/items_list"
-        android:layout_below="@id/comment_sort"
+        android:layout_below="@id/comment_header_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:scrollbars="vertical"

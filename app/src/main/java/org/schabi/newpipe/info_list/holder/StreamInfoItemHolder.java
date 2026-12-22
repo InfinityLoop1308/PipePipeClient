@@ -20,6 +20,7 @@ import androidx.preference.PreferenceManager;
 import org.schabi.newpipe.util.Localization;
 import org.schabi.newpipe.util.dearrow.DeArrowBinder;
 import org.schabi.newpipe.util.dearrow.DeArrowRow;
+import org.schabi.newpipe.util.translate.TranslateBinder;
 import org.schabi.newpipe.views.AnimatedProgressBar;
 
 import java.util.concurrent.TimeUnit;
@@ -129,6 +130,10 @@ public class StreamInfoItemHolder extends InfoItemHolder {
 
         DeArrowBinder.bind(DeArrowRow.from(item, item.getThumbnailUrl()),
                 itemVideoTitleView, itemThumbnailView);
+        TranslateBinder.bindStreamItem(
+                itemView.findViewById(R.id.itemTranslateButton),
+                itemVideoTitleView,
+                item.getName());
 
         itemView.setOnClickListener(view -> {
             if (itemBuilder.getOnStreamSelectedListener() != null) {

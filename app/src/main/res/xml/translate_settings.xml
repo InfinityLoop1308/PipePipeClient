@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:title="@string/translation_settings_title">
+
+    <PreferenceCategory
+        android:layout="@layout/settings_category_header_layout"
+        android:title="@string/translation_category_general">
+
+        <SwitchPreference
+            android:defaultValue="true"
+            android:key="@string/translate_enable_key"
+            android:summary="@string/translate_enable_summary"
+            android:title="@string/translate_enable_title"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:defaultValue="en"
+            android:dependency="@string/translate_enable_key"
+            android:entries="@array/translate_language_names"
+            android:entryValues="@array/translate_language_codes"
+            android:key="@string/translate_target_language_key"
+            android:title="@string/translate_target_language_title"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:defaultValue="google"
+            android:dependency="@string/translate_enable_key"
+            android:entries="@array/translate_provider_names"
+            android:entryValues="@array/translate_provider_values"
+            android:key="@string/translate_provider_key"
+            android:title="@string/translate_provider_title"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:defaultValue="replace"
+            android:dependency="@string/translate_enable_key"
+            android:entries="@array/translate_display_mode_names"
+            android:entryValues="@array/translate_display_mode_values"
+            android:key="@string/translate_display_mode_key"
+            android:title="@string/translate_display_mode_title"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreference
+            android:defaultValue="true"
+            android:dependency="@string/translate_enable_key"
+            android:key="@string/translate_skip_same_script_key"
+            android:summary="@string/translate_skip_same_script_summary"
+            android:title="@string/translate_skip_same_script_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreference
+            android:defaultValue="false"
+            android:dependency="@string/translate_enable_key"
+            android:key="@string/translate_auto_feed_key"
+            android:summary="@string/translate_auto_feed_summary"
+            android:title="@string/translate_auto_feed_title"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:layout="@layout/settings_category_header_layout"
+        android:title="@string/translation_category_buttons">
+
+        <SwitchPreference
+            android:defaultValue="true"
+            android:dependency="@string/translate_enable_key"
+            android:key="@string/translate_show_on_feed_key"
+            android:title="@string/translate_show_on_feed_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreference
+            android:defaultValue="true"
+            android:dependency="@string/translate_enable_key"
+            android:key="@string/translate_show_on_title_key"
+            android:title="@string/translate_show_on_title_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreference
+            android:defaultValue="true"
+            android:dependency="@string/translate_enable_key"
+            android:key="@string/translate_show_on_description_key"
+            android:title="@string/translate_show_on_description_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreference
+            android:defaultValue="true"
+            android:dependency="@string/translate_enable_key"
+            android:key="@string/translate_show_on_comments_key"
+            android:title="@string/translate_show_on_comments_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreference
+            android:defaultValue="true"
+            android:dependency="@string/translate_enable_key"
+            android:key="@string/translate_show_on_chat_key"
+            android:title="@string/translate_show_on_chat_title"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreference
+            android:defaultValue="true"
+            android:dependency="@string/translate_enable_key"
+            android:key="@string/translate_show_on_headers_key"
+            android:title="@string/translate_show_on_headers_title"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:layout="@layout/settings_category_header_layout"
+        android:title="@string/translation_category_advanced">
+
+        <EditTextPreference
+            android:defaultValue=""
+            android:dependency="@string/translate_enable_key"
+            android:dialogMessage="@string/translate_instance_url_dialog_message"
+            android:key="@string/translate_instance_url_key"
+            android:summary="@string/translate_instance_url_summary"
+            android:title="@string/translate_instance_url_title"
+            app:iconSpaceReserved="false" />
+
+        <EditTextPreference
+            android:defaultValue=""
+            android:dependency="@string/translate_enable_key"
+            android:key="@string/translate_api_key_key"
+            android:summary="@string/translate_api_key_summary"
+            android:title="@string/translate_api_key_title"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:dependency="@string/translate_enable_key"
+            android:key="@string/translate_clear_cache_key"
+            android:summary="@string/translate_clear_cache_summary"
+            android:title="@string/translate_clear_cache_title"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

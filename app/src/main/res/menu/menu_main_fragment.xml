@@ -3,6 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
+        android:id="@+id/action_translate_feed"
+        android:checkable="true"
+        android:icon="@drawable/ic_translate"
+        android:orderInCategory="0"
+        android:title="@string/translate_feed_action"
+        app:showAsAction="ifRoom" />
+
+    <item
         android:id="@+id/action_search"
         android:icon="@drawable/ic_search"
         android:orderInCategory="1"

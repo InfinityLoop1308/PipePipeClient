@@ -1329,4 +1329,54 @@ Only add repositories you trust.</string>
 <string name="player_live_window_failure">Could not catch up to the live stream.</string>
 <string name="settings_category_errors_title">Errors</string>
 <string name="report_all_panel_errors">Allow reporting all errors from the error panel</string>
+
+<string name="translation_settings_title">Translation</string>
+<string name="translation_category_general">General</string>
+<string name="translation_category_buttons">Show Translate Button On</string>
+<string name="translation_category_advanced">Advanced</string>
+<string name="translate_enable_title">Enable built-in translation</string>
+<string name="translate_enable_summary">Show optional free translate buttons throughout the app. No API key required.</string>
+<string name="translate_target_language_title">Target language</string>
+<string name="translate_provider_title">Translation engine</string>
+<string name="translate_display_mode_title">Display mode</string>
+<string name="translate_skip_same_script_title">Skip text already in target script</string>
+<string name="translate_skip_same_script_summary">When bulk-translating feeds or live chat, skip messages already written in the target language script.</string>
+<string name="translate_auto_feed_title">Auto-translate feeds and lists</string>
+<string name="translate_auto_feed_summary">Automatically translate foreign titles in feeds, search, and video lists as you scroll.</string>
+<string name="translate_show_on_feed_title">Feeds, search, and video lists</string>
+<string name="translate_show_on_title_title">Video title</string>
+<string name="translate_show_on_description_title">Descriptions (video and channel)</string>
+<string name="translate_show_on_comments_title">Comments and replies</string>
+<string name="translate_show_on_chat_title">Livestream and VOD chat</string>
+<string name="translate_show_on_headers_title">Channel and playlist headers</string>
+<string name="translate_instance_url_title">Custom instance URL</string>
+<string name="translate_instance_url_summary">Optional custom URL for Lingva or LibreTranslate (leave blank for default).</string>
+<string name="translate_instance_url_dialog_message">Defaults: https://lingva.ml (Lingva) or https://libretranslate.com (LibreTranslate).</string>
+<string name="translate_api_key_title">LibreTranslate API key</string>
+<string name="translate_api_key_summary">Optional. Only needed if your LibreTranslate server requires an API key.</string>
+<string name="translate_clear_cache_title">Clear translation cache</string>
+<string name="translate_clear_cache_summary">Remove cached translations stored in memory.</string>
+<string name="translate_cache_cleared_toast">Translation cache cleared</string>
+<string name="translate_action">Translate</string>
+<string name="translate_show_original">Show original</string>
+<string name="translate_feed_action">Translate titles</string>
+<string name="translate_all_comments">Translate all</string>
+<string name="translate_title_menu">Translate title</string>
+<string name="translate_dialog_title">Translation (%1$s)</string>
+<string name="translate_loading">Translating…</string>
+<string name="translate_failed_toast">Translation failed. Check your connection or try another engine in Settings.</string>
+<string name="translate_change_language">Language</string>
+<string name="translate_language_changed_toast">Target language: %1$s</string>
+<string name="translate_chat_on_toast">Chat translation enabled (tap any message to toggle)</string>
+<string name="translate_chat_off_toast">Chat translation disabled</string>
+
+<string-array name="translate_provider_names">
+    <item>Google Translate (Free, no key)</item>
+    <item>Lingva Translate (Privacy proxy)</item>
+    <item>LibreTranslate (Self-hosted / custom)</item>
+</string-array>
+<string-array name="translate_display_mode_names">
+    <item>Replace text (tap again for original)</item>
+    <item>Show translation below original</item>
+</string-array>
 </resources>

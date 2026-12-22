@@ -23,10 +23,29 @@
             android:textAppearance="?android:attr/textAppearanceMedium"
             android:textSize="@dimen/video_item_detail_upload_date_text_size"
             android:textStyle="bold"
-            app:layout_constraintEnd_toStartOf="@+id/detail_select_description_button"
+            app:layout_constraintEnd_toStartOf="@+id/detail_translate_description_button"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             tools:text="Published on Oct 2, 2009" />
+
+        <ImageView
+            android:id="@+id/detail_translate_description_button"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginEnd="4dp"
+            android:layout_marginBottom="2dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:contentDescription="@string/translate_action"
+            android:focusable="true"
+            android:padding="5dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toTopOf="@+id/barrier"
+            app:layout_constraintDimensionRatio="1"
+            app:layout_constraintEnd_toStartOf="@+id/detail_select_description_button"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/ic_translate"
+            tools:visibility="visible" />
 
         <ImageView
             android:id="@+id/detail_select_description_button"
