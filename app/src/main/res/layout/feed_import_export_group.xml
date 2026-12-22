@@ -34,6 +34,7 @@
         android:orientation="horizontal">
 
         <org.schabi.newpipe.views.NewPipeTextView
+            android:id="@+id/subscription_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:paddingStart="16dp"

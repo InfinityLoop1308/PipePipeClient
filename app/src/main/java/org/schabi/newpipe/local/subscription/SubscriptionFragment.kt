@@ -362,6 +362,7 @@ class SubscriptionFragment : BaseStateFragment<SubscriptionState>() {
         val shouldUseGridLayout = shouldUseGridLayout(context)
         when (result) {
             is SubscriptionState.LoadedState -> {
+                importExportItem.updateSubscriptionCount(result.subscriptions.size)
                 result.subscriptions.forEach {
                     if (it is ChannelItem) {
                         it.gesturesListener = listenerChannelItem

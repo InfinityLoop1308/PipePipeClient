@@ -29,13 +29,19 @@ class FeedImportExportItem(
 ) : BindableItem<FeedImportExportGroupBinding>() {
 
     private var currentQuery = ""
+    private var subscriptionCount: Int? = null
 
     companion object {
         const val REFRESH_EXPANDED_STATUS = 123
         const val PAYLOAD_UPDATE_SEARCH = "update_search"
+        private const val PAYLOAD_UPDATE_COUNT = "update_count"
     }
 
     override fun bind(viewBinding: FeedImportExportGroupBinding, position: Int, payloads: MutableList<Any>) {
+        if (payloads.contains(PAYLOAD_UPDATE_COUNT)) {
+            bindSubscriptionTitle(viewBinding)
+            if (payloads.all { it == PAYLOAD_UPDATE_COUNT }) return
+        }
         if (payloads.contains(REFRESH_EXPANDED_STATUS)) {
             viewBinding.importExportOptions.apply { if (isExpanded) expand() else collapse() }
             return
@@ -76,9 +82,24 @@ class FeedImportExportItem(
     }
 
 
+    fun updateSubscriptionCount(count: Int) {
+        if (subscriptionCount == count) return
+        subscriptionCount = count
+        notifyChanged(PAYLOAD_UPDATE_COUNT)
+    }
+
+    private fun bindSubscriptionTitle(viewBinding: FeedImportExportGroupBinding) {
+        val context = viewBinding.root.context
+        val title = context.getString(R.string.tab_subscriptions)
+        viewBinding.subscriptionTitle.text = subscriptionCount?.let {
+            context.getString(R.string.subscription_title_with_count, title, it)
+        } ?: title
+    }
+
     override fun getLayout(): Int = R.layout.feed_import_export_group
 
     override fun bind(viewBinding: FeedImportExportGroupBinding, position: Int) {
+        bindSubscriptionTitle(viewBinding)
         if (viewBinding.importFromOptions.childCount == 0) setupImportFromItems(viewBinding.importFromOptions)
         if (viewBinding.exportToOptions.childCount == 0) setupExportToItems(viewBinding.exportToOptions)
 
