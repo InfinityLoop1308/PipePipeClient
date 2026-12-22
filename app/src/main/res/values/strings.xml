@@ -1362,6 +1362,14 @@ Only add repositories you trust.</string>
 <string name="translate_feed_action">Translate all</string>
 <string name="translate_all_on">Translate all: ON</string>
 <string name="translate_all_off">Translate all: OFF</string>
+<string name="translate_titles_on">Translate titles: ON</string>
+<string name="translate_titles_off">Translate titles: OFF</string>
+<string name="translate_titles_on_toast">Title translation enabled</string>
+<string name="translate_titles_off_toast">Title translation disabled</string>
+<string name="translate_related_on_toast">Next videos translation enabled</string>
+<string name="translate_related_off_toast">Next videos translation disabled</string>
+<string name="translate_comments_on_toast">Comments translation enabled</string>
+<string name="translate_comments_off_toast">Comments translation disabled</string>
 <string name="translate_channel_action">Translate channel</string>
 <string name="translate_playlist_action">Translate playlist</string>
 <string name="translate_channel_on_toast">Channel translation enabled</string>

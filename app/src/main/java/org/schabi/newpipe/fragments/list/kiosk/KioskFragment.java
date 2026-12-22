@@ -151,33 +151,36 @@ public class KioskFragment extends BaseListInfoFragment<StreamInfoItem, KioskInf
         }
         inflater.inflate(R.menu.menu_kiosk, menu);
         final var config = org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext());
-        org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+        org.schabi.newpipe.util.translate.TranslateBinder.updateTitlesMenuItem(
                 menu.findItem(R.id.action_translate_kiosk),
                 requireContext(),
-                org.schabi.newpipe.util.translate.TranslateSession.isGlobalTranslateActive(config));
+                org.schabi.newpipe.util.translate.TranslateSession.isFeedTranslateActive(config));
     }
 
     @Override
     public void onPrepareOptionsMenu(@NonNull final Menu menu) {
         super.onPrepareOptionsMenu(menu);
         final var config = org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext());
-        org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
+        org.schabi.newpipe.util.translate.TranslateBinder.updateTitlesMenuItem(
                 menu.findItem(R.id.action_translate_kiosk),
                 requireContext(),
-                org.schabi.newpipe.util.translate.TranslateSession.isGlobalTranslateActive(config));
+                org.schabi.newpipe.util.translate.TranslateSession.isFeedTranslateActive(config));
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull final MenuItem item) {
         if (item.getItemId() == R.id.action_translate_kiosk) {
             final boolean active = org.schabi.newpipe.util.translate.TranslateSession
-                    .toggleGlobalTranslateAll();
-            org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
-                    item, requireContext(), active);
-            activity.invalidateOptionsMenu();
+                    .toggleTitlesOnly();
+            final var config = org.schabi.newpipe.util.translate.TranslateSettings
+                    .read(requireContext());
+            org.schabi.newpipe.util.translate.TranslateBinder.updateTitlesMenuItem(
+                    item,
+                    requireContext(),
+                    org.schabi.newpipe.util.translate.TranslateSession.isFeedTranslateActive(config));
             android.widget.Toast.makeText(
                     requireContext(),
-                    active ? R.string.translate_global_on_toast : R.string.translate_global_off_toast,
+                    active ? R.string.translate_titles_on_toast : R.string.translate_titles_off_toast,
                     android.widget.Toast.LENGTH_SHORT
             ).show();
             if (infoListAdapter != null) {

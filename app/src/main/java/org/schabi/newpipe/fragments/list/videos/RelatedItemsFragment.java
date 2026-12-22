@@ -62,10 +62,31 @@ public class RelatedItemsFragment extends BaseListInfoFragment<InfoItem, Related
     @Override
     public void onViewCreated(@NonNull final View view, @Nullable final Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        final String scopeKey = org.schabi.newpipe.util.translate.TranslateSession
+                .relatedScope(url);
+        if (infoListAdapter != null) {
+            infoListAdapter.setTranslationScope(scopeKey);
+        }
         org.schabi.newpipe.util.translate.TranslateSession.scopeVersion.observe(
                 getViewLifecycleOwner(), v -> {
+                    if (getContext() == null) {
+                        return;
+                    }
+                    final var cfg = org.schabi.newpipe.util.translate.TranslateSettings
+                            .read(requireContext());
+                    final String currentScope = org.schabi.newpipe.util.translate.TranslateSession
+                            .relatedScope(url);
                     if (infoListAdapter != null) {
+                        infoListAdapter.setTranslationScope(currentScope);
                         infoListAdapter.notifyDataSetChanged();
+                    }
+                    if (headerBinding != null) {
+                        org.schabi.newpipe.util.translate.TranslateBinder.updateButtonTint(
+                                headerBinding.relatedTranslateAllButton,
+                                org.schabi.newpipe.util.translate.TranslateSession
+                                        .isScopeActive(currentScope, cfg),
+                                false,
+                                false);
                     }
                 });
     }
@@ -92,6 +113,49 @@ public class RelatedItemsFragment extends BaseListInfoFragment<InfoItem, Related
         headerBinding.autoplaySwitch.setOnCheckedChangeListener((compoundButton, b) ->
                 PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
                         .putBoolean(getString(R.string.auto_queue_key), b).apply());
+
+        final var cfg = org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext());
+        final String scopeKey = org.schabi.newpipe.util.translate.TranslateSession
+                .relatedScope(url);
+        headerBinding.relatedTranslateAllButton.setVisibility(
+                cfg.isSurfaceVisible(org.schabi.newpipe.util.translate.TranslateSurface.FEED)
+                        ? View.VISIBLE : View.GONE);
+        org.schabi.newpipe.util.translate.TranslateBinder.updateButtonTint(
+                headerBinding.relatedTranslateAllButton,
+                org.schabi.newpipe.util.translate.TranslateSession.isScopeActive(scopeKey, cfg),
+                false,
+                false);
+        headerBinding.relatedTranslateAllButton.setOnClickListener(v -> {
+            final String currentScope = org.schabi.newpipe.util.translate.TranslateSession
+                    .relatedScope(url);
+            if (currentScope == null) {
+                return;
+            }
+            final var currentCfg = org.schabi.newpipe.util.translate.TranslateSettings
+                    .read(requireContext());
+            final boolean active = org.schabi.newpipe.util.translate.TranslateSession
+                    .toggleScope(currentScope, currentCfg);
+            org.schabi.newpipe.util.translate.TranslateBinder.updateButtonTint(
+                    headerBinding.relatedTranslateAllButton, active, false, false);
+            android.widget.Toast.makeText(
+                    requireContext(),
+                    active ? R.string.translate_related_on_toast : R.string.translate_related_off_toast,
+                    android.widget.Toast.LENGTH_SHORT
+            ).show();
+            if (infoListAdapter != null) {
+                infoListAdapter.setTranslationScope(currentScope);
+                infoListAdapter.notifyDataSetChanged();
+            }
+        });
+        headerBinding.relatedTranslateAllButton.setOnLongClickListener(v -> {
+            org.schabi.newpipe.util.translate.TranslateSettings.showLanguagePicker(
+                    requireContext(), () -> {
+                        if (infoListAdapter != null) {
+                            infoListAdapter.notifyDataSetChanged();
+                        }
+                    });
+            return true;
+        });
 
         return headerBinding::getRoot;
     }

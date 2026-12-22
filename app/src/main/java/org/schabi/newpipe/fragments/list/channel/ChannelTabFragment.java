@@ -113,12 +113,27 @@ public class ChannelTabFragment extends BaseListInfoFragment<InfoItem, ChannelTa
         return inflater.inflate(R.layout.fragment_channel_tab, container, false);
     }
 
+    @Nullable
+    private String resolveChannelScope() {
+        if (getParentFragment() instanceof ChannelFragment cf) {
+            final String parentScope = cf.getChannelScopeKey();
+            if (parentScope != null) {
+                return parentScope;
+            }
+        }
+        return org.schabi.newpipe.util.translate.TranslateSession.channelScope(url);
+    }
+
     @Override
     public void onViewCreated(@NonNull final View view, @Nullable final Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        if (infoListAdapter != null) {
+            infoListAdapter.setTranslationScope(resolveChannelScope());
+        }
         org.schabi.newpipe.util.translate.TranslateSession.scopeVersion.observe(
                 getViewLifecycleOwner(), v -> {
                     if (infoListAdapter != null) {
+                        infoListAdapter.setTranslationScope(resolveChannelScope());
                         infoListAdapter.notifyDataSetChanged();
                     }
                 });

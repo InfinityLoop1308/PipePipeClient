@@ -147,15 +147,22 @@ public class PlaylistFragment extends BaseListInfoFragment<StreamInfoItem, Playl
     @Override
     protected void initViews(final View rootView, final Bundle savedInstanceState) {
         super.initViews(rootView, savedInstanceState);
-        rootView.setTag(
-                R.id.translate_scope,
-                org.schabi.newpipe.util.translate.TranslateSession.playlistScope(url));
+        final String scopeKey = org.schabi.newpipe.util.translate.TranslateSession
+                .playlistScope(url);
+        rootView.setTag(R.id.translate_scope, scopeKey);
+        if (infoListAdapter != null) {
+            infoListAdapter.setTranslationScope(scopeKey);
+        }
         infoListAdapter.setUseMiniVariant(true);
     }
 
     @Override
     public void onViewCreated(@NonNull final View view, @Nullable final Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        if (infoListAdapter != null) {
+            infoListAdapter.setTranslationScope(
+                    org.schabi.newpipe.util.translate.TranslateSession.playlistScope(url));
+        }
         org.schabi.newpipe.util.translate.TranslateSession.scopeVersion.observe(
                 getViewLifecycleOwner(), v -> {
                     if (getContext() == null) {
@@ -170,7 +177,17 @@ public class PlaylistFragment extends BaseListInfoFragment<StreamInfoItem, Playl
                     if (playlistTitleTranslateController != null) {
                         playlistTitleTranslateController.setAutoTranslate(active);
                     }
+                    if (headerBinding != null && currentInfo != null
+                            && !TextUtils.isEmpty(currentInfo.getUploaderName())) {
+                        headerBinding.uploaderName.setText(currentInfo.getUploaderName());
+                        headerBinding.uploaderName.setTag(R.id.translate_scope, scopeKey);
+                        org.schabi.newpipe.util.translate.TranslateBinder.bindStreamItem(
+                                null,
+                                headerBinding.uploaderName,
+                                currentInfo.getUploaderName());
+                    }
                     if (infoListAdapter != null) {
+                        infoListAdapter.setTranslationScope(scopeKey);
                         infoListAdapter.notifyDataSetChanged();
                     }
                 });
@@ -376,6 +393,13 @@ public class PlaylistFragment extends BaseListInfoFragment<StreamInfoItem, Playl
         // If we have an uploader put them into the UI
         if (!TextUtils.isEmpty(result.getUploaderName())) {
             headerBinding.uploaderName.setText(result.getUploaderName());
+            headerBinding.uploaderName.setTag(
+                    R.id.translate_scope,
+                    org.schabi.newpipe.util.translate.TranslateSession.playlistScope(url));
+            org.schabi.newpipe.util.translate.TranslateBinder.bindStreamItem(
+                    null,
+                    headerBinding.uploaderName,
+                    result.getUploaderName());
             if (!TextUtils.isEmpty(result.getUploaderUrl())) {
                 headerBinding.uploaderLayout.setOnClickListener(v -> {
                     try {

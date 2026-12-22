@@ -6,7 +6,7 @@
         android:id="@+id/action_translate_kiosk"
         android:icon="@drawable/ic_translate"
         android:orderInCategory="2"
-        android:title="@string/translate_all_off"
+        android:title="@string/translate_titles_off"
         app:showAsAction="never" />
 
     <item

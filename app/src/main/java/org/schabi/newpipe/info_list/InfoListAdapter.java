@@ -104,6 +104,12 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
     private Supplier<View> headerSupplier = null;
     private Supplier<View> footerSupplier = null;
+    @Nullable
+    private String translationScope = null;
+
+    public void setTranslationScope(@Nullable final String scope) {
+        this.translationScope = scope;
+    }
 
     /** Payload used to only refresh the selection highlight of bound items. */
     public static final Object SELECTION_PAYLOAD = new Object();
@@ -474,6 +480,7 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                     : footerSupplier.get());
         }
         if (holder instanceof InfoItemHolder) {
+            holder.itemView.setTag(R.id.translate_scope, translationScope);
             // If header is present, offset the items by -1
             final InfoItem item = shownList().get(hasHeader() ? position - 1 : position);
             ((InfoItemHolder) holder).updateFromItem(item, recordManager);

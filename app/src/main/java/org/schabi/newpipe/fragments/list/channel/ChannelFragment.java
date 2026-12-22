@@ -201,12 +201,23 @@ public class ChannelFragment extends BaseStateFragment<ChannelInfo>
         updateChannelTranslateMenuItem(menu.findItem(R.id.action_translate_channel));
     }
 
+    @Nullable
+    public String getChannelScopeKey() {
+        final String keyUrl = currentInfo != null && !TextUtils.isEmpty(currentInfo.getUrl())
+                ? currentInfo.getUrl()
+                : url;
+        return org.schabi.newpipe.util.translate.TranslateSession.channelScope(keyUrl);
+    }
+
     private void updateChannelTranslateMenuItem(@Nullable final MenuItem item) {
         if (item == null || getContext() == null) {
             return;
         }
         final var config = org.schabi.newpipe.util.translate.TranslateSettings.read(requireContext());
-        final String scopeKey = org.schabi.newpipe.util.translate.TranslateSession.channelScope(url);
+        final String scopeKey = getChannelScopeKey();
+        if (binding != null) {
+            binding.getRoot().setTag(R.id.translate_scope, scopeKey);
+        }
         final boolean active = org.schabi.newpipe.util.translate.TranslateSession
                 .isScopeActive(scopeKey, config);
         org.schabi.newpipe.util.translate.TranslateBinder.updateMenuItem(
@@ -216,8 +227,11 @@ public class ChannelFragment extends BaseStateFragment<ChannelInfo>
     @Override
     public boolean onOptionsItemSelected(final MenuItem item) {
         if (item.getItemId() == R.id.action_translate_channel) {
-            final String scopeKey = org.schabi.newpipe.util.translate.TranslateSession.channelScope(url);
+            final String scopeKey = getChannelScopeKey();
             if (scopeKey != null) {
+                if (binding != null) {
+                    binding.getRoot().setTag(R.id.translate_scope, scopeKey);
+                }
                 final var config = org.schabi.newpipe.util.translate.TranslateSettings
                         .read(requireContext());
                 final boolean active = org.schabi.newpipe.util.translate.TranslateSession

@@ -102,6 +102,27 @@ object TranslateBinder {
         item.icon = icon
     }
 
+    @JvmStatic
+    fun updateTitlesMenuItem(item: MenuItem?, context: Context, active: Boolean) {
+        if (item == null) return
+        val config = TranslateSettings.read(context)
+        item.isVisible = config.enabled
+        item.title = context.getString(
+            if (active) R.string.translate_titles_on else R.string.translate_titles_off
+        )
+        val icon = ContextCompat.getDrawable(
+            context,
+            if (active) R.drawable.ic_translate_on else R.drawable.ic_translate
+        )?.mutate() ?: return
+        if (!active) {
+            icon.setTint(Color.WHITE)
+            icon.alpha = 210
+        } else {
+            icon.alpha = 255
+        }
+        item.icon = icon
+    }
+
     private fun formatOutput(original: String, translated: String, mode: TranslateDisplayMode): String {
         return if (mode == TranslateDisplayMode.APPEND && translated != original) {
             "$original\n$translated"
@@ -343,8 +364,7 @@ object TranslateBinder {
             }
         }
 
-        val autoActive = TranslateSession.isCommentsTranslateAll()
-            || TranslateSession.isViewAutoTranslate(contentView, config)
+        val autoActive = TranslateSession.isViewAutoTranslate(contentView, config)
         if (autoActive && (!config.skipSameScript || TranslateApi.needsTranslation(plainText, config.targetLanguage))) {
             val cached = TranslateRepository.getCached(plainText, config)
             if (cached != null) {

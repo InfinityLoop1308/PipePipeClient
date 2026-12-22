@@ -92,23 +92,41 @@ public class CommentsFragment extends BaseListInfoFragment<CommentsInfoItem, Com
             itemsList.scrollToPosition(0);
         });
 
+        final String commentsScope = org.schabi.newpipe.util.translate.TranslateSession
+                .commentsScope(url);
+        if (infoListAdapter != null) {
+            infoListAdapter.setTranslationScope(commentsScope);
+        }
+
         final android.widget.ImageButton translateAllBtn =
                 rootView.findViewById(R.id.comment_translate_all_button);
         if (translateAllBtn != null) {
-            final boolean show = org.schabi.newpipe.util.translate.TranslateSettings
-                    .read(requireContext())
+            final var initConfig = org.schabi.newpipe.util.translate.TranslateSettings
+                    .read(requireContext());
+            final boolean show = initConfig
                     .isSurfaceVisible(org.schabi.newpipe.util.translate.TranslateSurface.COMMENTS);
             translateAllBtn.setVisibility(show ? View.VISIBLE : View.GONE);
             org.schabi.newpipe.util.translate.TranslateBinder.updateButtonTint(
                     translateAllBtn,
-                    org.schabi.newpipe.util.translate.TranslateSession.isCommentsTranslateAll(),
+                    org.schabi.newpipe.util.translate.TranslateSession
+                            .isScopeActive(commentsScope, initConfig),
                     false,
                     false);
             translateAllBtn.setOnClickListener(v -> {
+                if (commentsScope == null) {
+                    return;
+                }
+                final var cfg = org.schabi.newpipe.util.translate.TranslateSettings
+                        .read(requireContext());
                 final boolean active = org.schabi.newpipe.util.translate.TranslateSession
-                        .toggleCommentsTranslateAll();
+                        .toggleScope(commentsScope, cfg);
                 org.schabi.newpipe.util.translate.TranslateBinder.updateButtonTint(
                         translateAllBtn, active, false, false);
+                android.widget.Toast.makeText(
+                        requireContext(),
+                        active ? R.string.translate_comments_on_toast : R.string.translate_comments_off_toast,
+                        android.widget.Toast.LENGTH_SHORT
+                ).show();
                 if (infoListAdapter != null) {
                     infoListAdapter.notifyDataSetChanged();
                 }
@@ -122,15 +140,25 @@ public class CommentsFragment extends BaseListInfoFragment<CommentsInfoItem, Com
                         });
                 return true;
             });
-            org.schabi.newpipe.util.translate.TranslateSession.commentsTranslateAll
-                    .observe(getViewLifecycleOwner(), active ->
-                            org.schabi.newpipe.util.translate.TranslateBinder.updateButtonTint(
-                                    translateAllBtn, Boolean.TRUE.equals(active), false, false));
             org.schabi.newpipe.util.translate.TranslateSession.scopeVersion
                     .observe(getViewLifecycleOwner(), v -> {
+                        if (getContext() == null) {
+                            return;
+                        }
+                        final var cfg = org.schabi.newpipe.util.translate.TranslateSettings
+                                .read(requireContext());
+                        final String scope = org.schabi.newpipe.util.translate.TranslateSession
+                                .commentsScope(url);
                         if (infoListAdapter != null) {
+                            infoListAdapter.setTranslationScope(scope);
                             infoListAdapter.notifyDataSetChanged();
                         }
+                        org.schabi.newpipe.util.translate.TranslateBinder.updateButtonTint(
+                                translateAllBtn,
+                                org.schabi.newpipe.util.translate.TranslateSession
+                                        .isScopeActive(scope, cfg),
+                                false,
+                                false);
                     });
         }
     }

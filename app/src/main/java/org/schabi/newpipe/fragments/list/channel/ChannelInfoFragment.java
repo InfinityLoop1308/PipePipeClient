@@ -88,8 +88,15 @@ public class ChannelInfoFragment extends StateSaverFragment {
                     }
                     final var config = org.schabi.newpipe.util.translate.TranslateSettings
                             .read(requireContext());
+                    String scopeKey = null;
+                    if (getParentFragment() instanceof ChannelFragment cf) {
+                        scopeKey = cf.getChannelScopeKey();
+                    } else if (channelInfo != null) {
+                        scopeKey = org.schabi.newpipe.util.translate.TranslateSession
+                                .channelScope(channelInfo.getUrl());
+                    }
                     final boolean active = org.schabi.newpipe.util.translate.TranslateSession
-                            .isViewAutoTranslate(binding.getRoot(), config);
+                            .isScopeActive(scopeKey, config);
                     bioTranslateController.setAutoTranslate(active);
                 });
     }

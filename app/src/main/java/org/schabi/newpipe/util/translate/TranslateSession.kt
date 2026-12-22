@@ -7,28 +7,30 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Shared in-memory toggle state for:
- * - Global "Translate all" (applies across Home, Recommended, Lives, Top 100, Search,
- *   Video Detail, Title, Description, Comments, Chat, Related items, etc.)
- * - Independent per-channel and per-playlist scopes (inherit global state when first opened,
- *   then toggle independently without affecting Home!)
+ * - Global "Translate all" (toolbar button on Home/Feed: drives titles, descriptions, comments,
+ *   chat, related items, channels, and playlists)
+ * - "Translate titles" (3-dot menu toggle: translates titles on feeds/kiosks/lists without
+ *   touching comments, chat, or descriptions)
+ * - Independent per-page scopes (channel, playlist, comments, related): inherit Global state
+ *   when first opened, then toggle cleanly ON/OFF regardless of Global state!
  */
 object TranslateSession {
-    /** Global Translate All toggle controlled from the main toolbar / overflow menu. */
+    /** Global Translate All toggle controlled from the main toolbar. */
     @JvmField
     val globalTranslateAll = MutableLiveData(false)
 
-    /** Independent per-page scope overrides (e.g. "channel:<url>" or "playlist:<url>"). */
+    /** Separate titles-only toggle controlled from the 3-dot menu on Home/Kiosk. */
+    @JvmField
+    val titlesOnlyTranslate = MutableLiveData(false)
+
+    /** Independent per-page scope overrides keyed by "channel:<url>", "playlist:<url>", etc. */
     private val scopeOverrides = ConcurrentHashMap<String, Boolean>()
 
     /** Whether live/VOD chat messages should be translated automatically. */
     @JvmField
     val chatTranslateEnabled = MutableLiveData(false)
 
-    /** Whether visible comments in the current session should be translated automatically. */
-    @JvmField
-    val commentsTranslateAll = MutableLiveData(false)
-
-    /** Bumped whenever global translate or any channel/playlist scope changes. */
+    /** Bumped whenever global, titles-only, or any per-page scope changes. */
     @JvmField
     val scopeVersion = MutableLiveData(0)
 
@@ -44,7 +46,15 @@ object TranslateSession {
     fun playlistScope(url: String?): String? =
         if (url.isNullOrBlank()) null else "playlist:$url"
 
-    /** Walks up the view tree to find an enclosing channel or playlist translation scope. */
+    @JvmStatic
+    fun commentsScope(url: String?): String? =
+        if (url.isNullOrBlank()) null else "comments:$url"
+
+    @JvmStatic
+    fun relatedScope(url: String?): String? =
+        if (url.isNullOrBlank()) null else "related:$url"
+
+    /** Walks up the view tree to find an explicit translation scope tag (stamped by adapters & fragments). */
     @JvmStatic
     fun resolveScopeKey(view: View?): String? {
         var current: View? = view
@@ -64,8 +74,13 @@ object TranslateSession {
         config.enabled && (config.autoTranslateFeed || globalTranslateAll.value == true)
 
     @JvmStatic
+    fun isTitlesOnlyActive(config: TranslateConfig): Boolean =
+        config.enabled && (titlesOnlyTranslate.value == true)
+
+    /** Backwards-compatible helper used by unscoped title lists. */
+    @JvmStatic
     fun isFeedTranslateActive(config: TranslateConfig): Boolean =
-        isGlobalTranslateActive(config)
+        isGlobalTranslateActive(config) || isTitlesOnlyActive(config)
 
     @JvmStatic
     fun isScopeActive(scopeKey: String?, config: TranslateConfig): Boolean {
@@ -73,8 +88,9 @@ object TranslateSession {
         if (scopeKey != null) {
             val override = scopeOverrides[scopeKey]
             if (override != null) return override
+            return isGlobalTranslateActive(config)
         }
-        return isGlobalTranslateActive(config)
+        return isGlobalTranslateActive(config) || isTitlesOnlyActive(config)
     }
 
     @JvmStatic
@@ -85,9 +101,17 @@ object TranslateSession {
     fun toggleGlobalTranslateAll(): Boolean {
         val next = !(globalTranslateAll.value == true)
         globalTranslateAll.value = next
-        // Global Translate All drives comments and chat together too
-        commentsTranslateAll.value = next
+        // Global Translate All drives chat too (while comments/channels/playlists/related
+        // have independent per-page overrides that fall back to Global when untouched)
         chatTranslateEnabled.value = next
+        bumpScopeVersion()
+        return next
+    }
+
+    @JvmStatic
+    fun toggleTitlesOnly(): Boolean {
+        val next = !(titlesOnlyTranslate.value == true)
+        titlesOnlyTranslate.value = next
         bumpScopeVersion()
         return next
     }
@@ -112,16 +136,6 @@ object TranslateSession {
     fun toggleChatTranslate(): Boolean {
         val next = !isChatTranslateEnabled()
         chatTranslateEnabled.value = next
-        return next
-    }
-
-    @JvmStatic
-    fun isCommentsTranslateAll(): Boolean = commentsTranslateAll.value == true
-
-    @JvmStatic
-    fun toggleCommentsTranslateAll(): Boolean {
-        val next = !isCommentsTranslateAll()
-        commentsTranslateAll.value = next
         return next
     }
 

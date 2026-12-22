@@ -715,9 +715,23 @@ public class ChannelVideosFragment extends BaseListInfoFragment<StreamInfoItem, 
     private org.schabi.newpipe.util.translate.TranslateBinder.SingleTargetController
             channelTitleTranslateController;
 
+    @Nullable
+    private String resolveChannelScope() {
+        if (getParentFragment() instanceof ChannelFragment cf) {
+            final String parentScope = cf.getChannelScopeKey();
+            if (parentScope != null) {
+                return parentScope;
+            }
+        }
+        return org.schabi.newpipe.util.translate.TranslateSession.channelScope(url);
+    }
+
     @Override
     public void onViewCreated(@NonNull final View view, @Nullable final Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        if (infoListAdapter != null) {
+            infoListAdapter.setTranslationScope(resolveChannelScope());
+        }
         org.schabi.newpipe.util.translate.TranslateSession.scopeVersion.observe(
                 getViewLifecycleOwner(), v -> {
                     if (getContext() == null) {
@@ -725,12 +739,14 @@ public class ChannelVideosFragment extends BaseListInfoFragment<StreamInfoItem, 
                     }
                     final var config = org.schabi.newpipe.util.translate.TranslateSettings
                             .read(requireContext());
+                    final String scopeKey = resolveChannelScope();
                     final boolean active = org.schabi.newpipe.util.translate.TranslateSession
-                            .isViewAutoTranslate(view, config);
+                            .isScopeActive(scopeKey, config);
                     if (channelTitleTranslateController != null) {
                         channelTitleTranslateController.setAutoTranslate(active);
                     }
                     if (infoListAdapter != null) {
+                        infoListAdapter.setTranslationScope(scopeKey);
                         infoListAdapter.notifyDataSetChanged();
                     }
                 });
@@ -748,12 +764,16 @@ public class ChannelVideosFragment extends BaseListInfoFragment<StreamInfoItem, 
                         translated -> headerBinding.channelTitleView.setText(translated),
                         () -> headerBinding.channelTitleView.setText(title)
                 );
-        if (getContext() != null && getView() != null) {
+        if (getContext() != null) {
             final var config = org.schabi.newpipe.util.translate.TranslateSettings
                     .read(requireContext());
-            final boolean active = org.schabi.newpipe.util.translate.TranslateSession
-                    .isViewAutoTranslate(getView(), config);
-            channelTitleTranslateController.setAutoTranslate(active);
+            final String scopeKey = resolveChannelScope();
+            if (infoListAdapter != null) {
+                infoListAdapter.setTranslationScope(scopeKey);
+            }
+            channelTitleTranslateController.setAutoTranslate(
+                    org.schabi.newpipe.util.translate.TranslateSession
+                            .isScopeActive(scopeKey, config));
         }
     }
 
