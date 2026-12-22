@@ -62,6 +62,14 @@
         app:singleLineTitle="false"
         app:iconSpaceReserved="false" />
 
+    <SwitchPreferenceCompat
+        android:defaultValue="true"
+        android:key="@string/downloads_embed_metadata_key"
+        android:summary="@string/downloads_embed_metadata_summary"
+        android:title="@string/downloads_embed_metadata_title"
+        app:singleLineTitle="false"
+        app:iconSpaceReserved="false" />
+
 <!--    <SwitchPreferenceCompat-->
 <!--        android:defaultValue="true"-->
 <!--        android:key="@string/downloads_queue_limit"-->

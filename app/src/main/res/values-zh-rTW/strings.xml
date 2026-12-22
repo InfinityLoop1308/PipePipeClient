@@ -1277,4 +1277,6 @@
 <string name="settings_category_sponsor_block_category_hook_summary">為後續內容鋪設懸念的引子，以及不含新資訊的開場問候或結尾道別。</string>
 <string name="subscribe_selected_channels_confirm">訂閱所有選取影片的頻道？</string>
 <string name="subscribe_selected_channels_result">新增訂閱：%1$d，失敗：%2$d。</string>
+<string name="downloads_embed_metadata_title">嵌入中繼資料</string>
+<string name="downloads_embed_metadata_summary">將影片標題、上傳者名稱和縮圖寫入下載的音訊和影片檔案</string>
 </resources>

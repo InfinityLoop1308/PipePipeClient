@@ -465,7 +465,9 @@ public class DownloadManagerService extends Service {
         mission.resourceManifestUrls = normalizeResourceMetadata(resourceManifestUrls, urls);
         mission.resourceIsUrls = normalizeResourceBooleans(resourceIsUrls, urls);
         mission.resourceRequestHeaders = resourceRequestHeaders;
-        mission.mediaMetadata = (DownloadMetadata) intent.getSerializableExtra(EXTRA_MEDIA_METADATA);
+        if (mPrefs.getBoolean(getString(R.string.downloads_embed_metadata_key), true)) {
+            mission.mediaMetadata = (DownloadMetadata) intent.getSerializableExtra(EXTRA_MEDIA_METADATA);
+        }
 
         if (DEBUG && ps == null && urls != null && urls.length > 1
                 && !HlsDownloadStreamHelper.containsHlsResource(mission.resourceDeliveryMethods,
