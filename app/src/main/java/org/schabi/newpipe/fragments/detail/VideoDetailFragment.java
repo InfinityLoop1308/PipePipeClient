@@ -537,9 +537,9 @@ public final class VideoDetailFragment
     public void onClick(final View v) {
         final int id = v.getId();
         if (id == R.id.detail_controls_background) {
-            openBackgroundPlayer();
+            replaceQueueIfUserConfirms(playQueue, this::openBackgroundPlayer);
         } else if (id == R.id.detail_controls_popup) {
-            openPopupPlayer();
+            replaceQueueIfUserConfirms(playQueue, this::openPopupPlayer);
         } else if (id == R.id.detail_controls_playlist_append) {
             if (getFM() != null && currentInfo != null) {
                 disposables.add(
@@ -598,16 +598,18 @@ public final class VideoDetailFragment
                         currentInfo.getSubChannelName());
             }
         } else if (id == R.id.detail_thumbnail_root_layout) {
-            if (currentInfo != null) {
-                pendingStartupTraceId = PlaybackStartupTrace.begin(
-                        currentInfo.getId(), currentInfo.getUrl());
-            }
-            autoPlayEnabled = true; // forcefully start playing
-            // FIXME Workaround #7427
-            if (isPlayerAvailable()) {
-                player.setRecovery();
-            }
-            openVideoPlayerAutoFullscreen();
+            replaceQueueIfUserConfirms(playQueue, () -> {
+                if (currentInfo != null) {
+                    pendingStartupTraceId = PlaybackStartupTrace.begin(
+                            currentInfo.getId(), currentInfo.getUrl());
+                }
+                autoPlayEnabled = true; // forcefully start playing
+                // FIXME Workaround #7427
+                if (isPlayerAvailable()) {
+                    player.setRecovery();
+                }
+                openVideoPlayerAutoFullscreen();
+            });
         } else if (id == R.id.detail_video_title_view
                 || id == R.id.detail_title_root_layout
                 || id == R.id.detail_toggle_secondary_controls_view) {
@@ -1555,6 +1557,35 @@ public final class VideoDetailFragment
         } else {
             playerHolder.stopService();
         }
+    }
+
+    /**
+     * Runs the action right away, unless it would discard upcoming streams the user enqueued and
+     * the user wants to be asked before that happens.
+     *
+     * @param newQueue  the queue which is going to replace the active one, or null if it is only
+     *                  going to be created from the opened stream
+     * @param onConfirm the action replacing the active queue
+     */
+    public void replaceQueueIfUserConfirms(@Nullable final PlayQueue newQueue,
+                                           @NonNull final Runnable onConfirm) {
+        @Nullable final PlayQueue activeQueue = isPlayerAvailable() ? player.getPlayQueue() : null;
+
+        // The player is stopped if the user closed it, its queue is not in use anymore then
+        if (activeQueue == null
+                || !playerIsNotStopped()
+                || !PlayerHelper.isClearingQueueConfirmationRequired(activity)
+                || !activeQueue.hasUpcomingUserStreams()
+                || (newQueue != null && activeQueue.equalStreams(newQueue))) {
+            onConfirm.run();
+            return;
+        }
+
+        new AlertDialog.Builder(activity)
+                .setMessage(R.string.clear_queue_confirmation_message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.ok, (dialog, which) -> onConfirm.run())
+                .show();
     }
 
     private PlayQueue setupPlayQueueForIntent() {
