@@ -1175,7 +1175,8 @@
 <string name="name_sort_locale_japanese">Japanese</string>
 <string name="name_sort_locale_korean">Korean</string>
 <string name="pinch_to_zoom_gesture_control_title">Pinch to zoom</string>
-<string name="pinch_to_zoom_gesture_control_summary">Pinch to zoom the video in fullscreen. While zoomed, drag to pan and double-tap to reset</string>
+<string name="pinch_to_zoom_gesture_control_summary">Pinch to zoom the video in fullscreen. A small zoom snaps to fill the screen without black bars. While zoomed, drag to pan and double-tap to reset</string>
+<string name="pinch_zoom_to_fill">Zoomed to fill</string>
 <string name="bullet_comments_chat_mode_title">Show live chat and danmaku as chat</string>
 <string name="bullet_comments_chat_mode_summary">On: shown in a chat panel (YouTube style). Off: all shown as scrolling danmaku over the video (BiliBili/NicoNico style)</string>
 <string name="chat_tab_description">Chat</string>
