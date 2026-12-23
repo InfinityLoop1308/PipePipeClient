@@ -1915,4 +1915,5 @@
     <string name="feed_check_livestreams_key" translatable="false">feed_check_livestreams</string>
     <string name="show_error_warnings_key" translatable="false">show_error_warnings</string>
     <string name="report_all_panel_errors_key" translatable="false">report_all_panel_errors</string>
+    <string name="subscription_list_sort_mode_key" translatable="false">subscription_list_sort_mode</string>
 </resources>

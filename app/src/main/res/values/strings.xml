@@ -1330,4 +1330,7 @@ Only add repositories you trust.</string>
 <string name="settings_category_errors_title">Errors</string>
 <string name="report_all_panel_errors">Allow reporting all errors from the error panel</string>
 <string name="export_channel_group">Export channel group</string>
+<string name="subscription_sort_title">Sort subscriptions</string>
+<string name="subscription_sort_subscribers_desc">Most subscribers first</string>
+<string name="subscription_sort_subscribers_asc">Fewest subscribers first</string>
 </resources>

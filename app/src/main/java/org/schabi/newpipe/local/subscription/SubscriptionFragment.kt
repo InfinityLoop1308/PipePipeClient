@@ -139,6 +139,32 @@ class SubscriptionFragment : BaseStateFragment<SubscriptionState>() {
 
         activity.supportActionBar?.setDisplayShowTitleEnabled(true)
         activity.supportActionBar?.setTitle(R.string.tab_subscriptions)
+        menu.add(R.string.subscription_sort_title).apply {
+            setIcon(R.drawable.ic_sort)
+            setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+            setOnMenuItemClickListener {
+                showSubscriptionSortDialog()
+                true
+            }
+        }
+    }
+
+    private fun showSubscriptionSortDialog() {
+        val modes = SubscriptionViewModel.SortMode.values()
+        val labels = arrayOf(
+            getString(R.string.sort_name_ascending),
+            getString(R.string.sort_name_descending),
+            getString(R.string.subscription_sort_subscribers_desc),
+            getString(R.string.subscription_sort_subscribers_asc)
+        )
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.subscription_sort_title)
+            .setSingleChoiceItems(labels, viewModel.sortMode.ordinal) { dialog, which ->
+                viewModel.updateSortMode(modes[which])
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun setupBroadcastReceiver() {
