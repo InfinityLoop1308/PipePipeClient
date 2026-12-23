@@ -353,7 +353,6 @@
 <string name="no_playlist_bookmarked_yet">No playlist bookmarks yet</string>
 <string name="select_a_kiosk">Select a kiosk</string>
 <string name="export_complete_toast">Exported</string>
-<string name="export_channel_group">Export channel group</string>
 <string name="import_complete_toast">Imported</string>
 <string name="no_valid_zip_file">No valid ZIP file</string>
 <string name="could_not_import_all_files">Warning: Could not import all files.</string>
@@ -1330,4 +1329,5 @@ Only add repositories you trust.</string>
 <string name="player_live_window_failure">Could not catch up to the live stream.</string>
 <string name="settings_category_errors_title">Errors</string>
 <string name="report_all_panel_errors">Allow reporting all errors from the error panel</string>
+<string name="export_channel_group">Export channel group</string>
 </resources>

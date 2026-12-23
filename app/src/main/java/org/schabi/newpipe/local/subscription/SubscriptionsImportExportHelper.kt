@@ -23,15 +23,11 @@ import java.util.Locale
  * This helper must be created before its fragment reaches the created state because it registers
  * activity result launchers.
  */
-class SubscriptionsImportExportHelper @JvmOverloads constructor(
-    private val fragment: Fragment,
-    private val exportGroupId: () -> Long = { FeedGroupEntity.GROUP_ALL_ID }
-) {
+class SubscriptionsImportExportHelper(private val fragment: Fragment) {
     @Suppress("unused")
     private val detailsCoordinator = SubscriptionImportDetailsCoordinator(fragment)
 
-    private val requestExportLauncher =
-        fragment.registerForActivityResult(StartActivityForResult(), this::requestExportResult)
+    private val exporter = SubscriptionsExportHelper(fragment, FeedGroupEntity.GROUP_ALL_ID)
     private val requestImportLauncher =
         fragment.registerForActivityResult(StartActivityForResult(), this::requestImportResult)
 
@@ -44,9 +40,26 @@ class SubscriptionsImportExportHelper @JvmOverloads constructor(
         )
     }
 
+    fun exportSubscriptions() = exporter.exportSubscriptions()
+
+    private fun requestImportResult(result: ActivityResult) {
+        val inputUri = result.data?.data
+        if (inputUri != null && result.resultCode == Activity.RESULT_OK) {
+            fragment.requireContext().startService(
+                Intent(fragment.requireContext(), SubscriptionsImportService::class.java)
+                    .putExtra(KEY_MODE, PREVIOUS_EXPORT_MODE)
+                    .putExtra(KEY_VALUE, inputUri)
+            )
+        }
+    }
+}
+
+class SubscriptionsExportHelper(private val fragment: Fragment, private val groupId: Long) {
+    private val requestExportLauncher =
+        fragment.registerForActivityResult(StartActivityForResult(), this::requestExportResult)
+
     fun exportSubscriptions() {
         val date = SimpleDateFormat("yyyyMMddHHmm", Locale.ENGLISH).format(Date())
-        val groupId = exportGroupId()
         val exportName = if (groupId == FeedGroupEntity.GROUP_ALL_ID) {
             "newpipe_subscriptions_$date.json"
         } else {
@@ -72,24 +85,11 @@ class SubscriptionsImportExportHelper @JvmOverloads constructor(
             fragment.requireContext().startService(
                 Intent(fragment.requireContext(), SubscriptionsExportService::class.java)
                     .putExtra(SubscriptionsExportService.KEY_FILE_PATH, outputUri)
-                    .putExtra(SubscriptionsExportService.KEY_GROUP_ID, exportGroupId())
+                    .putExtra(SubscriptionsExportService.KEY_GROUP_ID, groupId)
             )
         }
-    }
-
-    private fun requestImportResult(result: ActivityResult) {
-        val inputUri = result.data?.data
-        if (inputUri != null && result.resultCode == Activity.RESULT_OK) {
-            fragment.requireContext().startService(
-                Intent(fragment.requireContext(), SubscriptionsImportService::class.java)
-                    .putExtra(KEY_MODE, PREVIOUS_EXPORT_MODE)
-                    .putExtra(KEY_VALUE, inputUri)
-            )
-        }
-    }
-
-    private companion object {
-        const val JSON_MIME_TYPE = "application/json"
-        val TAG: String = SubscriptionsImportExportHelper::class.java.simpleName
     }
 }
+
+private const val JSON_MIME_TYPE = "application/json"
+private const val TAG = "SubscriptionsImportExportHelper"
