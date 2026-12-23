@@ -6,7 +6,10 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import com.xwray.groupie.Group
+import io.reactivex.rxjava3.core.Flowable
 import io.reactivex.rxjava3.schedulers.Schedulers
+import org.schabi.newpipe.R
+import org.schabi.newpipe.database.feed.model.FeedGroupEntity
 import org.schabi.newpipe.local.feed.FeedDatabaseManager
 import org.schabi.newpipe.local.subscription.item.ChannelItem
 import org.schabi.newpipe.local.subscription.item.FeedGroupCardItem
@@ -69,9 +72,21 @@ class SubscriptionViewModel(application: Application) : AndroidViewModel(applica
     }
 
 
-    private var feedGroupItemsDisposable = feedDatabaseManager.groups()
+    private var feedGroupItemsDisposable = Flowable.combineLatest(
+        feedDatabaseManager.database().feedGroupDAO().getAllWithCounts(),
+        subscriptionManager.subscriptionTable().rowCount()
+    ) { groups, total ->
+        val all = FeedGroupCardItem(
+            FeedGroupEntity.GROUP_ALL_ID,
+            application.getString(R.string.all),
+            FeedGroupIcon.RSS,
+            total
+        )
+        listOf(all) + groups.map {
+            FeedGroupCardItem(it.group.uid, it.group.name, it.group.icon, it.subscriptionCount)
+        }
+    }
         .throttleLatest(DEFAULT_THROTTLE_TIMEOUT, TimeUnit.MILLISECONDS)
-        .map { it.map(::FeedGroupCardItem) }
         .subscribeOn(Schedulers.io())
         .subscribe(
             { mutableFeedGroupsLiveData.postValue(it) },

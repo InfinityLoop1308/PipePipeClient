@@ -2,6 +2,7 @@ package org.schabi.newpipe.database.feed.dao
 
 import androidx.lifecycle.LiveData
 import androidx.room.Dao
+import androidx.room.Embedded
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -12,6 +13,11 @@ import io.reactivex.rxjava3.core.Maybe
 import org.schabi.newpipe.database.feed.model.FeedGroupEntity
 import org.schabi.newpipe.database.feed.model.FeedGroupSubscriptionEntity
 
+data class FeedGroupWithCount(
+    @Embedded val group: FeedGroupEntity,
+    val subscriptionCount: Long
+)
+
 @Dao
 abstract class FeedGroupDAO {
 
@@ -20,6 +26,13 @@ abstract class FeedGroupDAO {
 
     @Query("SELECT * FROM feed_group ORDER BY sort_order ASC")
     abstract fun getAll(): Flowable<List<FeedGroupEntity>>
+
+    @Query("""
+        SELECT feed_group.*, (SELECT COUNT(*) FROM feed_group_subscription_join
+            WHERE group_id = feed_group.uid) AS subscriptionCount
+        FROM feed_group ORDER BY sort_order ASC
+    """)
+    abstract fun getAllWithCounts(): Flowable<List<FeedGroupWithCount>>
 
     @Query("SELECT * FROM feed_group WHERE uid = :groupId")
     abstract fun getGroup(groupId: Long): Maybe<FeedGroupEntity>

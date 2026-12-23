@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="64dp"
-    android:layout_height="48dp"
+    android:layout_height="64dp"
     android:layout_gravity="center_vertical"
     android:clickable="true"
     android:focusable="true"
@@ -45,6 +45,17 @@
             android:textStyle="bold"
             tools:ignore="SmallSp"
             tools:text="ALL" />
+
+        <org.schabi.newpipe.views.NewPipeTextView
+            android:id="@+id/subscription_count"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/card_item_contrast_color"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="11sp"
+            tools:text="785" />
     </LinearLayout>
 
     <!-- Overlay Border -->

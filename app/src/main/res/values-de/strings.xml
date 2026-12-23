@@ -30,6 +30,7 @@
 <string name="subscription_update_failed">Abonnement konnte nicht aktualisiert werden</string>
 <string name="show_info">Info anzeigen</string>
 <string name="tab_subscriptions">Abonnements</string>
+<string name="feed_group_subscription_count">%1$d Kanäle</string>
 <string name="tab_bookmarks">Gespeicherte Wiedergabelisten</string>
 <string name="tab_choose">Tab auswählen</string>
 <string name="back">Zurück</string>

@@ -180,7 +180,6 @@ class SubscriptionFragment : BaseStateFragment<SubscriptionState>() {
         Section().apply {
             val carouselAdapter = GroupAdapter<GroupieViewHolder<*>>()
 
-            carouselAdapter.add(FeedGroupCardItem(-1, getString(R.string.all), FeedGroupIcon.RSS))
             carouselAdapter.add(feedGroupsSection)
             carouselAdapter.add(FeedGroupAddItem())
 
