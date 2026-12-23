@@ -1270,4 +1270,5 @@
 <string name="player_live_window_failure">Der Anschluss an den Livestream konnte nicht wiederhergestellt werden.</string>
 <string name="settings_category_errors_title">Fehler</string>
 <string name="report_all_panel_errors">Das Melden aller Fehler über das Fehlerfeld zulassen</string>
+<string name="export_channel_group">Kanalgruppe exportieren</string>
 </resources>
