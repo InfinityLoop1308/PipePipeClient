@@ -317,6 +317,7 @@
 <string name="no_playlist_bookmarked_yet">Noch keine Playlists markiert</string>
 <string name="select_a_kiosk">Einen Kiosk auswählen</string>
 <string name="export_complete_toast">Exportiert</string>
+<string name="export_channel_group">Kanalgruppe exportieren</string>
 <string name="import_complete_toast">Importiert</string>
 <string name="no_valid_zip_file">Keine gültige ZIP-Datei</string>
 <string name="could_not_import_all_files">Warnung: Konnte nicht alle Dateien importieren.</string>

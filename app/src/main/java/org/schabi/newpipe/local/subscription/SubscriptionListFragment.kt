@@ -43,6 +43,7 @@ class SubscriptionListFragment : BaseStateFragment<FeedState>() {
     private val binding get() = _binding!!
 
     private lateinit var subscriptionManager: SubscriptionManager
+    private lateinit var importExportHelper: SubscriptionsImportExportHelper
     private val disposables: CompositeDisposable = CompositeDisposable()
     private val listQuery = SerialDisposable()
     private var hasChannels = false
@@ -82,6 +83,7 @@ class SubscriptionListFragment : BaseStateFragment<FeedState>() {
     override fun onAttach(context: Context) {
         super.onAttach(context)
         subscriptionManager = SubscriptionManager(requireContext())
+        importExportHelper = SubscriptionsImportExportHelper(this) { groupId }
     }
 
     override fun onCreateView(
@@ -118,6 +120,14 @@ class SubscriptionListFragment : BaseStateFragment<FeedState>() {
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         super.onCreateOptionsMenu(menu, inflater)
         inflater.inflate(R.menu.menu_subscription_list, menu)
+        menu.add(R.string.export_channel_group).apply {
+            isVisible = groupId != FeedGroupEntity.GROUP_ALL_ID
+            setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+            setOnMenuItemClickListener {
+                importExportHelper.exportSubscriptions()
+                true
+            }
+        }
 
         val searchItem = menu.findItem(R.id.action_search)
         searchView = searchItem?.actionView as? SearchView

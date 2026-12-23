@@ -5,6 +5,7 @@ import android.content.Intent
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.fragment.app.Fragment
+import org.schabi.newpipe.database.feed.model.FeedGroupEntity
 import org.schabi.newpipe.local.subscription.services.SubscriptionsExportService
 import org.schabi.newpipe.local.subscription.services.SubscriptionsImportService
 import org.schabi.newpipe.local.subscription.services.SubscriptionsImportService.KEY_MODE
@@ -22,7 +23,10 @@ import java.util.Locale
  * This helper must be created before its fragment reaches the created state because it registers
  * activity result launchers.
  */
-class SubscriptionsImportExportHelper(private val fragment: Fragment) {
+class SubscriptionsImportExportHelper @JvmOverloads constructor(
+    private val fragment: Fragment,
+    private val exportGroupId: () -> Long = { FeedGroupEntity.GROUP_ALL_ID }
+) {
     @Suppress("unused")
     private val detailsCoordinator = SubscriptionImportDetailsCoordinator(fragment)
 
@@ -42,7 +46,12 @@ class SubscriptionsImportExportHelper(private val fragment: Fragment) {
 
     fun exportSubscriptions() {
         val date = SimpleDateFormat("yyyyMMddHHmm", Locale.ENGLISH).format(Date())
-        val exportName = "newpipe_subscriptions_$date.json"
+        val groupId = exportGroupId()
+        val exportName = if (groupId == FeedGroupEntity.GROUP_ALL_ID) {
+            "newpipe_subscriptions_$date.json"
+        } else {
+            "newpipe_subscriptions_group_${groupId}_$date.json"
+        }
 
         NoFileManagerSafeGuard.launchSafe(
             requestExportLauncher,
@@ -63,6 +72,7 @@ class SubscriptionsImportExportHelper(private val fragment: Fragment) {
             fragment.requireContext().startService(
                 Intent(fragment.requireContext(), SubscriptionsExportService::class.java)
                     .putExtra(SubscriptionsExportService.KEY_FILE_PATH, outputUri)
+                    .putExtra(SubscriptionsExportService.KEY_GROUP_ID, exportGroupId())
             )
         }
     }

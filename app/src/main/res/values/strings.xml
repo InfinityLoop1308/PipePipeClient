@@ -353,6 +353,7 @@
 <string name="no_playlist_bookmarked_yet">No playlist bookmarks yet</string>
 <string name="select_a_kiosk">Select a kiosk</string>
 <string name="export_complete_toast">Exported</string>
+<string name="export_channel_group">Export channel group</string>
 <string name="import_complete_toast">Imported</string>
 <string name="no_valid_zip_file">No valid ZIP file</string>
 <string name="could_not_import_all_files">Warning: Could not import all files.</string>
