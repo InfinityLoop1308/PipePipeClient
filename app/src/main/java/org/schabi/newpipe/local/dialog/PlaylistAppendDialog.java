@@ -94,6 +94,8 @@ public final class PlaylistAppendDialog extends PlaylistDialog {
         playlistDuplicateIndicator = view.findViewById(R.id.playlist_duplicate);
 
         final SearchView playlistSearch = view.findViewById(R.id.playlist_search);
+        // Let the expanded search take the whole row, including on wide dialogs.
+        playlistSearch.setMaxWidth(Integer.MAX_VALUE);
         playlistSearch.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(final String query) {
