@@ -35,11 +35,20 @@
             tools:ignore="RtlHardcoded" />
     </RelativeLayout>
 
+    <androidx.appcompat.widget.SearchView
+        android:id="@+id/playlist_search"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/newPlaylist"
+        android:layout_marginHorizontal="@dimen/video_item_search_padding"
+        app:iconifiedByDefault="false"
+        app:queryHint="@string/search" />
+
     <org.schabi.newpipe.views.NewPipeTextView
         android:id="@+id/playlist_duplicate"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/newPlaylist"
+        android:layout_below="@id/playlist_search"
         android:layout_marginHorizontal="@dimen/video_item_search_padding"
         android:layout_marginBottom="@dimen/video_item_search_padding"
         android:gravity="center"
