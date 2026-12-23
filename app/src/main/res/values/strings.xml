@@ -1126,6 +1126,13 @@
 <string name="dearrow_original_fallback_title">Keep the original thumbnail</string>
 <string name="dearrow_original_fallback_summary">When no replacement frame is available, show the uploader\'s thumbnail instead of leaving a placeholder.</string>
 <string name="dearrow_settings_summary">Crowdsourced titles and thumbnails for YouTube videos. Tap to enable and tune.</string>
+<string name="dearrow_exclude_entry">Show original title and thumbnail</string>
+<string name="dearrow_exclude_video">This video</string>
+<string name="dearrow_exclude_channel">Everything from %1$s</string>
+<string name="dearrow_exclude_this_channel">Everything from this channel</string>
+<string name="dearrow_exclusions_title">Excluded videos and channels</string>
+<string name="dearrow_exclusions_summary">Long-press a video to exclude it or its channel. Tap here to remove exclusions.</string>
+<string name="dearrow_exclusions_empty">Nothing is excluded</string>
 <string name="player_lock">Lock screen</string>
 <string name="player_unlock">Unlock screen</string>
 <string name="sponsor_block_enter_start_time">Enter start time</string>

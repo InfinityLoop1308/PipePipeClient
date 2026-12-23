@@ -12,6 +12,7 @@ data class DeArrowConfig(
     val frameFallback: Boolean,
     val autoFormatTitles: Boolean,
     val originalFallback: Boolean,
+    val exclusions: DeArrowExclusions = DeArrowExclusions.NONE,
 ) {
     companion object {
         /** The shipped default: nothing happens until the user opts in. */

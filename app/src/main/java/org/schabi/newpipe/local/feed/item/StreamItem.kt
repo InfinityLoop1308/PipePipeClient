@@ -137,7 +137,8 @@ data class StreamItem(
 
         DeArrowBinder.bind(
             DeArrowRow.fromStored(
-                stream.serviceId, stream.url, stream.thumbnailUrl
+                stream.serviceId, stream.url, stream.thumbnailUrl,
+                stream.uploaderUrl, stream.uploader
             ),
             viewBinding.itemVideoTitleView, viewBinding.itemThumbnailView
         )

@@ -2138,7 +2138,8 @@ public final class VideoDetailFragment
         // after initThumbnailViews, which loads the uploader's thumbnail: the original URL is
         // deliberately not handed over, so the binder only ever paints a replacement over the
         // top and never blanks this view.
-        DeArrowBinder.bind(DeArrowRow.fromDetail(info.getServiceId(), info.getUrl()),
+        DeArrowBinder.bind(DeArrowRow.fromDetail(info.getServiceId(), info.getUrl(),
+                info.getUploaderUrl(), info.getUploaderName()),
                 binding.detailVideoTitleView, binding.detailThumbnailImageView);
         showMetaInfoInTextView(info.getMetaInfo(), binding.detailMetaInfoTextView,
                 binding.detailMetaInfoSeparator, disposables);

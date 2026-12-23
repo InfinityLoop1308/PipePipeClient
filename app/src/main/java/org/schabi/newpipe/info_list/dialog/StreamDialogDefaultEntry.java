@@ -30,6 +30,9 @@ import org.schabi.newpipe.local.dialog.PlaylistDialog;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.ServiceHelper;
+import org.schabi.newpipe.util.dearrow.DeArrowExclusions;
+import org.schabi.newpipe.util.dearrow.DeArrowSettings;
+import org.schabi.newpipe.util.dearrow.DeArrowVideoId;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 
 import java.util.Collections;
@@ -212,6 +215,35 @@ public enum StreamDialogDefaultEntry {
             fetchUploaderUrlIfSparse(fragment.requireContext(), serviceId, item.getUrl(),
                     item.getUploaderUrl(), subscribe);
         }
+    }),
+
+    DEARROW_EXCLUDE(R.string.dearrow_exclude_entry, (fragment, item) -> {
+        final Context context = fragment.requireContext();
+        final DeArrowExclusions exclusions = DeArrowSettings.read(context).getExclusions();
+        final String videoId = DeArrowVideoId.fromUrl(item.getUrl());
+        final boolean[] checked = {
+                exclusions.isVideoExcluded(videoId),
+                exclusions.isChannelExcluded(item.getUploaderUrl(), item.getUploaderName())};
+        new AlertDialog.Builder(context)
+                .setTitle(R.string.dearrow_exclude_entry)
+                .setMultiChoiceItems(new CharSequence[]{
+                        context.getString(R.string.dearrow_exclude_video),
+                        item.getUploaderName() == null
+                                ? context.getString(R.string.dearrow_exclude_this_channel)
+                                : context.getString(R.string.dearrow_exclude_channel,
+                                        item.getUploaderName())},
+                        checked, (dialog, which, isChecked) -> checked[which] = isChecked)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    if (videoId != null) {
+                        DeArrowExclusions.setVideoExcluded(context, videoId, item.getName(),
+                                checked[0]);
+                    }
+                    DeArrowExclusions.setChannelExcluded(context, item.getUploaderUrl(),
+                            item.getUploaderName(), checked[1]);
+                    DeArrowExclusions.rebindLists(fragment.getView());
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }),
 
     NAVIGATE_TO(R.string.navigate_to, (fragment, item) -> {

@@ -63,6 +63,13 @@
         <Preference
             app:iconSpaceReserved="false"
             android:dependency="@string/dearrow_enable_key"
+            android:key="@string/dearrow_exclusions_key"
+            android:summary="@string/dearrow_exclusions_summary"
+            android:title="@string/dearrow_exclusions_title"/>
+
+        <Preference
+            app:iconSpaceReserved="false"
+            android:dependency="@string/dearrow_enable_key"
             android:key="@string/dearrow_clear_cache_key"
             android:summary="@string/dearrow_clear_cache_summary"
             android:title="@string/dearrow_clear_cache_title"/>

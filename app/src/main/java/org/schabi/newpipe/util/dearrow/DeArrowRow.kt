@@ -23,6 +23,8 @@ class DeArrowRow private constructor(
      * itself and the binder must only ever paint over the top, as on the video detail page.
      */
     val ownsThumbnail: Boolean,
+    val uploaderUrl: String? = null,
+    val uploaderName: String? = null,
 ) {
     companion object {
         /** A row built from an extractor item: search results, related streams, a channel page. */
@@ -40,6 +42,8 @@ class DeArrowRow private constructor(
                 infoItem.serviceId,
                 originalThumbnailUrl,
                 true,
+                infoItem.uploaderUrl,
+                infoItem.uploaderName,
             )
         }
 
@@ -49,20 +53,31 @@ class DeArrowRow private constructor(
             serviceId: Int,
             url: String?,
             originalThumbnailUrl: String?,
+            uploaderUrl: String?,
+            uploaderName: String?,
         ): DeArrowRow = DeArrowRow(
             if (serviceId == ServiceList.YouTube.serviceId) DeArrowVideoId.fromUrl(url) else null,
             serviceId,
             originalThumbnailUrl,
             true,
+            uploaderUrl,
+            uploaderName,
         )
 
         /** A row whose thumbnail the caller loads itself, as on the video detail page. */
         @JvmStatic
-        fun fromDetail(serviceId: Int, url: String?): DeArrowRow = DeArrowRow(
+        fun fromDetail(
+            serviceId: Int,
+            url: String?,
+            uploaderUrl: String?,
+            uploaderName: String?,
+        ): DeArrowRow = DeArrowRow(
             if (serviceId == ServiceList.YouTube.serviceId) DeArrowVideoId.fromUrl(url) else null,
             serviceId,
             null,
             false,
+            uploaderUrl,
+            uploaderName,
         )
     }
 }

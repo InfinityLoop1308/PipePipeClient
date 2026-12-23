@@ -66,6 +66,8 @@ object DeArrowBinder {
         val rawTitle = DeArrowRepository.cached(videoId)?.title ?: return false
         val config = DeArrowSettings.read(context)
         if (!config.enabled || !config.replaceTitles) return false
+        if (config.exclusions.isVideoExcluded(videoId)
+            || config.exclusions.isChannelExcluded(info.uploaderUrl, info.uploaderName)) return false
         val shown = if (config.autoFormatTitles) DeArrowText.autoFormat(rawTitle) else rawTitle
         return displayed == shown
     }
@@ -93,6 +95,8 @@ object DeArrowBinder {
             val config = DeArrowSettings.read(titleView.context)
             val active = config.enabled && row.videoId != null
                 && row.serviceId == ServiceList.YouTube.serviceId
+                && !config.exclusions.isVideoExcluded(row.videoId)
+                && !config.exclusions.isChannelExcluded(row.uploaderUrl, row.uploaderName)
             if (!active) {
                 loadOriginal()
                 return

@@ -117,7 +117,9 @@ public class LocalStatisticStreamItemHolder extends LocalItemHolder {
         DeArrowBinder.bind(DeArrowRow.fromStored(
                 item.getStreamEntity().getServiceId(),
                 item.getStreamEntity().getUrl(),
-                item.getStreamEntity().getThumbnailUrl()),
+                item.getStreamEntity().getThumbnailUrl(),
+                item.getStreamEntity().getUploaderUrl(),
+                item.getStreamEntity().getUploader()),
                 itemVideoTitleView, itemThumbnailView);
 
         itemView.setOnClickListener(view -> {

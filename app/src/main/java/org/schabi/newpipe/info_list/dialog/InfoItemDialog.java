@@ -24,9 +24,12 @@ import org.schabi.newpipe.error.ErrorInfo;
 import org.schabi.newpipe.error.ErrorUtil;
 import org.schabi.newpipe.error.UserAction;
 import org.schabi.newpipe.extractor.InfoItem;
+import org.schabi.newpipe.extractor.ServiceList;
 import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 import org.schabi.newpipe.extractor.stream.StreamType;
 import org.schabi.newpipe.player.helper.PlayerHolder;
+import org.schabi.newpipe.util.dearrow.DeArrowSettings;
+import org.schabi.newpipe.util.dearrow.DeArrowVideoId;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -336,6 +339,11 @@ public final class InfoItemDialog {
             addEntry(StreamDialogDefaultEntry.SHOW_CHANNEL_DETAILS);
             addEntry(StreamDialogDefaultEntry.ADD_TO_FILTER_LIST);
             addEntry(StreamDialogDefaultEntry.SUBSCRIBE_TO_CHANNEL);
+            if (infoItem.getServiceId() == ServiceList.YouTube.getServiceId()
+                    && DeArrowVideoId.fromUrl(infoItem.getUrl()) != null
+                    && DeArrowSettings.read(context).getEnabled()) {
+                addEntry(StreamDialogDefaultEntry.DEARROW_EXCLUDE);
+            }
             return this;
         }
 
