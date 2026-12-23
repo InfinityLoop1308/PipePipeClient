@@ -30,6 +30,11 @@
 <string name="subscription_update_failed">Could not update subscription</string>
 <string name="show_info">Show info</string>
 <string name="tab_subscriptions">Subscriptions</string>
+<string name="subscription_sort_title">Sort subscriptions</string>
+<string name="subscription_sort_name_asc">Name (A–Z)</string>
+<string name="subscription_sort_name_desc">Name (Z–A)</string>
+<string name="subscription_sort_subscribers_desc">Most subscribers first</string>
+<string name="subscription_sort_subscribers_asc">Fewest subscribers first</string>
 <string name="tab_bookmarks">Bookmarked Playlists</string>
 <string name="tab_choose">Choose Tab</string>
 <string name="back">Back</string>

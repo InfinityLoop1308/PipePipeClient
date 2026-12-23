@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.preference.PreferenceManager
 import com.xwray.groupie.Group
 import io.reactivex.rxjava3.schedulers.Schedulers
 import org.schabi.newpipe.local.feed.FeedDatabaseManager
@@ -21,6 +22,15 @@ class SubscriptionViewModel(application: Application) : AndroidViewModel(applica
     private val mutableFeedGroupsLiveData = MutableLiveData<List<Group>>()
     val stateLiveData: LiveData<SubscriptionState> = mutableStateLiveData
     val feedGroupsLiveData: LiveData<List<Group>> = mutableFeedGroupsLiveData
+
+    enum class SortMode { NAME_ASC, NAME_DESC, SUBSCRIBERS_DESC, SUBSCRIBERS_ASC }
+
+    private val preferences = PreferenceManager.getDefaultSharedPreferences(application)
+    var sortMode: SortMode = runCatching {
+        SortMode.valueOf(preferences.getString("subscription_list_sort_mode", SortMode.NAME_ASC.name)
+            ?: SortMode.NAME_ASC.name)
+    }.getOrDefault(SortMode.NAME_ASC)
+        private set
 
     private val searchQuery = MutableLiveData<String>()
     val filteredSubscriptionsLiveData = MediatorLiveData<List<Group>>()
@@ -49,9 +59,32 @@ class SubscriptionViewModel(application: Application) : AndroidViewModel(applica
         return searchQuery.value ?: ""
     }
 
+    fun updateSortMode(mode: SortMode) {
+        sortMode = mode
+        preferences.edit().putString("subscription_list_sort_mode", mode.name).apply()
+        val state = stateLiveData.value as? SubscriptionState.LoadedState ?: return
+        applyFilter(state.subscriptions, searchQuery.value)
+    }
+
+    private fun sortSubscriptions(subscriptions: List<Group>): List<Group> {
+        val byName = compareBy<Group> { (it as? ChannelItem)?.infoItem?.name?.lowercase().orEmpty() }
+        val comparator = when (sortMode) {
+            SortMode.NAME_ASC -> byName
+            SortMode.NAME_DESC -> byName.reversed()
+            SortMode.SUBSCRIBERS_DESC -> compareByDescending<Group> {
+                (it as? ChannelItem)?.infoItem?.subscriberCount?.takeIf { count -> count >= 0 } ?: -1L
+            }.then(byName)
+            SortMode.SUBSCRIBERS_ASC -> compareBy<Group> {
+                (it as? ChannelItem)?.infoItem?.subscriberCount?.takeIf { count -> count >= 0 } ?: Long.MAX_VALUE
+            }.then(byName)
+        }
+        // Keep the existing alphabetical order for the default mode.
+        return if (sortMode == SortMode.NAME_ASC) subscriptions else subscriptions.sortedWith(comparator)
+    }
+
     private fun applyFilter(subscriptions: List<Group>, query: String?) {
         if (query.isNullOrBlank()) {
-            filteredSubscriptionsLiveData.value = subscriptions
+            filteredSubscriptionsLiveData.value = sortSubscriptions(subscriptions)
             return
         }
 
@@ -65,7 +98,7 @@ class SubscriptionViewModel(application: Application) : AndroidViewModel(applica
             }
         }
 
-        filteredSubscriptionsLiveData.value = filteredList
+        filteredSubscriptionsLiveData.value = sortSubscriptions(filteredList)
     }
 
 

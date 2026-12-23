@@ -30,6 +30,11 @@
 <string name="subscription_update_failed">Abonnement konnte nicht aktualisiert werden</string>
 <string name="show_info">Info anzeigen</string>
 <string name="tab_subscriptions">Abonnements</string>
+<string name="subscription_sort_title">Abonnements sortieren</string>
+<string name="subscription_sort_name_asc">Name (A–Z)</string>
+<string name="subscription_sort_name_desc">Name (Z–A)</string>
+<string name="subscription_sort_subscribers_desc">Größte Kanäle zuerst</string>
+<string name="subscription_sort_subscribers_asc">Kleinste Kanäle zuerst</string>
 <string name="tab_bookmarks">Gespeicherte Wiedergabelisten</string>
 <string name="tab_choose">Tab auswählen</string>
 <string name="back">Zurück</string>
