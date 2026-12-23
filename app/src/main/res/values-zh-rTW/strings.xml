@@ -1272,6 +1272,7 @@
 <string name="player_surface_failure">視訊輸出畫面已無法使用。</string>
 <string name="player_renderer_failure">無法解碼或轉譯媒體。</string>
 <string name="player_live_window_failure">無法跟上直播串流。</string>
+<string name="export_channel_group">匯出頻道群組</string>
 <string name="subscription_sort_title">訂閱排序</string>
 <string name="subscription_sort_subscribers_desc">訂閱人數（降冪）</string>
 <string name="subscription_sort_subscribers_asc">訂閱人數（升冪）</string>
