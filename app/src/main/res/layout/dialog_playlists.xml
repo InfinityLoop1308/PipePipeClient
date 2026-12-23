@@ -4,42 +4,57 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <RelativeLayout
-        android:id="@+id/newPlaylist"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:background="?attr/selectableItemBackground"
-        android:clickable="true"
-        android:focusable="true">
+    <LinearLayout
+        android:id="@+id/playlist_actions"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:gravity="center_vertical|end"
+        android:orientation="horizontal">
 
-        <ImageView
-            android:id="@+id/newPlaylistIcon"
-            android:layout_width="48dp"
-            android:layout_height="28dp"
-            android:layout_alignParentLeft="true"
-            android:layout_centerVertical="true"
-            android:layout_marginLeft="12dp"
-            android:layout_marginRight="12dp"
-            app:srcCompat="@drawable/ic_playlist_add"
-            tools:ignore="ContentDescription,RtlHardcoded" />
+        <LinearLayout
+            android:id="@+id/newPlaylist"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <org.schabi.newpipe.views.NewPipeTextView
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_toRightOf="@+id/newPlaylistIcon"
-            android:gravity="left|center"
-            android:text="@string/create_playlist"
-            android:textAppearance="?android:attr/textAppearanceLarge"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            tools:ignore="RtlHardcoded" />
-    </RelativeLayout>
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="28dp"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:contentDescription="@null"
+                app:srcCompat="@drawable/ic_playlist_add" />
+
+            <org.schabi.newpipe.views.NewPipeTextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/create_playlist"
+                android:textAppearance="?android:attr/textAppearanceLarge"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <androidx.appcompat.widget.SearchView
+            android:id="@+id/playlist_search"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            app:iconifiedByDefault="true"
+            app:queryBackground="@null"
+            app:queryHint="@string/search" />
+    </LinearLayout>
 
     <org.schabi.newpipe.views.NewPipeTextView
         android:id="@+id/playlist_duplicate"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@+id/newPlaylist"
+        android:layout_below="@id/playlist_actions"
         android:layout_marginHorizontal="@dimen/video_item_search_padding"
         android:layout_marginBottom="@dimen/video_item_search_padding"
         android:gravity="center"

@@ -24,4 +24,10 @@
             android:title="@string/channels"
             android:orderInCategory="3"
             app:showAsAction="never" />
+
+    <item
+        android:id="@+id/menu_item_feed_export_group"
+        android:title="@string/export_channel_group"
+        android:orderInCategory="4"
+        app:showAsAction="never" />
 </menu>

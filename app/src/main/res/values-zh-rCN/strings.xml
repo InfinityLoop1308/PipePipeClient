@@ -1318,4 +1318,8 @@
 <string name="player_surface_failure">视频输出画面已不可用。</string>
 <string name="player_renderer_failure">无法解码或渲染媒体。</string>
 <string name="player_live_window_failure">无法跟上直播流。</string>
+<string name="export_channel_group">导出频道分组</string>
+<string name="subscription_sort_title">订阅排序</string>
+<string name="subscription_sort_subscribers_desc">订阅人数（降序）</string>
+<string name="subscription_sort_subscribers_asc">订阅人数（升序）</string>
 </resources>

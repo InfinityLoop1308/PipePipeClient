@@ -1931,4 +1931,5 @@
         <item>custom_app_1</item>
         <item>custom_app_2</item>
     </string-array>
+    <string name="subscription_list_sort_mode_key" translatable="false">subscription_list_sort_mode</string>
 </resources>

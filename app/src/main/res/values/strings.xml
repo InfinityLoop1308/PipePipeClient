@@ -1348,4 +1348,8 @@ Only add repositories you trust.</string>
     <item>Send to custom app 1</item>
     <item>Send to custom app 2</item>
 </string-array>
+<string name="export_channel_group">Export channel group</string>
+<string name="subscription_sort_title">Sort subscriptions</string>
+<string name="subscription_sort_subscribers_desc">Most subscribers first</string>
+<string name="subscription_sort_subscribers_asc">Fewest subscribers first</string>
 </resources>
