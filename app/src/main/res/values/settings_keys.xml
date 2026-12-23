@@ -1922,4 +1922,5 @@
     <string name="sponsor_block_category_hook_color_key" translatable="false">sponsor_block_category_hook_color</string>
     <string name="enqueue_key" translatable="false">enqueue</string>
     <string name="downloads_embed_metadata_key" translatable="false">downloads_embed_metadata</string>
+    <string name="subscription_list_sort_mode_key" translatable="false">subscription_list_sort_mode</string>
 </resources>

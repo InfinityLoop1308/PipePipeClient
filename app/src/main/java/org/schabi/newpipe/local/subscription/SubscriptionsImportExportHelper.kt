@@ -5,6 +5,7 @@ import android.content.Intent
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.fragment.app.Fragment
+import org.schabi.newpipe.database.feed.model.FeedGroupEntity
 import org.schabi.newpipe.local.subscription.services.SubscriptionsExportService
 import org.schabi.newpipe.local.subscription.services.SubscriptionsImportService
 import org.schabi.newpipe.local.subscription.services.SubscriptionsImportService.KEY_MODE
@@ -26,8 +27,7 @@ class SubscriptionsImportExportHelper(private val fragment: Fragment) {
     @Suppress("unused")
     private val detailsCoordinator = SubscriptionImportDetailsCoordinator(fragment)
 
-    private val requestExportLauncher =
-        fragment.registerForActivityResult(StartActivityForResult(), this::requestExportResult)
+    private val exporter = SubscriptionsExportHelper(fragment, FeedGroupEntity.GROUP_ALL_ID)
     private val requestImportLauncher =
         fragment.registerForActivityResult(StartActivityForResult(), this::requestImportResult)
 
@@ -40,9 +40,31 @@ class SubscriptionsImportExportHelper(private val fragment: Fragment) {
         )
     }
 
+    fun exportSubscriptions() = exporter.exportSubscriptions()
+
+    private fun requestImportResult(result: ActivityResult) {
+        val inputUri = result.data?.data
+        if (inputUri != null && result.resultCode == Activity.RESULT_OK) {
+            fragment.requireContext().startService(
+                Intent(fragment.requireContext(), SubscriptionsImportService::class.java)
+                    .putExtra(KEY_MODE, PREVIOUS_EXPORT_MODE)
+                    .putExtra(KEY_VALUE, inputUri)
+            )
+        }
+    }
+}
+
+class SubscriptionsExportHelper(private val fragment: Fragment, private val groupId: Long) {
+    private val requestExportLauncher =
+        fragment.registerForActivityResult(StartActivityForResult(), this::requestExportResult)
+
     fun exportSubscriptions() {
         val date = SimpleDateFormat("yyyyMMddHHmm", Locale.ENGLISH).format(Date())
-        val exportName = "newpipe_subscriptions_$date.json"
+        val exportName = if (groupId == FeedGroupEntity.GROUP_ALL_ID) {
+            "newpipe_subscriptions_$date.json"
+        } else {
+            "newpipe_subscriptions_group_${groupId}_$date.json"
+        }
 
         NoFileManagerSafeGuard.launchSafe(
             requestExportLauncher,
@@ -63,23 +85,11 @@ class SubscriptionsImportExportHelper(private val fragment: Fragment) {
             fragment.requireContext().startService(
                 Intent(fragment.requireContext(), SubscriptionsExportService::class.java)
                     .putExtra(SubscriptionsExportService.KEY_FILE_PATH, outputUri)
+                    .putExtra(SubscriptionsExportService.KEY_GROUP_ID, groupId)
             )
         }
-    }
-
-    private fun requestImportResult(result: ActivityResult) {
-        val inputUri = result.data?.data
-        if (inputUri != null && result.resultCode == Activity.RESULT_OK) {
-            fragment.requireContext().startService(
-                Intent(fragment.requireContext(), SubscriptionsImportService::class.java)
-                    .putExtra(KEY_MODE, PREVIOUS_EXPORT_MODE)
-                    .putExtra(KEY_VALUE, inputUri)
-            )
-        }
-    }
-
-    private companion object {
-        const val JSON_MIME_TYPE = "application/json"
-        val TAG: String = SubscriptionsImportExportHelper::class.java.simpleName
     }
 }
+
+private const val JSON_MIME_TYPE = "application/json"
+private const val TAG = "SubscriptionsImportExportHelper"

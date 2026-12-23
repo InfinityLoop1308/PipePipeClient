@@ -10,6 +10,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.SearchView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -91,6 +92,25 @@ public final class PlaylistAppendDialog extends PlaylistDialog {
         playlistRecyclerView.setAdapter(playlistAdapter);
 
         playlistDuplicateIndicator = view.findViewById(R.id.playlist_duplicate);
+
+        final SearchView playlistSearch = view.findViewById(R.id.playlist_search);
+        // Let the expanded search take the whole row, including on wide dialogs.
+        playlistSearch.setMaxWidth(Integer.MAX_VALUE);
+        playlistSearch.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(final String query) {
+                playlistSearch.clearFocus();
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(final String query) {
+                if (playlistAdapter != null) {
+                    playlistAdapter.filter(query.trim());
+                }
+                return true;
+            }
+        });
 
         final View newPlaylistButton = view.findViewById(R.id.newPlaylist);
         newPlaylistButton.setOnClickListener(ignored -> openCreatePlaylistDialog());

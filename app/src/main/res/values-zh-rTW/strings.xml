@@ -1279,4 +1279,8 @@
 <string name="subscribe_selected_channels_result">新增訂閱：%1$d，失敗：%2$d。</string>
 <string name="downloads_embed_metadata_title">嵌入中繼資料</string>
 <string name="downloads_embed_metadata_summary">將影片標題、上傳者名稱和縮圖寫入下載的音訊和影片檔案</string>
+<string name="export_channel_group">匯出頻道群組</string>
+<string name="subscription_sort_title">訂閱排序</string>
+<string name="subscription_sort_subscribers_desc">訂閱人數（降冪）</string>
+<string name="subscription_sort_subscribers_asc">訂閱人數（升冪）</string>
 </resources>

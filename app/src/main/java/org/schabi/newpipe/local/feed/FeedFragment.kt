@@ -57,6 +57,7 @@ import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import org.schabi.newpipe.NewPipeDatabase
 import org.schabi.newpipe.R
+import org.schabi.newpipe.local.subscription.SubscriptionsExportHelper
 import org.schabi.newpipe.database.feed.model.FeedGroupEntity
 import org.schabi.newpipe.databinding.FragmentFeedBinding
 import org.schabi.newpipe.databinding.PlaylistControlBinding
@@ -97,6 +98,7 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
 
     private var groupId = FeedGroupEntity.GROUP_ALL_ID
     private var groupName = ""
+    private var groupExporter: SubscriptionsExportHelper? = null
     private var oldestSubscriptionUpdate: OffsetDateTime? = null
 
     private lateinit var groupAdapter: GroupieAdapter
@@ -145,6 +147,9 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
         groupId = arguments?.getLong(KEY_GROUP_ID, FeedGroupEntity.GROUP_ALL_ID)
             ?: FeedGroupEntity.GROUP_ALL_ID
         groupName = arguments?.getString(KEY_GROUP_NAME) ?: ""
+        if (groupId != FeedGroupEntity.GROUP_ALL_ID) {
+            groupExporter = SubscriptionsExportHelper(this, groupId)
+        }
 
         val prefs = PreferenceManager.getDefaultSharedPreferences(requireContext())
         autoBackgroundPlaying = false
@@ -414,6 +419,7 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
         updateGroupTitle()
 
         inflater.inflate(R.menu.menu_feed_fragment, menu)
+        menu.findItem(R.id.menu_item_feed_export_group).isVisible = groupExporter != null
         inflater.inflate(R.menu.menu_multi_select, menu)
         updateTogglePlayedItemsButton(menu.findItem(R.id.menu_item_feed_toggle_played_items))
     }
@@ -429,6 +435,9 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
             viewModel.saveShowPlayedItemsToPreferences(showPlayedItems)
         } else if (item.itemId == R.id.menu_item_feed_channel_list) {
             openFeedChannelsFragment(fm, groupId, groupName)
+        } else if (item.itemId == R.id.menu_item_feed_export_group) {
+            groupExporter?.exportSubscriptions()
+            return true
         } else if (item.itemId == R.id.action_search_feed) {
             setupSearchInActionBar()
             return true
