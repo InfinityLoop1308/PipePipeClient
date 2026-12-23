@@ -57,6 +57,7 @@ class SubscriptionFragment : BaseStateFragment<SubscriptionState>() {
     private lateinit var importExportItem: FeedImportExportItem
     private lateinit var feedGroupsSortMenuItem: HeaderWithMenuItem
     private val subscriptionsSection = Section()
+    private val subscriptionEmptyPlaceholder = EmptyPlaceholderItem()
 
     @JvmField
     var itemsListState: Parcelable? = null
@@ -229,7 +230,7 @@ class SubscriptionFragment : BaseStateFragment<SubscriptionState>() {
         groupAdapter.add(Section(importExportItem, listOf(subscriptionsSection)))
 
         // Subscriptions section
-        subscriptionsSection.setPlaceholder(EmptyPlaceholderItem())
+        subscriptionsSection.setPlaceholder(subscriptionEmptyPlaceholder)
         subscriptionsSection.setHideWhenEmpty(true)
     }
 
@@ -259,6 +260,15 @@ class SubscriptionFragment : BaseStateFragment<SubscriptionState>() {
         viewModel.feedGroupsLiveData.observe(viewLifecycleOwner) { it?.let(this::handleFeedGroups) }
         viewModel.filteredSubscriptionsLiveData.observe(viewLifecycleOwner) { filteredSubscriptions ->
             if (filteredSubscriptions != null) {
+                val searchActive = viewModel.getCurrentSearchQuery().isNotBlank()
+                val total = (viewModel.stateLiveData.value as? SubscriptionState.LoadedState)
+                    ?.subscriptions?.size
+                if (total != null) {
+                    importExportItem.updateSubscriptionCount(
+                        total, if (searchActive) filteredSubscriptions.size else null
+                    )
+                }
+                subscriptionEmptyPlaceholder.updateSearchState(searchActive)
                 updateSubscriptionItems(filteredSubscriptions)
             }
         }
@@ -362,7 +372,6 @@ class SubscriptionFragment : BaseStateFragment<SubscriptionState>() {
         val shouldUseGridLayout = shouldUseGridLayout(context)
         when (result) {
             is SubscriptionState.LoadedState -> {
-                importExportItem.updateSubscriptionCount(result.subscriptions.size)
                 result.subscriptions.forEach {
                     if (it is ChannelItem) {
                         it.gesturesListener = listenerChannelItem

@@ -30,6 +30,7 @@ class FeedImportExportItem(
 
     private var currentQuery = ""
     private var subscriptionCount: Int? = null
+    private var filteredCount: Int? = null
 
     companion object {
         const val REFRESH_EXPANDED_STATUS = 123
@@ -82,9 +83,10 @@ class FeedImportExportItem(
     }
 
 
-    fun updateSubscriptionCount(count: Int) {
-        if (subscriptionCount == count) return
+    fun updateSubscriptionCount(count: Int, matches: Int? = null) {
+        if (subscriptionCount == count && filteredCount == matches) return
         subscriptionCount = count
+        filteredCount = matches
         notifyChanged(PAYLOAD_UPDATE_COUNT)
     }
 
@@ -92,7 +94,12 @@ class FeedImportExportItem(
         val context = viewBinding.root.context
         val title = context.getString(R.string.tab_subscriptions)
         viewBinding.subscriptionTitle.text = subscriptionCount?.let {
-            context.getString(R.string.subscription_title_with_count, title, it)
+            val matches = filteredCount
+            if (matches == null) {
+                context.getString(R.string.subscription_title_with_count, title, it)
+            } else {
+                context.getString(R.string.subscription_title_with_search_count, title, matches, it)
+            }
         } ?: title
     }
 
