@@ -30,11 +30,6 @@
 <string name="subscription_update_failed">Could not update subscription</string>
 <string name="show_info">Show info</string>
 <string name="tab_subscriptions">Subscriptions</string>
-<string name="subscription_sort_title">Sort subscriptions</string>
-<string name="subscription_sort_name_asc">Name (A–Z)</string>
-<string name="subscription_sort_name_desc">Name (Z–A)</string>
-<string name="subscription_sort_subscribers_desc">Most subscribers first</string>
-<string name="subscription_sort_subscribers_asc">Fewest subscribers first</string>
 <string name="tab_bookmarks">Bookmarked Playlists</string>
 <string name="tab_choose">Choose Tab</string>
 <string name="back">Back</string>
@@ -1334,4 +1329,7 @@ Only add repositories you trust.</string>
 <string name="player_live_window_failure">Could not catch up to the live stream.</string>
 <string name="settings_category_errors_title">Errors</string>
 <string name="report_all_panel_errors">Allow reporting all errors from the error panel</string>
+<string name="subscription_sort_title">Sort subscriptions</string>
+<string name="subscription_sort_subscribers_desc">Most subscribers first</string>
+<string name="subscription_sort_subscribers_asc">Fewest subscribers first</string>
 </resources>

@@ -7,7 +7,10 @@ import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.preference.PreferenceManager
 import com.xwray.groupie.Group
+import io.reactivex.rxjava3.core.Flowable
+import io.reactivex.rxjava3.processors.BehaviorProcessor
 import io.reactivex.rxjava3.schedulers.Schedulers
+import org.schabi.newpipe.R
 import org.schabi.newpipe.local.feed.FeedDatabaseManager
 import org.schabi.newpipe.local.subscription.item.ChannelItem
 import org.schabi.newpipe.local.subscription.item.FeedGroupCardItem
@@ -26,11 +29,12 @@ class SubscriptionViewModel(application: Application) : AndroidViewModel(applica
     enum class SortMode { NAME_ASC, NAME_DESC, SUBSCRIBERS_DESC, SUBSCRIBERS_ASC }
 
     private val preferences = PreferenceManager.getDefaultSharedPreferences(application)
-    var sortMode: SortMode = runCatching {
-        SortMode.valueOf(preferences.getString("subscription_list_sort_mode", SortMode.NAME_ASC.name)
-            ?: SortMode.NAME_ASC.name)
-    }.getOrDefault(SortMode.NAME_ASC)
-        private set
+    private val sortKey = application.getString(R.string.subscription_list_sort_mode_key)
+    private val sortModes = BehaviorProcessor.createDefault(
+        SortMode.values().firstOrNull { it.name == preferences.getString(sortKey, null) }
+            ?: SortMode.NAME_ASC
+    )
+    val sortMode: SortMode get() = sortModes.value!!
 
     private val searchQuery = MutableLiveData<String>()
     val filteredSubscriptionsLiveData = MediatorLiveData<List<Group>>()
@@ -60,31 +64,25 @@ class SubscriptionViewModel(application: Application) : AndroidViewModel(applica
     }
 
     fun updateSortMode(mode: SortMode) {
-        sortMode = mode
-        preferences.edit().putString("subscription_list_sort_mode", mode.name).apply()
-        val state = stateLiveData.value as? SubscriptionState.LoadedState ?: return
-        applyFilter(state.subscriptions, searchQuery.value)
+        if (mode == sortMode) return
+        preferences.edit().putString(sortKey, mode.name).apply()
+        sortModes.onNext(mode)
     }
 
-    private fun sortSubscriptions(subscriptions: List<Group>): List<Group> {
-        val byName = compareBy<Group> { (it as? ChannelItem)?.infoItem?.name?.lowercase().orEmpty() }
-        val comparator = when (sortMode) {
-            SortMode.NAME_ASC -> byName
-            SortMode.NAME_DESC -> byName.reversed()
-            SortMode.SUBSCRIBERS_DESC -> compareByDescending<Group> {
-                (it as? ChannelItem)?.infoItem?.subscriberCount?.takeIf { count -> count >= 0 } ?: -1L
-            }.then(byName)
-            SortMode.SUBSCRIBERS_ASC -> compareBy<Group> {
-                (it as? ChannelItem)?.infoItem?.subscriberCount?.takeIf { count -> count >= 0 } ?: Long.MAX_VALUE
-            }.then(byName)
+    // The DAO supplies name order. Stable sorts preserve it for equal and unknown counts.
+    private fun sortSubscriptions(items: List<ChannelItem>, mode: SortMode): List<ChannelItem> =
+        when (mode) {
+            SortMode.NAME_ASC -> items
+            SortMode.NAME_DESC -> items.asReversed()
+            SortMode.SUBSCRIBERS_DESC -> items.sortedByDescending { it.infoItem.subscriberCount.coerceAtLeast(-1L) }
+            SortMode.SUBSCRIBERS_ASC -> items.sortedBy {
+                it.infoItem.subscriberCount.takeIf { count -> count >= 0 } ?: Long.MAX_VALUE
+            }
         }
-        // Keep the existing alphabetical order for the default mode.
-        return if (sortMode == SortMode.NAME_ASC) subscriptions else subscriptions.sortedWith(comparator)
-    }
 
     private fun applyFilter(subscriptions: List<Group>, query: String?) {
         if (query.isNullOrBlank()) {
-            filteredSubscriptionsLiveData.value = sortSubscriptions(subscriptions)
+            filteredSubscriptionsLiveData.value = subscriptions
             return
         }
 
@@ -98,7 +96,7 @@ class SubscriptionViewModel(application: Application) : AndroidViewModel(applica
             }
         }
 
-        filteredSubscriptionsLiveData.value = sortSubscriptions(filteredList)
+        filteredSubscriptionsLiveData.value = filteredList
     }
 
 
@@ -111,9 +109,16 @@ class SubscriptionViewModel(application: Application) : AndroidViewModel(applica
             { mutableStateLiveData.postValue(SubscriptionState.ErrorState(it)) }
         )
 
-    private var stateItemsDisposable = subscriptionManager.subscriptions()
-        .throttleLatest(DEFAULT_THROTTLE_TIMEOUT, TimeUnit.MILLISECONDS)
-        .map { it.map { entity -> ChannelItem(entity.toChannelInfoItem(), entity.uid, ChannelItem.ItemVersion.MINI) } }
+    private val stateItemsDisposable = Flowable.combineLatest(
+        subscriptionManager.subscriptions()
+            .throttleLatest(DEFAULT_THROTTLE_TIMEOUT, TimeUnit.MILLISECONDS)
+            .map { entities ->
+                entities.map { ChannelItem(it.toChannelInfoItem(), it.uid, ChannelItem.ItemVersion.MINI) }
+            },
+        sortModes
+    ) { items, mode -> items to mode }
+        .observeOn(Schedulers.computation())
+        .map { (items, mode) -> sortSubscriptions(items, mode) }
         .subscribeOn(Schedulers.io())
         .subscribe(
             { mutableStateLiveData.postValue(SubscriptionState.LoadedState(it)) },

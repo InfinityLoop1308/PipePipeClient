@@ -152,8 +152,8 @@ class SubscriptionFragment : BaseStateFragment<SubscriptionState>() {
     private fun showSubscriptionSortDialog() {
         val modes = SubscriptionViewModel.SortMode.values()
         val labels = arrayOf(
-            getString(R.string.subscription_sort_name_asc),
-            getString(R.string.subscription_sort_name_desc),
+            getString(R.string.sort_name_ascending),
+            getString(R.string.sort_name_descending),
             getString(R.string.subscription_sort_subscribers_desc),
             getString(R.string.subscription_sort_subscribers_asc)
         )
