@@ -18,6 +18,7 @@ import org.schabi.newpipe.local.history.HistoryRecordManager;
 import androidx.preference.PreferenceManager;
 
 import org.schabi.newpipe.util.Localization;
+import org.schabi.newpipe.util.ThumbnailGestureHelper;
 import org.schabi.newpipe.util.dearrow.DeArrowBinder;
 import org.schabi.newpipe.util.dearrow.DeArrowRow;
 import org.schabi.newpipe.views.AnimatedProgressBar;
@@ -135,6 +136,15 @@ public class StreamInfoItemHolder extends InfoItemHolder {
                 itemBuilder.getOnStreamSelectedListener().selected(item);
             }
         });
+
+        ThumbnailGestureHelper.attach(
+                itemThumbnailView,
+                itemView,
+                item.getUrl(),
+                item.getUploaderUrl(),
+                item.getUploaderName(),
+                item.getServiceId()
+        );
 
         switch (item.getStreamType()) {
             case AUDIO_STREAM:

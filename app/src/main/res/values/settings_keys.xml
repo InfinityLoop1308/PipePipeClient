@@ -1917,6 +1917,22 @@
     <string name="feed_check_livestreams_key" translatable="false">feed_check_livestreams</string>
     <string name="show_error_warnings_key" translatable="false">show_error_warnings</string>
     <string name="report_all_panel_errors_key" translatable="false">report_all_panel_errors</string>
+    <!-- Thumbnail Gesture Settings Keys -->
+    <string name="thumbnail_tap_action_key" translatable="false">thumbnail_tap_action</string>
+    <string name="thumbnail_long_press_action_key" translatable="false">thumbnail_long_press_action</string>
+    <string name="thumbnail_swipe_right_action_key" translatable="false">thumbnail_swipe_right_action</string>
+    <string name="thumbnail_swipe_left_action_key" translatable="false">thumbnail_swipe_left_action</string>
+    <string name="thumbnail_custom_app_package_1_key" translatable="false">thumbnail_custom_app_package_1</string>
+    <string name="thumbnail_custom_app_package_2_key" translatable="false">thumbnail_custom_app_package_2</string>
+
+    <string-array name="thumbnail_gesture_action_values" translatable="false">
+        <item>default</item>
+        <item>open_channel</item>
+        <item>open_browser</item>
+        <item>share_url</item>
+        <item>custom_app_1</item>
+        <item>custom_app_2</item>
+    </string-array>
     <string name="sponsor_block_category_hook_key" translatable="false">sponsor_block_category_hook</string>
     <string name="sponsor_block_category_hook_mode_key" translatable="false">sponsor_block_category_hook_mode</string>
     <string name="sponsor_block_category_hook_color_key" translatable="false">sponsor_block_category_hook_color</string>
