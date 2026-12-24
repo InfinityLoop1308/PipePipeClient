@@ -33,6 +33,12 @@ class PlayerGestureController(private val player: Player) {
 
         /** Releasing a pinch below this scale snaps back to 1.0. */
         private const val PINCH_MAGNET_SCALE = 1.05f
+
+        /**
+         * Releasing a pinch between [PINCH_MAGNET_SCALE] and this factor above the fill scale snaps
+         * to exactly the fill scale: the black bars are cropped away, like in the official app.
+         */
+        private const val FILL_MAGNET_FACTOR = 1.1f
     }
 
     /** True if the up/down swipe to toggle fullscreen is enabled in the preferences. */
@@ -273,9 +279,15 @@ class PlayerGestureController(private val player: Player) {
     fun onPinchZoomEnd() {
         val surfaceView = player.binding.surfaceView
         // Magnet: a release at (or just above) the base state springs back to exactly 1.0.
-        if (surfaceView.pinchScale < PINCH_MAGNET_SCALE) {
+        val scale = surfaceView.pinchScale
+        val fillScale = surfaceView.fillScale
+        if (scale < PINCH_MAGNET_SCALE) {
             surfaceView.animatePinchReset()
             player.binding.pinchZoomIndicator.text = String.format(Locale.US, "%.1f×", 1.0f)
+        } else if (fillScale >= PINCH_MAGNET_SCALE && scale < fillScale * FILL_MAGNET_FACTOR) {
+            // Second magnet, only when there are bars to remove: fill the screen exactly.
+            surfaceView.animatePinchToFill()
+            player.binding.pinchZoomIndicator.setText(R.string.pinch_zoom_to_fill)
         }
         fadeOutPinchIndicator()
     }
