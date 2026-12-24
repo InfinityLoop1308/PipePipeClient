@@ -1,8 +1,10 @@
 package org.schabi.newpipe.settings;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.text.InputType;
 import androidx.annotation.Nullable;
 import androidx.preference.EditTextPreference;
@@ -34,33 +36,16 @@ public class FilterSettingsFragment extends BasePreferenceFragment {
             return true;
         });
 
-        filter_shorts.setOnPreferenceChangeListener((preference, newValue) -> {
-            new Handler().postDelayed(() -> {
-                ServiceHelper.initServices(getContext());
-            }, 100);
+        final Context appContext = requireContext().getApplicationContext();
+        final Handler handler = new Handler(Looper.getMainLooper());
+        final Preference.OnPreferenceChangeListener refreshFilters = (preference, newValue) -> {
+            handler.postDelayed(() -> ServiceHelper.initServices(appContext), 100);
             return true;
-        });
-
-        filter_paid_contents.setOnPreferenceChangeListener((preference, newValue) -> {
-            new Handler().postDelayed(() -> {
-                ServiceHelper.initServices(getContext());
-            }, 100);
-            return true;
-        });
-
-        filter_future_items.setOnPreferenceChangeListener((preference, newValue) -> {
-            new Handler().postDelayed(() -> {
-                ServiceHelper.initServices(getContext());
-            }, 100);
-            return true;
-        });
-
-        filter_type.setOnPreferenceChangeListener((preference, newValue) -> {
-            new Handler().postDelayed(() -> {
-                ServiceHelper.initServices(getContext());
-            }, 100);
-            return true;
-        });
+        };
+        filter_shorts.setOnPreferenceChangeListener(refreshFilters);
+        filter_paid_contents.setOnPreferenceChangeListener(refreshFilters);
+        filter_future_items.setOnPreferenceChangeListener(refreshFilters);
+        filter_type.setOnPreferenceChangeListener(refreshFilters);
 
         findPreference(getString(R.string.filter_by_channel_id_key))
                 .setOnPreferenceClickListener(preference -> {
@@ -109,10 +94,7 @@ public class FilterSettingsFragment extends BasePreferenceFragment {
                 return false;
             }
             updateCommentMinLikesSummary(commentMinLikes, value);
-            new Handler().postDelayed(() -> {
-                ServiceHelper.initServices(getContext());
-            }, 100);
-            return true;
+            return refreshFilters.onPreferenceChange(preference, newValue);
         });
     }
 
