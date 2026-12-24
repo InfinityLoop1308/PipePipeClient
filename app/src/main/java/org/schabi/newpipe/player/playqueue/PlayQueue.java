@@ -366,6 +366,21 @@ public abstract class PlayQueue implements Serializable {
     }
 
     /**
+     * Checks if there are streams after the current one which the user put there. A speculative
+     * auto-enqueued tail does not count, since it is not a choice of the user.
+     *
+     * @return true if replacing this queue would discard upcoming streams chosen by the user
+     */
+    public synchronized boolean hasUpcomingUserStreams() {
+        for (int i = getIndex() + 1; i < streams.size(); i++) {
+            if (!streams.get(i).getUuid().equals(autoQueuedUuid)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Removes the item at the given index from the play queue.
      * <p>
      * The current playing index will decrement if it is greater than the index being removed.
@@ -623,7 +638,18 @@ public abstract class PlayQueue implements Serializable {
             return false;
         }
         final PlayQueue other = (PlayQueue) obj;
-        if (size() != other.size() || getIndex() != other.getIndex() ) {
+        return getIndex() == other.getIndex() && equalStreams(other);
+    }
+
+    /**
+     * Checks if two queues contain the same streams in the same order, no matter which one of
+     * them is currently selected.
+     *
+     * @param other the queue to compare to
+     * @return true if both queues contain the same streams
+     */
+    public boolean equalStreams(@NonNull final PlayQueue other) {
+        if (size() != other.size()) {
             return false;
         }
         for (int i = 0; i < size(); i++) {

@@ -724,6 +724,9 @@
 <string name="same_as_item_mode">Gleich wie bei den Elementen</string>
 <string name="dont_auto_queue_long_title">Keine automatische Warteschlange für lange Videos</string>
 <string name="dont_auto_queue_long_description">Nur Videos kürzer als 6 Minuten automatisch in die Warteschlange stellen</string>
+<string name="clear_queue_confirmation_title">Vor dem Leeren der Warteschlange nachfragen</string>
+<string name="clear_queue_confirmation_summary">Nachfragen, wenn das Öffnen eines Videos eine Warteschlange mit noch ausstehenden Videos ersetzen würde</string>
+<string name="clear_queue_confirmation_message">Die aktive Warteschlange wird ersetzt</string>
 <string name="enable_notification_text">Bitte aktivieren Sie Benachrichtigungen für diese App, um sicherzustellen, dass sie normal funktioniert. Wir werden Sie nur bei Bedarf benachrichtigen.</string>
 <string name="enable_notification_title">Benachrichtigungen aktivieren</string>
 <string name="sponsor_promote">Unterstützer werden</string>
