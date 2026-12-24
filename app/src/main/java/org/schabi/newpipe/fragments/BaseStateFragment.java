@@ -237,6 +237,10 @@ public abstract class BaseStateFragment<I> extends BaseFragment implements ViewC
         if (DEBUG) {
             Log.d(TAG, "showSnackBarError() called with: errorInfo = [" + errorInfo + "]");
         }
+        if (!isAdded()) {
+            // An asynchronous request, e.g. a thumbnail, failed after the page was closed.
+            return;
+        }
         ErrorUtil.showSnackbar(this, errorInfo);
     }
 }
