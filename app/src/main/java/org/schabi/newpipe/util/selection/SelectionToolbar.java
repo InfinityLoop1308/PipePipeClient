@@ -1,6 +1,7 @@
 package org.schabi.newpipe.util.selection;
 
 import android.app.Activity;
+import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,6 +12,12 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
 
 import org.schabi.newpipe.R;
+import org.schabi.newpipe.info_list.dialog.StreamAction;
+import org.schabi.newpipe.info_list.dialog.StreamActionContext;
+
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.function.Supplier;
 
 /**
  * Toolbar shown on top of the main toolbar while a list is in selection mode.
@@ -33,15 +40,37 @@ public final class SelectionToolbar {
 
     private final Toolbar toolbar;
     private final SelectionController<?> controller;
+    @Nullable private final Supplier<StreamActionContext> streams;
+    private final Map<StreamAction, MenuItem> streamItems = new EnumMap<>(StreamAction.class);
 
     private SelectionToolbar(@NonNull final Toolbar toolbar,
                              @MenuRes final int menuRes,
                              @NonNull final SelectionController<?> controller,
+                             @Nullable final Supplier<StreamActionContext> streams,
                              @NonNull final OnActionListener actionListener) {
         this.toolbar = toolbar;
         this.controller = controller;
+        this.streams = streams;
         toolbar.getMenu().clear();
         toolbar.inflateMenu(menuRes);
+        if (streams != null) {
+            final Menu menu = toolbar.getMenu();
+            for (final StreamAction action : StreamAction.values()) {
+                final MenuItem item = menu.add(Menu.NONE, View.generateViewId(),
+                        action.getToolbarOrder(), action.getTitle());
+                if (action.getIcon() != 0) {
+                    item.setIcon(action.getIcon());
+                    item.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
+                }
+                item.setOnMenuItemClickListener(clicked -> {
+                    if (controller.isActive() && action.execute(streams.get())) {
+                        controller.exit();
+                    }
+                    return true;
+                });
+                streamItems.put(action, item);
+            }
+        }
         toolbar.setNavigationOnClickListener(v -> controller.exit());
         toolbar.setOnMenuItemClickListener(actionListener::onSelectionAction);
     }
@@ -51,6 +80,7 @@ public final class SelectionToolbar {
     public static SelectionToolbar bind(@Nullable final Activity activity,
                                         @MenuRes final int menuRes,
                                         @NonNull final SelectionController<?> controller,
+                                        @Nullable final Supplier<StreamActionContext> streams,
                                         @NonNull final OnActionListener actionListener) {
         if (activity == null) {
             return null;
@@ -60,7 +90,7 @@ public final class SelectionToolbar {
             return null;
         }
         final SelectionToolbar selectionToolbar =
-                new SelectionToolbar(toolbar, menuRes, controller, actionListener);
+                new SelectionToolbar(toolbar, menuRes, controller, streams, actionListener);
         selectionToolbar.update(controller);
         current = selectionToolbar;
         return selectionToolbar;
@@ -100,6 +130,10 @@ public final class SelectionToolbar {
             item.setEnabled(count > 0
                     || id == R.id.action_selection_select_all
                     || id == R.id.action_selection_invert);
+        }
+        if (streams != null) {
+            final StreamActionContext target = streams.get();
+            streamItems.forEach((action, item) -> item.setVisible(action.isVisible(target)));
         }
         if (wasHidden) {
             toolbar.post(() -> {

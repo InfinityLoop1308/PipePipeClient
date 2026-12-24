@@ -48,9 +48,7 @@ class PlayerStartController(private val player: Player) {
                 PlayerIntentConstants.ENQUEUE_NEXT, false
             ) && playQueue != null
         ) {
-            val currentIndex = playQueue.index
-            playQueue.append(newQueue.streams)
-            playQueue.move(playQueue.size() - 1, currentIndex + 1)
+            playQueue.enqueueNext(newQueue.streams)
             return
         }
 

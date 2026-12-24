@@ -1348,6 +1348,13 @@ Only add repositories you trust.</string>
     <item>Send to custom app 1</item>
     <item>Send to custom app 2</item>
 </string-array>
+<string name="sponsor_block_category_hook">Hook/Greetings</string>
+<string name="sponsor_block_skip_hook_toast">Skipped hook/greetings</string>
+<string name="settings_category_sponsor_block_category_hook_summary">Teasers for upcoming scenes, opening greetings, or goodbyes that add no new information.</string>
+<string name="subscribe_selected_channels_confirm">Subscribe to the channels of all selected items?</string>
+<string name="subscribe_selected_channels_result">New subscriptions: %1$d. Failed: %2$d.</string>
+<string name="downloads_embed_metadata_title">Embed metadata</string>
+<string name="downloads_embed_metadata_summary">Save the video title, uploader name, and thumbnail in downloaded audio and video files</string>
 <string name="export_channel_group">Export channel group</string>
 <string name="subscription_sort_title">Sort subscriptions</string>
 <string name="subscription_sort_subscribers_desc">Most subscribers first</string>

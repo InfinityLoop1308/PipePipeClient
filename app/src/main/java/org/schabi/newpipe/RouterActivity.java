@@ -289,6 +289,8 @@ public class RouterActivity extends AppCompatActivity {
                 serviceSupportsChoice = capabilities.contains(VIDEO);
             } else if (selectedChoiceKey.equals(backgroundPlayerKey)) {
                 serviceSupportsChoice = capabilities.contains(AUDIO);
+            } else if (selectedChoiceKey.equals(getString(R.string.enqueue_key))) {
+                serviceSupportsChoice = capabilities.contains(VIDEO) || capabilities.contains(AUDIO);
             }
 
             if (serviceSupportsChoice) {
@@ -480,6 +482,11 @@ public class RouterActivity extends AppCompatActivity {
             if (capabilities.contains(AUDIO) && !isExtAudioEnabled) {
                 returnList.add(backgroundPlayer);
             }
+        }
+
+        if (capabilities.contains(VIDEO) || capabilities.contains(AUDIO)) {
+            returnList.add(new AdapterChoiceItem(getString(R.string.enqueue_key),
+                    getString(R.string.enqueue_stream), R.drawable.ic_playlist_add));
         }
 
         return returnList;
@@ -776,6 +783,8 @@ public class RouterActivity extends AppCompatActivity {
                     NavigationHelper.playOnBackgroundPlayer(this, playQueue, true);
                 } else if (choice.playerChoice.equals(popupPlayerKey)) {
                     NavigationHelper.playOnPopupPlayer(this, playQueue, true);
+                } else if (choice.playerChoice.equals(getString(R.string.enqueue_key))) {
+                    NavigationHelper.enqueueOnPlayer(this, playQueue);
                 }
             };
         }

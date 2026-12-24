@@ -53,7 +53,7 @@ import org.schabi.newpipe.util.ExtractorHelper;
 import org.schabi.newpipe.util.Localization;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.PicassoHelper;
-import org.schabi.newpipe.info_list.dialog.StreamDialogDefaultEntry;
+import org.schabi.newpipe.info_list.dialog.StreamAction;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 
 import java.util.ArrayList;
@@ -155,11 +155,11 @@ public class PlaylistFragment extends BaseListInfoFragment<StreamInfoItem, Playl
         final Context context = getContext();
         try {
             final InfoItemDialog.Builder dialogBuilder =
-                    new InfoItemDialog.Builder(getActivity(), context, this, item);
+                    new InfoItemDialog.Builder(getActivity(), context, this, item, selectionDisposables);
 
             dialogBuilder
                     .setAction(
-                            StreamDialogDefaultEntry.START_HERE_ON_BACKGROUND,
+                            StreamAction.START_HERE_ON_BACKGROUND,
                             (f, infoItem) -> NavigationHelper.playOnBackgroundPlayer(
                                     context, getPlayQueueStartingAt(infoItem), true))
                     .create()

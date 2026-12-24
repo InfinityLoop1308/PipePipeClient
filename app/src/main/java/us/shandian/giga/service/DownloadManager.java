@@ -148,42 +148,32 @@ public class DownloadManager {
             if (sub.getName().equals(".tmp")) continue;
 
             DownloadMission mis = Utility.readFromFile(sub);
-            if (mis == null) {
+            if (mis == null || mis.storage == null) {
                 //noinspection ResultOfMethodCallIgnored
                 sub.delete();
                 continue;
             }
 
-            // DON'T delete missions that are truly finished - let them be moved to finished list
+            // Restore transient file handles before checking completion or saving the URI.
+            final boolean exists;
+            try {
+                mis.storage = StoredFileHelper.deserialize(mis.storage, ctx);
+                exists = mis.storage.existsAsFile();
+            } catch (Exception ex) {
+                Log.e(TAG, "Failed to restore storage for " + sub, ex);
+                continue;
+            }
+
             if (mis.isFinished()) {
-                // Move to finished missions instead of deleting
-                setFinished(mis);
+                if (exists) {
+                    setFinished(mis);
+                }
                 //noinspection ResultOfMethodCallIgnored
                 sub.delete();
                 continue;
-            }
-
-            // DON'T delete missions with storage issues - try to recover them
-            if (mis.hasInvalidStorage() && mis.errCode != ERROR_PROGRESS_LOST) {
-                // Only delete if it's truly unrecoverable (not just progress lost)
-                if (mis.storage == null && mis.errCode != ERROR_PROGRESS_LOST) {
-                    //noinspection ResultOfMethodCallIgnored
-                    sub.delete();
-                    continue;
-                }
             }
 
             mis.threads = new Thread[0];
-
-            boolean exists;
-            try {
-                mis.storage = StoredFileHelper.deserialize(mis.storage, ctx);
-                exists = !mis.storage.isInvalid() && mis.storage.existsAsFile();
-            } catch (Exception ex) {
-                Log.e(TAG, "Failed to load the file source of " + mis.storage.toString(), ex);
-                // Don't invalidate storage immediately - try to recover first
-                exists = false;
-            }
 
             if (mis.isPsRunning()) {
                 if (mis.psAlgorithm.worksOnSameFile) {

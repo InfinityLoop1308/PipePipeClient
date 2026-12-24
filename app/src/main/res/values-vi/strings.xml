@@ -1306,7 +1306,7 @@ nSự khác biệt giữa hai loại này là cái nào nhanh thường thiếu 
 <string name="plugin_token_summary">Nhập mã truy cập do dịch vụ cung cấp.</string>
 <string name="feed_check_livestreams_title">Kiểm tra luồng trực tiếp khi cập nhật nguồn cấp</string>
 <string name="feed_check_livestreams_summary">Cũng tải tab Live đối với các dịch vụ không sử dụng RSS. Cảnh báo: Việc này làm tăng gấp đôi thời gian tải và làm tăng nguy cơ bị dịch vụ chặn.</string>
-<string name="parsing_error">Não thể phân tích dữ liệu.</string>
+<string name="parsing_error">Không thể phân tích dữ liệu.</string>
 <string name="private_content_new">Nội dung này là riêng tư.</string>
 <string name="webview_unavailable_youtube_hint">Android WebView không thể khởi tạo.</string>
 <string name="show_error_warnings_summary">Hiển thị cảnh báo về dữ liệu chưa đầy đủ hoặc các tác vụ nền bị lỗi, chẳng hạn như tải ảnh thu nhỏ và gợi ý tìm kiếm.</string>

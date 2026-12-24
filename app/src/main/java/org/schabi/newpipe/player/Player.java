@@ -421,6 +421,8 @@ public final class Player {
 
         if (!exoPlayerIsNull()) {
             simpleExoPlayer.removeListener(exoPlayerEventAdapter);
+            // The view survives player replacement, and a video without subtitles sends no cues.
+            layoutController.onCues(CueGroup.EMPTY_TIME_ZERO);
             exoPlayerEventAdapter = null;
             simpleExoPlayer.stop();
             simpleExoPlayer.release();

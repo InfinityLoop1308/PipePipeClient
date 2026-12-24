@@ -39,10 +39,6 @@ import org.schabi.newpipe.App
 import org.schabi.newpipe.MainActivity.DEBUG
 import org.schabi.newpipe.R
 import org.schabi.newpipe.database.feed.model.FeedGroupEntity
-import org.schabi.newpipe.extractor.ListInfo
-import org.schabi.newpipe.extractor.stream.StreamInfoItem
-import org.schabi.newpipe.local.feed.service.FeedEventManager.Event.ErrorResultEvent
-import org.schabi.newpipe.local.feed.service.FeedEventManager.postEvent
 import java.util.concurrent.TimeUnit
 
 class FeedLoadService : Service() {
@@ -99,7 +95,7 @@ class FeedLoadService : Service() {
                 stopService()
             }, { error ->
                 Log.e(TAG, "Error while storing result", error)
-                handleError(error)
+                stopService()
             })
         return START_NOT_STICKY
     }
@@ -124,22 +120,11 @@ class FeedLoadService : Service() {
     // Loading & Handling
     // /////////////////////////////////////////////////////////////////////////
 
-    class RequestException @JvmOverloads constructor(
+    class RequestException(
         val subscriptionId: Long,
         message: String,
-        cause: Throwable,
-        val isWarning: Boolean = false
-    ) : Exception(message, cause) {
-        companion object {
-            fun wrapList(subscriptionId: Long, info: ListInfo<StreamInfoItem>): List<Throwable> {
-                val toReturn = ArrayList<Throwable>(info.errors.size)
-                info.errors.mapTo(toReturn) {
-                    RequestException(subscriptionId, info.serviceId.toString() + ":" + info.url, it)
-                }
-                return toReturn
-            }
-        }
-    }
+        cause: Throwable
+    ) : Exception(message, cause)
 
     // /////////////////////////////////////////////////////////////////////////
     // Notification
@@ -224,14 +209,5 @@ class FeedLoadService : Service() {
         } else {
             registerReceiver(broadcastReceiver, IntentFilter(ACTION_CANCEL))
         }
-    }
-
-    // /////////////////////////////////////////////////////////////////////////
-    // Error handling
-    // /////////////////////////////////////////////////////////////////////////
-
-    private fun handleError(error: Throwable) {
-        postEvent(ErrorResultEvent(error))
-        stopService()
     }
 }

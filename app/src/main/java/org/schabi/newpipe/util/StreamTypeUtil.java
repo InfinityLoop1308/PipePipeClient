@@ -10,6 +10,10 @@ public final class StreamTypeUtil {
         // No impl pls
     }
 
+    public static boolean supportsPopup(final StreamType type) {
+        return type != StreamType.AUDIO_STREAM && type != StreamType.AUDIO_LIVE_STREAM;
+    }
+
     /**
      * Checks if the streamType is a livestream.
      *

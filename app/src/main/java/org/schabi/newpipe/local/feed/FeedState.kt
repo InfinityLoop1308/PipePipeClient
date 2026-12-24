@@ -14,11 +14,6 @@ sealed class FeedState {
     data class LoadedState(
         val items: List<StreamItem>,
         val oldestUpdate: OffsetDateTime? = null,
-        val notLoadedCount: Long,
-        val itemsErrors: List<Throwable> = emptyList()
-    ) : FeedState()
-
-    data class ErrorState(
-        val error: Throwable? = null
+        val notLoadedCount: Long
     ) : FeedState()
 }

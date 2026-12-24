@@ -14,12 +14,15 @@ import io.reactivex.rxjava3.schedulers.Schedulers
 import org.schabi.newpipe.R
 import org.schabi.newpipe.database.feed.model.FeedGroupEntity
 import org.schabi.newpipe.database.subscription.NotificationMode
+import org.schabi.newpipe.error.ErrorDisplayPolicy
+import org.schabi.newpipe.error.ErrorImpact
+import org.schabi.newpipe.error.ErrorInfo
+import org.schabi.newpipe.error.ErrorUtil
+import org.schabi.newpipe.error.UserAction
 import org.schabi.newpipe.extractor.Info
 import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.ServiceList
 import org.schabi.newpipe.extractor.feed.FeedInfo
-import org.schabi.newpipe.extractor.ListInfo
-import org.schabi.newpipe.extractor.exceptions.ContentNotAvailableException
 import org.schabi.newpipe.extractor.linkhandler.ChannelTabs
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import org.schabi.newpipe.local.feed.FeedDatabaseManager
@@ -43,7 +46,6 @@ class FeedLoadManager(private val context: Context) {
     private val currentProgress = AtomicInteger(-1)
     private val maxProgress = AtomicInteger(-1)
     private val cancelSignal = AtomicBoolean()
-    private val feedResultsHolder = FeedResultsHolder()
 
     private val lastFetchTimePerService = ConcurrentHashMap<Int, Long>()
 
@@ -71,6 +73,29 @@ class FeedLoadManager(private val context: Context) {
     fun startLoading(
         groupId: Long = FeedGroupEntity.GROUP_ALL_ID,
         ignoreOutdatedThreshold: Boolean = false,
+    ): Single<List<FeedUpdateInfo>> = Single.defer {
+        val results = FeedResultsHolder(
+            collectWarnings = ErrorDisplayPolicy.shouldDisplay(context, ErrorImpact.WARNING)
+        )
+        Single.defer { load(groupId, ignoreOutdatedThreshold, results) }
+            .observeOn(AndroidSchedulers.mainThread())
+            .doOnEvent { _, error ->
+                FeedEventManager.postEvent(FeedEventManager.Event.IdleEvent)
+                if (cancelSignal.get()) return@doOnEvent
+
+                val failures = if (error != null) listOf(error) else results.errorsIfAllFailed
+                val issues = failures.ifEmpty { results.parsingWarnings }
+                if (issues.isEmpty()) return@doOnEvent
+
+                val report = ErrorInfo(issues, UserAction.REQUESTED_FEED, "Loading feed")
+                ErrorUtil.createNotification(context, if (failures.isEmpty()) report.asWarning() else report)
+            }
+    }
+
+    private fun load(
+        groupId: Long,
+        ignoreOutdatedThreshold: Boolean,
+        results: FeedResultsHolder
     ): Single<List<FeedUpdateInfo>> {
         val defaultSharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         val useFeedExtractor = defaultSharedPreferences.getBoolean(
@@ -259,7 +284,7 @@ class FeedLoadManager(private val context: Context) {
             .doOnNext(NotificationConsumer())
             .observeOn(Schedulers.io())
             .buffer(BUFFER_COUNT_BEFORE_INSERT)
-            .doOnNext(DatabaseConsumer())
+            .doOnNext(DatabaseConsumer(results))
             // the full results are in the database now, only keep what the new streams
             // notifications need, so that memory doesn't grow with the number of subscriptions
             .map { list ->
@@ -295,8 +320,6 @@ class FeedLoadManager(private val context: Context) {
     private fun postProcessFeed() = Completable.fromRunnable {
         FeedEventManager.postEvent(FeedEventManager.Event.ProgressEvent(R.string.feed_processing_message))
         feedDatabaseManager.removeOrphansOrOlderStreams()
-
-        FeedEventManager.postEvent(FeedEventManager.Event.SuccessResultEvent(feedResultsHolder.itemsErrors))
     }.doOnSubscribe {
         currentProgress.set(-1)
         maxProgress.set(-1)
@@ -314,7 +337,8 @@ class FeedLoadManager(private val context: Context) {
         }
     }
 
-    private inner class DatabaseConsumer : Consumer<List<Notification<FeedUpdateInfo>>> {
+    private inner class DatabaseConsumer(private val results: FeedResultsHolder) :
+        Consumer<List<Notification<FeedUpdateInfo>>> {
 
         override fun accept(list: List<Notification<FeedUpdateInfo>>) {
             feedDatabaseManager.database().runInTransaction {
@@ -322,6 +346,17 @@ class FeedLoadManager(private val context: Context) {
                     when {
                         notification.isOnNext -> {
                             val info = notification.value!!
+
+                            // A clean empty feed is a success, as are usable streams with warnings.
+                            if (info.errors.isEmpty() || info.streams.isNotEmpty()) {
+                                results.recordSuccess(info)
+                            } else {
+                                results.recordFailure(
+                                    FeedLoadService.RequestException(
+                                        info.uid, "${info.serviceId}:${info.url}", info.errors.first()
+                                    )
+                                )
+                            }
 
                             // skip channels unsubscribed while the feed was updating
                             if (!subscriptionManager.updateFromInfo(info)) continue
@@ -337,15 +372,6 @@ class FeedLoadManager(private val context: Context) {
                                     Log.w(TAG, "  Error ${index + 1}: ${error.javaClass.simpleName}: ${error.message}", error)
                                 }
 
-                                feedResultsHolder.addErrors(
-                                    info.errors.map {
-                                        FeedLoadService.RequestException(
-                                            info.uid,
-                                            "${info.serviceId}:${info.url}",
-                                            it, isWarning = info.streams.isNotEmpty()
-                                        )
-                                    }
-                                )
                                 feedDatabaseManager.markAsOutdated(info.uid)
                             }
                         }
@@ -360,7 +386,7 @@ class FeedLoadManager(private val context: Context) {
                                 Log.e(TAG, "Unexpected error during feed loading: ${error.javaClass.simpleName}: ${error.message}", error)
                             }
 
-                            feedResultsHolder.addError(error)
+                            results.recordFailure(error)
                         }
                     }
                 }

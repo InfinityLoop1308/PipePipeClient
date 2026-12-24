@@ -44,6 +44,8 @@ class NotificationWorker(
             groupId = FeedLoadManager.GROUP_NOTIFICATION_ENABLED
         )
             .doOnSubscribe { showLoadingFeedForegroundNotification() }
+            // FeedLoadManager already reported refresh errors. Only report display errors here.
+            .onErrorComplete()
             // only channels with new streams are returned
             .observeOn(AndroidSchedulers.mainThread()) // Picasso requires calls from main thread
             .map { feedUpdateInfoList ->
@@ -61,6 +63,7 @@ class NotificationWorker(
                 )
             }
             .onErrorReturnItem(Result.failure())
+            .defaultIfEmpty(Result.failure())
     } else {
         // the user can disable streams notifications in the device's app settings
         Single.just(Result.success())

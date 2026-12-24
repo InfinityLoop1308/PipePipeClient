@@ -408,6 +408,9 @@ public final class ServiceHelper {
         result.includeFillerCategory =
                 prefs.getBoolean(context
                         .getString(R.string.sponsor_block_category_filler_key), false);
+        result.includeHookCategory =
+                prefs.getBoolean(context
+                        .getString(R.string.sponsor_block_category_hook_key), false);
 
         return result;
     }

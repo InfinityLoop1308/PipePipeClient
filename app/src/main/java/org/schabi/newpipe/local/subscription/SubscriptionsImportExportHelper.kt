@@ -61,9 +61,9 @@ class SubscriptionsExportHelper(private val fragment: Fragment, private val grou
     fun exportSubscriptions() {
         val date = SimpleDateFormat("yyyyMMddHHmm", Locale.ENGLISH).format(Date())
         val exportName = if (groupId == FeedGroupEntity.GROUP_ALL_ID) {
-            "newpipe_subscriptions_$date.json"
+            "pipepipe_subscriptions_$date.json"
         } else {
-            "newpipe_subscriptions_group_${groupId}_$date.json"
+            "pipepipe_subscriptions_group_${groupId}_$date.json"
         }
 
         NoFileManagerSafeGuard.launchSafe(

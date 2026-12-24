@@ -1272,6 +1272,13 @@
 <string name="player_surface_failure">視訊輸出畫面已無法使用。</string>
 <string name="player_renderer_failure">無法解碼或轉譯媒體。</string>
 <string name="player_live_window_failure">無法跟上直播串流。</string>
+<string name="sponsor_block_category_hook">引子/問候</string>
+<string name="sponsor_block_skip_hook_toast">已跳過引子/問候</string>
+<string name="settings_category_sponsor_block_category_hook_summary">為後續內容鋪設懸念的引子，以及不含新資訊的開場問候或結尾道別。</string>
+<string name="subscribe_selected_channels_confirm">訂閱所有選取影片的頻道？</string>
+<string name="subscribe_selected_channels_result">新增訂閱：%1$d，失敗：%2$d。</string>
+<string name="downloads_embed_metadata_title">嵌入中繼資料</string>
+<string name="downloads_embed_metadata_summary">將影片標題、上傳者名稱和縮圖寫入下載的音訊和影片檔案</string>
 <string name="export_channel_group">匯出頻道群組</string>
 <string name="subscription_sort_title">訂閱排序</string>
 <string name="subscription_sort_subscribers_desc">訂閱人數（降冪）</string>

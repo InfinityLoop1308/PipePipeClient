@@ -27,9 +27,9 @@ import org.schabi.newpipe.fragments.BaseStateFragment;
 import org.schabi.newpipe.fragments.list.ListViewContract;
 import org.schabi.newpipe.info_list.ItemViewMode;
 import org.schabi.newpipe.util.ThemeHelper;
+import org.schabi.newpipe.info_list.dialog.StreamActionContext;
 import org.schabi.newpipe.util.selection.SelectionController;
 import org.schabi.newpipe.util.selection.SelectionToolbar;
-import org.schabi.newpipe.util.selection.StreamSelectionActions;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -66,7 +66,7 @@ public abstract class BaseLocalListFragment<I, N> extends BaseStateFragment<I>
     protected final SelectionController<Long> selection = new SelectionController<>();
     @Nullable
     private SelectionToolbar selectionToolbar;
-    private final CompositeDisposable selectionDisposables = new CompositeDisposable();
+    protected final CompositeDisposable selectionDisposables = new CompositeDisposable();
     private ViewBinding headerRootBinding;
     private ViewBinding footerRootBinding;
     protected LocalItemListAdapter itemListAdapter;
@@ -105,6 +105,9 @@ public abstract class BaseLocalListFragment<I, N> extends BaseStateFragment<I>
         if (getSelectionMenu() != 0) {
             // the selection toolbar is shared by the activity; only the visible page owns it
             selectionToolbar = SelectionToolbar.bind(activity, getSelectionMenu(), selection,
+                    getSelectionMenu() == R.menu.menu_bookmark_selection ? null
+                            : () -> StreamActionContext.local(this, selectionDisposables,
+                                    getSelectedStreams()),
                     this::dispatchSelectionAction);
         }
     }
@@ -371,12 +374,7 @@ public abstract class BaseLocalListFragment<I, N> extends BaseStateFragment<I>
         } else if (id == R.id.action_selection_invert) {
             selection.invert(getSelectionKeys(itemListAdapter.getCurrentItemsList()));
         } else {
-            final boolean handled = StreamSelectionActions.handle(this, selectionDisposables,
-                    item, getSelectedStreams());
-            if (handled) {
-                selection.exit();
-            }
-            return handled;
+            return false;
         }
         return true;
     }

@@ -1318,6 +1318,13 @@
 <string name="player_surface_failure">视频输出画面已不可用。</string>
 <string name="player_renderer_failure">无法解码或渲染媒体。</string>
 <string name="player_live_window_failure">无法跟上直播流。</string>
+<string name="sponsor_block_category_hook">引子/问候</string>
+<string name="sponsor_block_skip_hook_toast">已跳过引子/问候</string>
+<string name="settings_category_sponsor_block_category_hook_summary">为后续内容设置悬念的引子，以及不包含新信息的开场问候或结尾道别。</string>
+<string name="subscribe_selected_channels_confirm">订阅所有选中视频的频道？</string>
+<string name="subscribe_selected_channels_result">新增订阅：%1$d，失败：%2$d。</string>
+<string name="downloads_embed_metadata_title">嵌入元数据</string>
+<string name="downloads_embed_metadata_summary">将视频标题、上传者名称和缩略图写入下载的音频和视频文件</string>
 <string name="export_channel_group">导出频道分组</string>
 <string name="subscription_sort_title">订阅排序</string>
 <string name="subscription_sort_subscribers_desc">订阅人数（降序）</string>

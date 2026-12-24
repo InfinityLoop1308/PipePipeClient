@@ -1193,7 +1193,7 @@
 <string name="plugin_token_summary">Inserisci il token di accesso fornito dal servizio.</string>
 <string name="feed_check_livestreams_title">Controlla le dirette durante l\'aggiornamento del feed</string>
 <string name="feed_check_livestreams_summary">Carica anche la scheda Live per i servizi che non usano RSS. Attenzione: questo raddoppia il tempo di caricamento e aumenta il rischio di essere bloccati dal servizio.</string>
-<string name="parsing_error">Impossible analizzare i dati.</string>
+<string name="parsing_error">Impossibile analizzare i dati.</string>
 <string name="private_content_new">Questo contenuto è privato.</string>
 <string name="webview_unavailable_youtube_hint">Android WebView non è riuscito a inizializzarsi.</string>
 <string name="show_error_warnings_summary">Mostra avvisi su dati incompleti o attività in background non riuscite, come il caricamento delle miniature e dei suggerimenti di ricerca.</string>
