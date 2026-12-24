@@ -14,6 +14,7 @@ import androidx.preference.SwitchPreferenceCompat;
 
 import org.schabi.newpipe.App;
 import org.schabi.newpipe.R;
+import org.schabi.newpipe.extractor.NewPipe;
 import org.schabi.newpipe.util.DeviceUtils;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.PicassoHelper;
@@ -145,10 +146,9 @@ public class AdvancedSettingsFragment extends BasePreferenceFragment implements 
                 R.array.youtube_player_client_entries);
         final String[] values = getResources().getStringArray(
                 R.array.youtube_player_client_values);
-        // Logged in: MWEB only. Logged out: VisionOS, TV (Samsung), MWEB.
         final String[] shownValues = loggedIn
                 ? new String[]{"mweb"}
-                : new String[]{"visionos", "tv_samsung", "mweb"};
+                : new String[]{"mweb", "visionos", "tv_samsung"};
         final List<CharSequence> shownEntries = new ArrayList<>();
         for (final String value : shownValues) {
             shownEntries.add(entries[Arrays.asList(values).indexOf(value)]);
@@ -156,9 +156,7 @@ public class AdvancedSettingsFragment extends BasePreferenceFragment implements 
         preference.setEntries(shownEntries.toArray(new CharSequence[0]));
         preference.setEntryValues(shownValues);
         App.reconcileYoutubePlayerClient(requireContext());
-        preference.setValue(defaultPreferences.getString(
-                getString(R.string.youtube_player_client_key),
-                loggedIn ? "mweb" : "visionos"));
+        preference.setValue(NewPipe.getYoutubePlayerClient());
     }
 
     @Override
