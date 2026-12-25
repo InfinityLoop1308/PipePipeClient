@@ -200,7 +200,7 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
 
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (activity?.supportActionBar?.customView != null) {
+                if (ToolbarFilterHelper.ownsFilter(activity, this@FeedFragment)) {
                     destroyCustomViewInActionBar()
                 } else {
                     // Let the system handle the back press if search isn't active
@@ -448,7 +448,7 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
     }
 
     override fun onBackPressed(): Boolean {
-        if (editText != null && activity?.supportActionBar?.customView != null) {
+        if (ToolbarFilterHelper.ownsFilter(activity, this)) {
             destroyCustomViewInActionBar()
             return true
         }
@@ -474,7 +474,7 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
 
     override fun onDestroyView() {
 
-        if (activity.supportActionBar?.customView != null) {
+        if (ToolbarFilterHelper.ownsFilter(activity, this)) {
             destroyCustomViewInActionBar()
         }
         // Ensure that all animations are canceled
@@ -529,6 +529,8 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
     private fun setupSearchInActionBar() {
         val actionBar = activity.supportActionBar ?: return
         val customView = layoutInflater.inflate(R.layout.feed_search_toolbar, null, false)
+
+        customView.tag = this
 
         // Hide the title and let the search bar take the full width
         actionBar.setDisplayShowTitleEnabled(false)

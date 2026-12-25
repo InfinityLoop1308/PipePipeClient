@@ -443,7 +443,7 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
     public void onDestroyView() {
         super.onDestroyView();
 
-        if(Objects.requireNonNull(activity.getSupportActionBar()).getCustomView() != null){
+        if (ToolbarFilterHelper.ownsFilter(activity, this)) {
             destroyCustomViewInActionBar();
         }
         if (itemListAdapter != null) {
@@ -571,6 +571,7 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
             ActionBar actionBar = activity.getSupportActionBar();
             View customView = getLayoutInflater().inflate(R.layout.local_playlist_search_toolbar, null, false);
             assert actionBar != null;
+            customView.setTag(this);
             actionBar.setDisplayShowTitleEnabled(false);
             actionBar.setCustomView(customView, new ActionBar.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -1416,7 +1417,7 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
         if (exitSelectionOnBack()) {
             return true;
         }
-        if(Objects.requireNonNull(activity.getSupportActionBar()).getCustomView() != null){
+        if (ToolbarFilterHelper.ownsFilter(activity, this)) {
             destroyCustomViewInActionBar();
             return true;
         }

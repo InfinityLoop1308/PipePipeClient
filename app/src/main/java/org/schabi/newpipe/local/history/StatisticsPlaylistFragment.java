@@ -219,6 +219,7 @@ public class StatisticsPlaylistFragment
             ActionBar actionBar = activity.getSupportActionBar();
             View customView = getLayoutInflater().inflate(R.layout.local_playlist_search_toolbar, null, false);
             assert actionBar != null;
+            customView.setTag(this);
             actionBar.setDisplayShowTitleEnabled(false);
             actionBar.setCustomView(customView, new ActionBar.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -290,7 +291,7 @@ public class StatisticsPlaylistFragment
     public void onDestroyView() {
         super.onDestroyView();
 
-        if(Objects.requireNonNull(activity.getSupportActionBar()).getCustomView() != null){
+        if (ToolbarFilterHelper.ownsFilter(activity, this)) {
             destroyCustomViewInActionBar();
         }
 
@@ -548,7 +549,7 @@ public class StatisticsPlaylistFragment
         if (exitSelectionOnBack()) {
             return true;
         }
-        if(Objects.requireNonNull(activity.getSupportActionBar()).getCustomView() != null){
+        if (ToolbarFilterHelper.ownsFilter(activity, this)) {
             destroyCustomViewInActionBar();
             return true;
         }

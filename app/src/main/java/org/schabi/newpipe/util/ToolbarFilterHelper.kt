@@ -23,6 +23,11 @@ class ToolbarFilterHelper(
     private val onFilterChanged: (String) -> Unit
 ) {
     companion object {
+        // Tabs share the action bar, but each tab has its own list filter.
+        @JvmStatic
+        fun ownsFilter(activity: AppCompatActivity?, owner: Any): Boolean =
+            activity?.supportActionBar?.customView?.tag === owner
+
         @JvmStatic
         fun showKeyboard(activity: Activity, editText: EditText) {
             if (!editText.requestFocus()) return
@@ -58,12 +63,13 @@ class ToolbarFilterHelper(
     }
 
     val isActive: Boolean
-        get() = activity.supportActionBar?.customView != null
+        get() = ownsFilter(activity, this)
 
     fun open() {
         val actionBar = activity.supportActionBar ?: return
         val customView = LayoutInflater.from(activity)
             .inflate(R.layout.local_playlist_search_toolbar, null, false)
+        customView.tag = this
         actionBar.setDisplayShowTitleEnabled(false)
         actionBar.setCustomView(
             customView,
@@ -92,7 +98,7 @@ class ToolbarFilterHelper(
 
     fun close() {
         val actionBar = activity.supportActionBar ?: return
-        if (actionBar.customView == null) {
+        if (!isActive) {
             return
         }
         actionBar.customView = null
