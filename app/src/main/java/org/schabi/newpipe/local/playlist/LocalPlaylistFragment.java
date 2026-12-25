@@ -1455,7 +1455,8 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
         final Context context = requireContext();
 
         disposables.add(playlistManager.getPlaylistStreams(playlistId)
-                .flatMapSingle(playlist -> Single.just(playlist.stream()
+                .firstOrError()
+                .map(playlist -> playlist.stream()
                         .map(PlaylistStreamEntry::getStreamEntity)
                         .map(streamEntity -> {
                             if (shouldSharePlaylistDetails) {
@@ -1465,7 +1466,7 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
                                 return streamEntity.getUrl();
                             }
                         })
-                        .collect(Collectors.joining("\n"))))
+                        .collect(Collectors.joining("\n")))
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(urlsText -> ShareUtils.shareText(
                                 context, name, shouldSharePlaylistDetails
