@@ -1340,4 +1340,6 @@ Only add repositories you trust.</string>
 <string name="subscription_sort_title">Sort subscriptions</string>
 <string name="subscription_sort_subscribers_desc">Most subscribers first</string>
 <string name="subscription_sort_subscribers_asc">Fewest subscribers first</string>
+<string name="subscription_sort_added_desc">Recently added first</string>
+<string name="subscription_sort_added_asc">Earliest added first</string>
 </resources>

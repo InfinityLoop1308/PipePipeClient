@@ -36,6 +36,7 @@ import org.schabi.newpipe.database.feed.model.FeedGroupEntity;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
@@ -100,9 +101,11 @@ public class SubscriptionsExportService extends BaseImportExportService {
 
         subscriptionManager.getSubscriptionsForGroup(groupId, "").take(1)
                 .map(subscriptionEntities -> {
-                    final List<SubscriptionItem> result
-                            = new ArrayList<>(subscriptionEntities.size());
-                    for (final SubscriptionEntity entity : subscriptionEntities) {
+                    // Import assigns new UIDs in file order, so write oldest subscriptions first.
+                    final List<SubscriptionEntity> ordered = new ArrayList<>(subscriptionEntities);
+                    ordered.sort(Comparator.comparingLong(SubscriptionEntity::getUid));
+                    final List<SubscriptionItem> result = new ArrayList<>(ordered.size());
+                    for (final SubscriptionEntity entity : ordered) {
                         result.add(new SubscriptionItem(entity.getServiceId(), entity.getUrl(),
                                 entity.getName()));
                     }

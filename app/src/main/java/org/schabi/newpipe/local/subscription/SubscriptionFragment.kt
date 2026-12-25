@@ -155,7 +155,9 @@ class SubscriptionFragment : BaseStateFragment<SubscriptionState>() {
             getString(R.string.sort_name_ascending),
             getString(R.string.sort_name_descending),
             getString(R.string.subscription_sort_subscribers_desc),
-            getString(R.string.subscription_sort_subscribers_asc)
+            getString(R.string.subscription_sort_subscribers_asc),
+            getString(R.string.subscription_sort_added_desc),
+            getString(R.string.subscription_sort_added_asc)
         )
         AlertDialog.Builder(requireContext())
             .setTitle(R.string.subscription_sort_title)

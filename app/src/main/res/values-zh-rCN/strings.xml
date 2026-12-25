@@ -1329,4 +1329,6 @@
 <string name="subscription_sort_title">订阅排序</string>
 <string name="subscription_sort_subscribers_desc">订阅人数（降序）</string>
 <string name="subscription_sort_subscribers_asc">订阅人数（升序）</string>
+<string name="subscription_sort_added_desc">最近添加</string>
+<string name="subscription_sort_added_asc">最早添加</string>
 </resources>

@@ -1274,4 +1274,6 @@
 <string name="subscription_sort_title">Abonnements sortieren</string>
 <string name="subscription_sort_subscribers_desc">Größte Kanäle zuerst</string>
 <string name="subscription_sort_subscribers_asc">Kleinste Kanäle zuerst</string>
+<string name="subscription_sort_added_desc">Neueste Abos zuerst</string>
+<string name="subscription_sort_added_asc">Älteste Abos zuerst</string>
 </resources>

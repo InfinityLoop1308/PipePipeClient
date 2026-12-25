@@ -26,7 +26,9 @@ class SubscriptionViewModel(application: Application) : AndroidViewModel(applica
     val stateLiveData: LiveData<SubscriptionState> = mutableStateLiveData
     val feedGroupsLiveData: LiveData<List<Group>> = mutableFeedGroupsLiveData
 
-    enum class SortMode { NAME_ASC, NAME_DESC, SUBSCRIBERS_DESC, SUBSCRIBERS_ASC }
+    enum class SortMode {
+        NAME_ASC, NAME_DESC, SUBSCRIBERS_DESC, SUBSCRIBERS_ASC, ADDED_DESC, ADDED_ASC
+    }
 
     private val preferences = PreferenceManager.getDefaultSharedPreferences(application)
     private val sortKey = application.getString(R.string.subscription_list_sort_mode_key)
@@ -74,6 +76,9 @@ class SubscriptionViewModel(application: Application) : AndroidViewModel(applica
         when (mode) {
             SortMode.NAME_ASC -> items
             SortMode.NAME_DESC -> items.asReversed()
+            // Each channel item uses the auto-generated subscription UID as its ID.
+            SortMode.ADDED_DESC -> items.sortedByDescending(ChannelItem::getId)
+            SortMode.ADDED_ASC -> items.sortedBy(ChannelItem::getId)
             SortMode.SUBSCRIBERS_DESC -> items.sortedByDescending { it.infoItem.subscriberCount.coerceAtLeast(-1L) }
             SortMode.SUBSCRIBERS_ASC -> items.sortedBy {
                 it.infoItem.subscriberCount.takeIf { count -> count >= 0 } ?: Long.MAX_VALUE
