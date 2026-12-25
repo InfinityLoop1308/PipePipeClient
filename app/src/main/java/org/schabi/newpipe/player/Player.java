@@ -372,7 +372,7 @@ public final class Player {
         return new DefaultTrackSelector(context, PlayerHelper.getQualitySelector());
     }
 
-    void setupMediaSession() {
+    private void setupMediaSession() {
         playerMediaSession = new PlayerMediaSession(this, simpleExoPlayer);
         mediaSessionManager = new MediaSessionManager(context, simpleExoPlayer,
                 playerMediaSession, service.getMediaSession(),

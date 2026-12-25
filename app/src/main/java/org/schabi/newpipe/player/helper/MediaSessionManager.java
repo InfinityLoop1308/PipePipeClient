@@ -88,6 +88,8 @@ public class MediaSessionManager {
                 .build());
 
         sessionConnector = new MediaSessionConnector(mediaSession);
+        // STOP closes the service and detaches the player before the connector can clear it.
+        sessionConnector.setClearMediaItemsOnStop(false);
         final PlayQueueNavigator queueNavigator = new PlayQueueNavigator(mediaSession, callback);
         queueNavigator.setSeekInsteadOfSkip(() -> PlayerHelper.getSeekInsteadOfSkip(context));
         sessionConnector.setQueueNavigator(queueNavigator);
@@ -132,6 +134,11 @@ public class MediaSessionManager {
             @Override
             public void pause() {
                 callback.pause();
+            }
+
+            @Override
+            public void stop() {
+                callback.close();
             }
         });
         MediaSessionConnector.CustomActionProvider[] providers = new MediaSessionConnector.CustomActionProvider[4];
