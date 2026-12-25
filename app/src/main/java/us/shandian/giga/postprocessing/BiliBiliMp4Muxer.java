@@ -8,6 +8,8 @@ import com.arthenica.ffmpegkit.FFmpegSession;
 import com.arthenica.ffmpegkit.ReturnCode;
 import org.schabi.newpipe.streams.io.SharpStream;
 import org.schabi.newpipe.streams.io.StoredFileHelper;
+import us.shandian.giga.get.DownloadMission;
+import us.shandian.giga.get.MissionStorageCopyKt;
 import us.shandian.giga.io.CircularFileWriter;
 import us.shandian.giga.io.FileStream;
 
@@ -16,8 +18,9 @@ import java.io.IOException;
 
 import static us.shandian.giga.util.Utility.removeTempFileOfDownloadedVideo;
 
-public class BiliBiliMp4Muxer extends Postprocessing{
-
+public class BiliBiliMp4Muxer extends Postprocessing {
+    // Preserve pending downloads serialized with the previous mux signature.
+    private static final long serialVersionUID = -3142543987908918416L;
 
     public BiliBiliMp4Muxer() {
         super(true, true, BILIBILI_MUXER);
@@ -27,7 +30,10 @@ public class BiliBiliMp4Muxer extends Postprocessing{
     int process(String source, Context context, SharpStream out, SharpStream... sources) throws IOException {
         return OK_RESULT;
     }
-    public int mux(StoredFileHelper storage, Context context, SharpStream out, SharpStream... sources) throws IOException {
+
+    long mux(DownloadMission mission, CircularFileWriter out, SharpStream... sources) throws IOException {
+        final StoredFileHelper storage = mission.storage;
+        final Context context = mission.context;
         byte[] buffer = new byte[8 * 1024];
         int read;
         final String source = storage.source;
@@ -60,7 +66,7 @@ public class BiliBiliMp4Muxer extends Postprocessing{
             while ((read = sources[0].read(buffer)) > 0) {
                 out.write(buffer, 0, read);
             }
-            ((CircularFileWriter) out).finalizeFile();
+            out.finalizeFile();
             if (storage.length() < 1) {
                 throw new IOException("The extracted video stream is empty");
             }
@@ -81,31 +87,14 @@ public class BiliBiliMp4Muxer extends Postprocessing{
                 throw new IOException("The muxed Bilibili stream is empty");
             }
 
-            // write the muxed stream back into the mission document
-            final String videoWrite = FFmpegKitConfig.getSafParameter(context, Uri.parse(source), "w");
-            FFmpegSession finalizing = FFmpegKit.execute(
-                    String.format("-i %s -strict -2 -c copy -y %s", temp, videoWrite));
-            if (!ReturnCode.isSuccess(finalizing.getReturnCode())) {
-                throw new IOException("Failed to finalize muxed Bilibili video: " + finalizing.getOutput());
-            }
+            // The MP4 is complete. Remuxing it to a write-only SAF descriptor requires
+            // seeking, which some providers do not support.
+            return MissionStorageCopyKt.overwriteStorageWith(mission, muxTmp);
         } finally {
             //noinspection ResultOfMethodCallIgnored
             audioTmp.delete();
             //noinspection ResultOfMethodCallIgnored
             muxTmp.delete();
         }
-
-        return OK_RESULT;
     }
-
-//    public void mux() {
-//
-//        String temp = FFmpegKitConfig.getSafParameter(context, Uri.parse(fileName.replace(".mp4", ".tmp.mp4")), "rw");
-//        String video  = FFmpegKitConfig.getSafParameter(context, Uri.parse(fileName), "rw");
-//        String audio = FFmpegKitConfig.getSafParameterForRead(context, Uri.parse(fileName.replace(".mp4", ".tmp")));
-//        FFmpegKit.execute(String.format("-i %s -i %s -strict -2 -c copy -y %s", video, audio, temp));
-//        temp = FFmpegKitConfig.getSafParameter(context, Uri.parse(fileName.replace(".mp4", ".tmp.mp4")), "rw");
-//        video  = FFmpegKitConfig.getSafParameter(context, Uri.parse(fileName), "w");
-//        FFmpegKit.execute(String.format("-i %s -strict -2 -c copy -y %s", temp, video));
-//    }
 }

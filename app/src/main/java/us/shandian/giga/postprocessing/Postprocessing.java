@@ -183,17 +183,19 @@ public abstract class Postprocessing implements Serializable {
                         };
 
 
-                        if (Objects.equals(target.psAlgorithm.name, NICONICO_MUXER)) {
-                            result = process(target.storage.source, target.context, out, sources);
-                            ((NicoNicoMuxer)this).download(target.storage.source, target.context, target.urls, mission);
-                        } else if (Objects.equals(target.psAlgorithm.name, BILIBILI_MUXER)) {
-                            result = ((BiliBiliMp4Muxer)this).mux(target.storage, target.context, out, sources);
+                        if (Objects.equals(target.psAlgorithm.name, BILIBILI_MUXER)) {
+                            // mux finalizes the video-only writer before copying the merged MP4 back.
+                            finalLength = ((BiliBiliMp4Muxer) this).mux(target, out, sources);
+                            result = OK_RESULT;
                         } else {
                             result = process(target.storage.source, target.context, out, sources);
+                            if (Objects.equals(target.psAlgorithm.name, NICONICO_MUXER)) {
+                                ((NicoNicoMuxer) this).download(target.storage.source, target.context, target.urls, mission);
+                            }
+                            if (result == OK_RESULT) {
+                                finalLength = out.finalizeFile();
+                            }
                         }
-
-                        if (result == OK_RESULT)
-                            finalLength = out.finalizeFile();
                     }
                 } else {
                     result = OK_RESULT;

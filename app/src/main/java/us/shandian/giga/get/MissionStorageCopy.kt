@@ -10,6 +10,7 @@ import java.io.IOException
  * @param beforeChunk called before each chunk is copied, may throw to stop the copy
  * @return the number of bytes copied
  */
+@JvmOverloads
 @Throws(IOException::class)
 internal fun DownloadMission.overwriteStorageWith(source: File, beforeChunk: () -> Unit = {}): Long {
     var copied = 0L
