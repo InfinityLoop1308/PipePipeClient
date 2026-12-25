@@ -57,6 +57,9 @@ import org.schabi.newpipe.player.playqueue.PlayQueue;
 import org.schabi.newpipe.player.playqueue.SinglePlayQueue;
 import org.schabi.newpipe.util.*;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
+import org.schabi.newpipe.util.external_communication.YoutubeTempPlaylistHelper;
+
+import kotlin.Pair;
 import org.schabi.newpipe.util.StreamProcessor;
 import org.schabi.newpipe.extractor.NewPipe;
 import org.schabi.newpipe.extractor.StreamingService;
@@ -1628,6 +1631,21 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
         selection.setSelected(newKeys);
     }
 
+    private void shareAsYoutubeTempPlaylist() {
+        final Context context = requireContext();
+
+        disposables.add(playlistManager.getPlaylistStreams(playlistId)
+                .firstOrError()
+                .map(playlist -> playlist.stream()
+                        .map(PlaylistStreamEntry::getStreamEntity)
+                        .map(entity -> new Pair<>(entity.getServiceId(), entity.getUrl()))
+                        .collect(Collectors.toList()))
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(pairs -> YoutubeTempPlaylistHelper.shareUrlsAsTempPlaylist(
+                                context, name, pairs),
+                        throwable -> showUiErrorSnackbar(this, "Sharing playlist", throwable)));
+    }
+
     private void createShareConfirmationDialog() {
         new AlertDialog.Builder(requireContext())
                 .setTitle(R.string.share_playlist)
@@ -1638,6 +1656,9 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
                 )
                 .setNegativeButton(R.string.share_playlist_with_list, (dialog, which) ->
                         sharePlaylist(/* shouldSharePlaylistDetails= */ false)
+                )
+                .setNeutralButton(R.string.share_playlist_as_youtube_temp, (dialog, which) ->
+                        shareAsYoutubeTempPlaylist()
                 )
                 .show();
     }
