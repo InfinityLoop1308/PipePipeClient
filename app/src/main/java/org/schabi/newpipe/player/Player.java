@@ -121,6 +121,7 @@ public final class Player {
     ExoPlayer simpleExoPlayer;
     private ExoPlayerEventAdapter exoPlayerEventAdapter;
     private AudioReactor audioReactor;
+    private float unmutedVolume = 1f;
     @Nullable private MediaSessionManager mediaSessionManager;
     private PlayerMediaSession playerMediaSession;
 
@@ -924,6 +925,26 @@ public final class Player {
 
     public void onMuteUnmuteButtonClicked() {
         clickController.onMuteUnmuteButtonClicked();
+    }
+
+    public float getPlaybackVolume() {
+        return isMuted() ? 0f : unmutedVolume;
+    }
+
+    void setMuted(final boolean muted) {
+        final boolean wasMuted = isMuted();
+        audioReactor.setPlaybackVolume(muted ? 0f : unmutedVolume);
+        if (wasMuted != muted) {
+            notifyPlaybackUpdateToListeners();
+            clickController.setMuteButton(binding.switchMute, muted);
+        }
+    }
+
+    public void setPlaybackVolume(final float volume) {
+        if (volume > 0f) {
+            unmutedVolume = Math.min(1f, volume);
+        }
+        setMuted(volume <= 0f);
     }
 
     boolean isMuted() {

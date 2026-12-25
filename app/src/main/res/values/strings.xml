@@ -1343,4 +1343,6 @@ Only add repositories you trust.</string>
 <string name="subscription_sort_added_desc">Recently added first</string>
 <string name="subscription_sort_added_asc">Earliest added first</string>
 <string name="search_custom_date">Custom range</string>
+<string name="cast_player_volume">Player volume</string>
+<string name="cast_video_brightness">Video brightness</string>
 </resources>

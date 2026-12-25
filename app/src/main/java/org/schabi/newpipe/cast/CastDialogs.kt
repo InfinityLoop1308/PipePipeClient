@@ -2,6 +2,7 @@ package org.schabi.newpipe.cast
 
 import android.content.Context
 import android.os.PowerManager
+import android.os.SystemClock
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -9,13 +10,17 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.FastRewind
@@ -49,6 +54,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -59,6 +66,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.preference.PreferenceManager
 import org.schabi.newpipe.R
 import org.schabi.newpipe.util.ThemeHelper
+import kotlin.math.roundToInt
 
 /** Device picker and remote control panel for casting to another PipePipe. */
 object CastDialogs {
@@ -124,7 +132,7 @@ object CastDialogs {
     private fun Card(
         title: String?,
         buttons: @Composable () -> Unit,
-        content: @Composable () -> Unit
+        content: @Composable ColumnScope.() -> Unit
     ) {
         Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
             Column(Modifier.padding(24.dp)) {
@@ -308,6 +316,8 @@ object CastDialogs {
         private var speed by mutableFloatStateOf(1f)
         private var repeat by mutableStateOf(0)
         private var danmaku by mutableStateOf(-1)
+        private var volume by mutableStateOf(-1)
+        private var brightness by mutableStateOf(-1)
 
         private fun seekStepMs(): Double {
             val prefs = PreferenceManager.getDefaultSharedPreferences(activity)
@@ -331,6 +341,8 @@ object CastDialogs {
                 speed = state.speed
                 repeat = state.repeat
                 danmaku = state.danmaku
+                volume = state.volume
+                brightness = state.brightness
                 if (!dragging) {
                     posMs = state.pos.coerceIn(0, durMs)
                     sliderValue = posMs.toFloat()
@@ -437,7 +449,10 @@ object CastDialogs {
                     TextButton({ host.dismiss() }) { Text(stringResource(R.string.close)) }
                 }
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(
+                    modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                     Text(
                         titleText,
                         fontSize = 16.sp,
@@ -526,7 +541,54 @@ object CastDialogs {
                             }
                         }
                     }
+                    if (volume >= 0) {
+                        LevelSlider("volume", volume, 0, R.drawable.ic_volume_up, R.string.cast_player_volume)
+                    }
+                    if (brightness >= 0) {
+                        LevelSlider("brightness", brightness, CastProtocol.MIN_BRIGHTNESS,
+                            R.drawable.ic_brightness_high, R.string.cast_video_brightness)
+                    }
                 }
+            }
+        }
+
+        @Composable
+        private fun LevelSlider(action: String, level: Int, min: Int, icon: Int, label: Int) {
+            var draggingLevel by remember { mutableStateOf<Int?>(null) }
+            var lastSent by remember { mutableStateOf(0L) }
+            val current = draggingLevel ?: level
+            val description = stringResource(label)
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
+                Slider(
+                    value = current.toFloat(),
+                    valueRange = min.toFloat()..100f,
+                    modifier = Modifier.weight(1f).semantics { contentDescription = description },
+                    onValueChange = {
+                        val next = it.roundToInt()
+                        draggingLevel = next
+                        // Each preview command also triggers a state push to all watchers.
+                        val now = SystemClock.elapsedRealtime()
+                        if (now - lastSent >= 60L) {
+                            CastController.sendCommand(action, next.toDouble())
+                            lastSent = now
+                        }
+                    },
+                    onValueChangeFinished = {
+                        draggingLevel?.let { CastController.sendCommand(action, it.toDouble()) }
+                        draggingLevel = null
+                    }
+                )
+                Text(
+                    "$current%",
+                    modifier = Modifier.width(48.dp),
+                    textAlign = TextAlign.End,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             }
         }
 

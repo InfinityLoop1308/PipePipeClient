@@ -77,6 +77,16 @@ public class AudioReactor implements AudioManager.OnAudioFocusChangeListener, An
         audioManager.setStreamVolume(STREAM_TYPE, volume, 0);
     }
 
+    /** Apply the new player level without interrupting temporary audio focus ducking. */
+    public void setPlaybackVolume(final float volume) {
+        if (volumeBeforeDucking >= 0f) {
+            volumeBeforeDucking = volume;
+            player.setVolume(volume * DUCK_FACTOR);
+        } else {
+            player.setVolume(volume);
+        }
+    }
+
     public int getMaxVolume() {
         return AudioManagerCompat.getStreamMaxVolume(audioManager, STREAM_TYPE);
     }

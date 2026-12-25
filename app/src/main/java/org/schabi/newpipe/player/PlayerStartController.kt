@@ -207,7 +207,7 @@ class PlayerStartController(private val player: Player) {
 
         player.queueController.initAdapters()
 
-        player.simpleExoPlayer.setVolume(if (muted) 0f else 1f)
+        player.setMuted(muted)
         player.simpleExoPlayer.setShuffleModeEnabled(queue.isShuffled)
 
         player.setRepeatMode(repeatMode)

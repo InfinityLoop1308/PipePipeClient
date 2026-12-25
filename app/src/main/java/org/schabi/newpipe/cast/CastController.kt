@@ -27,7 +27,9 @@ data class CastState(
     val index: Int,
     val size: Int,
     val repeat: Int = 0,
-    val danmaku: Int = -1
+    val danmaku: Int = -1,
+    val volume: Int = -1,
+    val brightness: Int = -1
 )
 
 interface CastListener {
@@ -270,7 +272,8 @@ object CastController {
                     json.optString("title"), json.optBoolean("playing"), json.optLong("pos"),
                     json.optLong("dur"), json.optDouble("speed", 1.0).toFloat(),
                     json.optInt("idx"), json.optInt("size"),
-                    json.optInt("repeat"), json.optInt("danmaku", -1)
+                    json.optInt("repeat"), json.optInt("danmaku", -1),
+                    json.optInt("volume", -1), json.optInt("brightness", -1)
                 )
             )
         }
