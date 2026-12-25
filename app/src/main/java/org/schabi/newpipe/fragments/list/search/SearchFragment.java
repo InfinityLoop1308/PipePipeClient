@@ -55,6 +55,7 @@ import org.schabi.newpipe.extractor.channel.ChannelTabInfo;
 import org.schabi.newpipe.extractor.linkhandler.ChannelTabs;
 import org.schabi.newpipe.extractor.linkhandler.ListLinkHandler;
 import org.schabi.newpipe.extractor.search.SearchInfo;
+import org.schabi.newpipe.extractor.search.filter.DateRangeFilterItem;
 import org.schabi.newpipe.extractor.search.filter.Filter;
 import org.schabi.newpipe.extractor.search.filter.FilterItem;
 import org.schabi.newpipe.fragments.BackPressable;
@@ -73,6 +74,7 @@ import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.ServiceHelper;
 
 import java.net.URLEncoder;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -185,6 +187,8 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     public ArrayList<Integer> userSelectedContentFilterList;
 
     ArrayList<Integer> userSelectedSortFilterList = null;
+    @Nullable
+    private DateRangeFilterItem uploadDates;
 
     public static SearchFragment getInstance(final int serviceId, final String searchString) {
         final SearchFragment searchFragment = new SearchFragment();
@@ -526,6 +530,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
 
         super.onSaveInstanceState(bundle);
         bundle.putInt("serviceId", serviceId);
+        bundle.putSerializable("uploadDates", uploadDates);
         bundle.putString("searchString", searchString);
         bundle.putString("lastSearchedString", lastSearchedString);
         bundle.putString("searchSuggestion", searchSuggestion);
@@ -542,6 +547,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     protected void onRestoreInstanceState(@NonNull final Bundle savedInstanceState) {
         super.onRestoreInstanceState(savedInstanceState);
         serviceId = savedInstanceState.getInt("serviceId", Constants.NO_SERVICE_ID);
+        uploadDates = (DateRangeFilterItem) savedInstanceState.getSerializable("uploadDates");
         searchString = savedInstanceState.getString("searchString");
         lastSearchedString = savedInstanceState.getString("lastSearchedString");
         searchSuggestion = savedInstanceState.getString("searchSuggestion");
@@ -1166,6 +1172,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
                                 final List<FilterItem> theSelectedSortFilter,
                                 final boolean isInit) {
 
+        uploadDates = null;
         selectedContentFilter = (ArrayList<FilterItem>) theSelectedContentFilter;
         selectedSortFilter = (ArrayList<FilterItem>) theSelectedSortFilter;
         if (!isInit) {
@@ -1177,7 +1184,9 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
     @Override
     public void onSearchFilterSelected(final int selectedServiceId,
                                        final int contentFilterId,
-                                       final ArrayList<Integer> sortFilterIds) {
+                                       final ArrayList<Integer> sortFilterIds,
+                                       @Nullable final DateRangeFilterItem dates) {
+        uploadDates = dates;
         final String currentQuery = searchEditText == null
                 ? searchString
                 : searchEditText.getText().toString();
@@ -1248,7 +1257,13 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         final ArrayList<FilterItem> restoredSortFilters = new ArrayList<>();
         for (final Integer filterId : userSelectedSortFilterList) {
             final FilterItem filterItem = service.getSearchQHFactory().getFilterItem(filterId);
-            if (filterItem != null) {
+            if (filterItem instanceof DateRangeFilterItem) {
+                if (!useOldSearchFilter && uploadDates != null) {
+                    uploadDates = ((DateRangeFilterItem) filterItem).withDates(
+                            uploadDates.getStart(), uploadDates.getEnd());
+                    restoredSortFilters.add(uploadDates);
+                }
+            } else if (filterItem != null) {
                 restoredSortFilters.add(filterItem);
             }
         }
@@ -1279,8 +1294,25 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
 
         userSelectedContentFilterList = new ArrayList<>();
         userSelectedContentFilterList.add(prefs.getInt(contentKey, 0));
+        uploadDates = getPersistedUploadDates(prefs, filterServiceId);
         userSelectedSortFilterList = deserializeFilterIds(
                 prefs.getString(getSearchFilterSortKey(filterServiceId), ""));
+    }
+
+    @Nullable
+    static DateRangeFilterItem getPersistedUploadDates(final SharedPreferences prefs,
+                                                        final int filterServiceId) {
+        if (!shouldRememberSearchFilters(prefs)) {
+            return null;
+        }
+        final String key = getSearchFilterSortKey(filterServiceId);
+        final String start = prefs.getString(key + "_start", null);
+        final String end = prefs.getString(key + "_end", null);
+        if (start == null && end == null) {
+            return null;
+        }
+        return new DateRangeFilterItem().withDates(start == null ? null : LocalDate.parse(start),
+                end == null ? null : LocalDate.parse(end));
     }
 
     private int getPersistedSearchFilterUiServiceId(final SharedPreferences prefs) {
@@ -1313,7 +1345,12 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
         editor.putInt(SEARCH_FILTER_LAST_UI_SERVICE_KEY_PREFIX + resolvedServiceId,
                 filterServiceId);
         editor.putInt(getSearchFilterContentKey(filterServiceId), contentFilterIds.get(0));
-        editor.putString(getSearchFilterSortKey(filterServiceId), serializeFilterIds(sortFilterIds));
+        final String sortKey = getSearchFilterSortKey(filterServiceId);
+        editor.putString(sortKey, serializeFilterIds(sortFilterIds));
+        editor.putString(sortKey + "_start", uploadDates == null || uploadDates.getStart() == null
+                ? null : uploadDates.getStart().toString());
+        editor.putString(sortKey + "_end", uploadDates == null || uploadDates.getEnd() == null
+                ? null : uploadDates.getEnd().toString());
         editor.apply();
     }
 
@@ -1419,6 +1456,7 @@ public class SearchFragment extends BaseListFragment<SearchInfo, ListExtractor.I
                 dialogServiceId,
                 selectedContentFilterId,
                 selectedSortFilterIds,
+                uploadDates,
                 currentQuery
         ).show(getChildFragmentManager(), SearchFilterDialog.TAG);
     }

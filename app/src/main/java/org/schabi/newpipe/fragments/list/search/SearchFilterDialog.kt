@@ -1,5 +1,6 @@
 package org.schabi.newpipe.fragments.list.search
 
+import android.app.DatePickerDialog
 import android.app.Dialog
 import android.content.Context
 import android.os.Bundle
@@ -43,7 +44,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,11 +69,14 @@ import androidx.preference.PreferenceManager
 import org.schabi.newpipe.R
 import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.ServiceList
+import org.schabi.newpipe.extractor.search.filter.DateRangeFilterItem
 import org.schabi.newpipe.extractor.search.filter.FilterGroup
 import org.schabi.newpipe.extractor.search.filter.FilterItem
 import org.schabi.newpipe.fragments.list.search.filter.SearchFilterFallback
 import org.schabi.newpipe.util.ServiceHelper
 import org.schabi.newpipe.util.ThemeHelper
+import java.time.LocalDate
+import java.time.ZoneId
 
 class SearchFilterDialog : DialogFragment() {
 
@@ -78,7 +84,8 @@ class SearchFilterDialog : DialogFragment() {
         fun onSearchFilterSelected(
             serviceId: Int,
             contentFilterId: Int,
-            sortFilterIds: ArrayList<Int>
+            sortFilterIds: ArrayList<Int>,
+            dates: DateRangeFilterItem?
         )
     }
 
@@ -109,13 +116,15 @@ class SearchFilterDialog : DialogFragment() {
                         initialServiceId = selectedServiceId,
                         initialContentFilterId = selectedContentFilterId,
                         initialSortFilterIds = selectedSortFilterIds,
+                        initialDates = requireArguments().getSerializable(ARG_DATES) as? DateRangeFilterItem,
                         searchQuery = searchQuery,
                         context = context,
-                        onApply = { serviceId, contentFilterId, sortFilterIds ->
+                        onApply = { state ->
                             callback?.onSearchFilterSelected(
-                                serviceId,
-                                contentFilterId,
-                                ArrayList(sortFilterIds)
+                                state.serviceId,
+                                state.selectedContentFilterId,
+                                ArrayList(state.selectedSortFilterIds),
+                                state.dates
                             )
                             dismiss()
                         },
@@ -134,6 +143,7 @@ class SearchFilterDialog : DialogFragment() {
         private const val ARG_SELECTED_SERVICE_ID = "selected_service_id"
         private const val ARG_SELECTED_CONTENT_FILTER_ID = "selected_content_filter_id"
         private const val ARG_SELECTED_SORT_FILTER_IDS = "selected_sort_filter_ids"
+        private const val ARG_DATES = "dates"
         private const val ARG_SEARCH_QUERY = "search_query"
 
         @JvmStatic
@@ -142,6 +152,7 @@ class SearchFilterDialog : DialogFragment() {
             selectedServiceId: Int,
             selectedContentFilterId: Int,
             selectedSortFilterIds: ArrayList<Int>,
+            dates: DateRangeFilterItem?,
             searchQuery: String
         ): SearchFilterDialog {
             return SearchFilterDialog().apply {
@@ -150,6 +161,7 @@ class SearchFilterDialog : DialogFragment() {
                     putInt(ARG_SELECTED_SERVICE_ID, selectedServiceId)
                     putInt(ARG_SELECTED_CONTENT_FILTER_ID, selectedContentFilterId)
                     putIntegerArrayList(ARG_SELECTED_SORT_FILTER_IDS, selectedSortFilterIds)
+                    putSerializable(ARG_DATES, dates)
                     putString(ARG_SEARCH_QUERY, searchQuery)
                 }
             }
@@ -227,12 +239,14 @@ private data class FilterUiState(
     val contentFilters: List<FilterItem>,
     val selectedContentFilterId: Int,
     val sortGroups: List<FilterGroup>,
-    val selectedSortFilterIds: Set<Int>
+    val selectedSortFilterIds: Set<Int>,
+    val dates: DateRangeFilterItem? = null
 )
 
 private data class PersistedFilterSelection(
     val contentFilterId: Int,
-    val sortFilterIds: Set<Int>
+    val sortFilterIds: Set<Int>,
+    val dates: DateRangeFilterItem?
 )
 
 private fun getPersistedFilterSelection(
@@ -241,14 +255,18 @@ private fun getPersistedFilterSelection(
 ): PersistedFilterSelection {
     return PersistedFilterSelection(
         contentFilterId = SearchFragment.getPersistedSearchContentFilterId(context, serviceId, -1),
-        sortFilterIds = SearchFragment.getPersistedSearchSortFilterIds(context, serviceId).toSet()
+        sortFilterIds = SearchFragment.getPersistedSearchSortFilterIds(context, serviceId).toSet(),
+        dates = SearchFragment.getPersistedUploadDates(
+            PreferenceManager.getDefaultSharedPreferences(context), serviceId
+        )
     )
 }
 
 private fun createState(
     serviceId: Int,
     selectedContentFilterId: Int,
-    selectedSortFilterIds: Set<Int>
+    selectedSortFilterIds: Set<Int>,
+    dates: DateRangeFilterItem? = null
 ): FilterUiState {
     val actualServiceId = resolveActualServiceId(serviceId)
     val service = NewPipe.getService(actualServiceId)
@@ -272,12 +290,19 @@ private fun createState(
         ?.filterGroups
         ?.toList()
         ?: emptyList()
+    val dateItem = sortGroups.flatMap { it.filterItems.asList() }
+        .filterIsInstance<DateRangeFilterItem>().firstOrNull()
+    val selected = if (dateItem != null && dates == null) {
+        selectedSortFilterIds - dateItem.identifier
+    } else selectedSortFilterIds
+    val normalized = normalizeSortSelection(sortGroups, selected)
     return FilterUiState(
         serviceId = serviceId,
         contentFilters = contentFilters,
         selectedContentFilterId = currentContentFilterId,
         sortGroups = sortGroups,
-        selectedSortFilterIds = normalizeSortSelection(sortGroups, selectedSortFilterIds)
+        selectedSortFilterIds = normalized,
+        dates = dateItem?.takeIf { it.identifier in normalized }?.withDates(dates?.start, dates?.end)
     )
 }
 
@@ -315,9 +340,10 @@ private fun FilterCard(
     initialServiceId: Int,
     initialContentFilterId: Int,
     initialSortFilterIds: List<Int>,
+    initialDates: DateRangeFilterItem?,
     searchQuery: String,
     context: android.content.Context,
-    onApply: (Int, Int, Set<Int>) -> Unit,
+    onApply: (FilterUiState) -> Unit,
     onDismiss: () -> Unit
 ) {
     var state by remember {
@@ -325,7 +351,8 @@ private fun FilterCard(
             createState(
                 initialServiceId,
                 initialContentFilterId,
-                initialSortFilterIds.toSet()
+                initialSortFilterIds.toSet(),
+                initialDates
             )
         )
     }
@@ -357,7 +384,8 @@ private fun FilterCard(
                         state = createState(
                             serviceId,
                             persistedSelection.contentFilterId,
-                            persistedSelection.sortFilterIds
+                            persistedSelection.sortFilterIds,
+                            persistedSelection.dates
                         )
                     }
                 )
@@ -377,6 +405,7 @@ private fun FilterCard(
                         onContentFilterChange = { filterId ->
                             state = createState(state.serviceId, filterId, emptySet())
                         },
+                        onDatesChange = { state = state.copy(dates = it) },
                         onSortFilterToggle = { filterGroup, filterItem ->
                             val selected = state.selectedSortFilterIds.toMutableSet()
                             if (filterGroup.onlyOneCheckable) {
@@ -388,6 +417,8 @@ private fun FilterCard(
                                 selected.add(filterItem.identifier)
                             }
                             state = state.copy(
+                                dates = state.dates?.takeIf { it.identifier in selected }
+                                    ?: (filterItem as? DateRangeFilterItem),
                                 selectedSortFilterIds = normalizeSortSelection(
                                     state.sortGroups,
                                     selected
@@ -407,18 +438,16 @@ private fun FilterCard(
                 ) {
                     OutlinedButton(onClick = {
                         state = state.copy(
+                            dates = null,
                             selectedSortFilterIds = resetSortSelection(state.sortGroups)
                         )
                     }) {
                         Text(stringResource(R.string.playback_reset))
                     }
-                    FilledTonalButton(onClick = {
-                        onApply(
-                            state.serviceId,
-                            state.selectedContentFilterId,
-                            state.selectedSortFilterIds
-                        )
-                    }) {
+                    FilledTonalButton(
+                        enabled = state.dates?.let { it.start != null || it.end != null } ?: true,
+                        onClick = { onApply(state) }
+                    ) {
                         Text(
                             stringResource(
                                 if (searchQuery.isEmpty()) R.string.done else R.string.perform_search
@@ -543,6 +572,7 @@ private fun FilterContent(
     state: FilterUiState,
     context: android.content.Context,
     onContentFilterChange: (Int) -> Unit,
+    onDatesChange: (DateRangeFilterItem) -> Unit,
     onSortFilterToggle: (FilterGroup, FilterItem) -> Unit
 ) {
     val initialExpandedGroups = remember(state.selectedSortFilterIds, state.sortGroups) {
@@ -656,10 +686,11 @@ private fun FilterContent(
                                     onClick = { onSortFilterToggle(filterGroup, filterItem) },
                                     label = {
                                         Text(
-                                            text = ServiceHelper.getTranslatedFilterString(
-                                                filterItem.name,
-                                                context
-                                            ),
+                                            text = if (filterItem is DateRangeFilterItem) {
+                                                stringResource(R.string.search_custom_date)
+                                            } else {
+                                                ServiceHelper.getTranslatedFilterString(filterItem.name, context)
+                                            },
                                             style = MaterialTheme.typography.bodyMedium
                                         )
                                     },
@@ -671,10 +702,55 @@ private fun FilterContent(
                             }
                         }
                     }
+                    val dates = state.dates
+                    if (dates != null && filterGroup.filterItems.any { it.identifier == dates.identifier }) {
+                        DateBound(context, stringResource(R.string.history_filter_start_date),
+                            dates.start, maximum = dates.end) {
+                            onDatesChange(dates.withDates(it, dates.end))
+                        }
+                        DateBound(context, stringResource(R.string.history_filter_end_date),
+                            dates.end, minimum = dates.start) {
+                            onDatesChange(dates.withDates(dates.start, it))
+                        }
+                    }
                 }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
+        }
+    }
+}
+
+@Composable
+private fun DateBound(
+    context: Context,
+    label: String,
+    value: LocalDate?,
+    minimum: LocalDate? = null,
+    maximum: LocalDate? = null,
+    onChange: (LocalDate?) -> Unit
+) {
+    var showPicker by remember { mutableStateOf(false) }
+    if (showPicker) {
+        DisposableEffect(context, value, minimum, maximum) {
+            val initial = value ?: maximum ?: minimum ?: LocalDate.now()
+            val zone = ZoneId.systemDefault()
+            val picker = DatePickerDialog(context, { _, year, month, day ->
+                onChange(LocalDate.of(year, month + 1, day))
+            }, initial.year, initial.monthValue - 1, initial.dayOfMonth)
+            minimum?.let { picker.datePicker.minDate = it.atStartOfDay(zone).toInstant().toEpochMilli() }
+            maximum?.let { picker.datePicker.maxDate = it.atStartOfDay(zone).toInstant().toEpochMilli() }
+            picker.setOnDismissListener { showPicker = false }
+            picker.show()
+            onDispose { picker.dismiss() }
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        OutlinedButton(modifier = Modifier.weight(1f), onClick = { showPicker = true }) {
+            Text(if (value == null) label else "$label: $value")
+        }
+        if (value != null) {
+            TextButton(onClick = { onChange(null) }) { Text(stringResource(R.string.clear)) }
         }
     }
 }

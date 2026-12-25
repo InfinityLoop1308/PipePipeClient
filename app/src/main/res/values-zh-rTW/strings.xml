@@ -1285,4 +1285,5 @@
 <string name="subscription_sort_subscribers_asc">訂閱人數（升冪）</string>
 <string name="subscription_sort_added_desc">最近新增</string>
 <string name="subscription_sort_added_asc">最早新增</string>
+<string name="search_custom_date">自訂範圍</string>
 </resources>

@@ -1331,4 +1331,5 @@
 <string name="subscription_sort_subscribers_asc">订阅人数（升序）</string>
 <string name="subscription_sort_added_desc">最近添加</string>
 <string name="subscription_sort_added_asc">最早添加</string>
+<string name="search_custom_date">自定义范围</string>
 </resources>

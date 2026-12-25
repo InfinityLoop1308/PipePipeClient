@@ -1,6 +1,7 @@
 package org.schabi.newpipe.fragments.list.search.filter;
 
 import org.schabi.newpipe.extractor.StreamingService;
+import org.schabi.newpipe.extractor.search.filter.DateRangeFilterItem;
 import org.schabi.newpipe.extractor.search.filter.Filter;
 import org.schabi.newpipe.extractor.search.filter.FilterGroup;
 import org.schabi.newpipe.extractor.search.filter.FilterItem;
@@ -121,6 +122,12 @@ public abstract class SearchFilterLogic implements CallbackOptions {
         }
     }
 
+    // A legacy menu with only “all” and a date picker has no selectable alternative.
+    private static boolean isCustomRangeOnly(final FilterGroup group) {
+        return group.filterItems.length == 2
+                && group.filterItems[1] instanceof DateRangeFilterItem;
+    }
+
     private void selectMenuItemsForSortFilterVariant(final int contentFilterId,
                                                      final boolean isInit) {
         // always first clear this map. As sortFilters or sortGroups can be null (in case
@@ -142,6 +149,9 @@ public abstract class SearchFilterLogic implements CallbackOptions {
                 userSelectedSortFilterList.isEmpty();
 
         for (final FilterGroup sortGroup : sortGroups) {
+            if (isCustomRangeOnly(sortGroup)) {
+                continue;
+            }
 
             if (!isInit) {
                 final UiItemWrapper sortGroupItem =
@@ -156,6 +166,9 @@ public abstract class SearchFilterLogic implements CallbackOptions {
 
             // check first item if in a group only one item could be selected at a time
             for (final FilterItem filter : sortGroup.filterItems) {
+                if (filter instanceof DateRangeFilterItem) {
+                    continue;
+                }
 
                 UiItemWrapper sortMenuItem = null;
                 if (!isInit) {
@@ -265,6 +278,9 @@ public abstract class SearchFilterLogic implements CallbackOptions {
         exclusiveGroupsThatOnlyAllowOneItemSelectedMap.clear();
 
         for (final FilterGroup sortGroup : sortGroups) {
+            if (isCustomRangeOnly(sortGroup)) {
+                continue;
+            }
             if (sortGroup.filterItems.length > 0 && sortGroup.groupName != null) {
                 ++lastUsedGroupId;
                 if (!isInit) {
@@ -277,6 +293,9 @@ public abstract class SearchFilterLogic implements CallbackOptions {
 
             // check first item if in a group only one item could be selected at a time
             for (final FilterItem filter : sortGroup.filterItems) {
+                if (filter instanceof DateRangeFilterItem) {
+                    continue;
+                }
 
                 if (!isInit) {
                     createSortFilterGroupElement(filter, lastUsedGroupId);
