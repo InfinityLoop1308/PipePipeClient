@@ -83,13 +83,38 @@ public final class SelectionController<K extends Serializable> {
         notifyChanged();
     }
 
-    /** Selects every key in {@code keys}, keeping the ones already selected. */
+    /** Toggles selection for {@code keys}: deselects them if all are already selected, otherwise selects all. */
     public void selectAll(@NonNull final Collection<K> keys) {
-        if (!active) {
+        if (!active || keys.isEmpty()) {
             return;
         }
-        selectedKeys.addAll(keys);
+        if (selectedKeys.containsAll(keys)) {
+            selectedKeys.removeAll(keys);
+        } else {
+            selectedKeys.addAll(keys);
+        }
         notifyChanged();
+    }
+
+    /** Selects all keys between the first and last currently selected item in {@code orderedKeys}. */
+    public void selectRange(@NonNull final java.util.List<K> orderedKeys) {
+        if (!active || orderedKeys.isEmpty()) {
+            return;
+        }
+        int first = -1;
+        int last = -1;
+        for (int i = 0; i < orderedKeys.size(); i++) {
+            if (selectedKeys.contains(orderedKeys.get(i))) {
+                if (first == -1) {
+                    first = i;
+                }
+                last = i;
+            }
+        }
+        if (first != -1 && last > first) {
+            selectedKeys.addAll(orderedKeys.subList(first, last + 1));
+            notifyChanged();
+        }
     }
 
     /** Inverts the selection within {@code keys}; keys outside it are left untouched. */

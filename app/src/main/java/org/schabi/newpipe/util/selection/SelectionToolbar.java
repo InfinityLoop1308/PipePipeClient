@@ -127,9 +127,13 @@ public final class SelectionToolbar {
             final MenuItem item = toolbar.getMenu().getItem(i);
             // Select all / invert are always usable; the rest needs at least one item
             final int id = item.getItemId();
-            item.setEnabled(count > 0
-                    || id == R.id.action_selection_select_all
-                    || id == R.id.action_selection_invert);
+            if (id == R.id.action_selection_select_range) {
+                item.setEnabled(count >= 2);
+            } else {
+                item.setEnabled(count > 0
+                        || id == R.id.action_selection_select_all
+                        || id == R.id.action_selection_invert);
+            }
         }
         if (streams != null) {
             final StreamActionContext target = streams.get();

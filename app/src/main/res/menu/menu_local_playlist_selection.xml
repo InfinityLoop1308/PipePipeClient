@@ -28,6 +28,12 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/action_selection_select_range"
+        android:orderInCategory="100"
+        android:title="@string/select_range"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_selection_invert"
         android:orderInCategory="100"
         android:title="@string/invert_selection"
