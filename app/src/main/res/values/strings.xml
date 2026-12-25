@@ -974,6 +974,13 @@
 <string name="share_playlist_with_titles_message">Share playlist with details such as playlist name and video titles or as a simple list of video URLs</string>
 <string name="share_playlist_with_titles">Share with Titles</string>
 <string name="share_playlist_with_list">Share URL list</string>
+<string name="share_playlist_as_youtube_temp">Temp YouTube playlist</string>
+<string name="youtube_temp_playlist_no_videos">No YouTube videos found to share</string>
+<string name="youtube_temp_playlist_split_title">Playlist exceeds 50 videos</string>
+<string name="youtube_temp_playlist_split_message">YouTube temporary playlists support up to 50 videos per link (%1$d YouTube videos found). How would you like to share them?</string>
+<string name="youtube_temp_playlist_first_50">First 50 only</string>
+<string name="youtube_temp_playlist_split_all">Split into multiple links</string>
+<string name="youtube_temp_playlist_part_header">%1$s (Part %2$d: %3$d–%4$d)</string>
 <string name="add_to_filter_list">Add channel to block list</string>
 <string name="add_to_filter_list_confirm">Add \"%s\" to the block list?</string>
 <string name="loading_timeout_title">Video loading timeout</string>
