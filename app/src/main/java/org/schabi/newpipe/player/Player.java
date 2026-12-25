@@ -121,7 +121,7 @@ public final class Player {
     ExoPlayer simpleExoPlayer;
     private ExoPlayerEventAdapter exoPlayerEventAdapter;
     private AudioReactor audioReactor;
-    private float unmutedVolume = 1f;
+    @NonNull private final CastPlaybackLevels castLevels = new CastPlaybackLevels(this);
     @Nullable private MediaSessionManager mediaSessionManager;
     private PlayerMediaSession playerMediaSession;
 
@@ -927,24 +927,9 @@ public final class Player {
         clickController.onMuteUnmuteButtonClicked();
     }
 
-    public float getPlaybackVolume() {
-        return isMuted() ? 0f : unmutedVolume;
-    }
-
-    void setMuted(final boolean muted) {
-        final boolean wasMuted = isMuted();
-        audioReactor.setPlaybackVolume(muted ? 0f : unmutedVolume);
-        if (wasMuted != muted) {
-            notifyPlaybackUpdateToListeners();
-            clickController.setMuteButton(binding.switchMute, muted);
-        }
-    }
-
-    public void setPlaybackVolume(final float volume) {
-        if (volume > 0f) {
-            unmutedVolume = Math.min(1f, volume);
-        }
-        setMuted(volume <= 0f);
+    @NonNull
+    public CastPlaybackLevels getCastLevels() {
+        return castLevels;
     }
 
     boolean isMuted() {
@@ -1140,11 +1125,19 @@ public final class Player {
     }
 
     public void playPrevious() {
-        transportController.playPrevious();
+        transportController.playPrevious(false);
     }
 
     public void playNext() {
-        transportController.playNext();
+        transportController.playNext(false);
+    }
+
+    public void skipFromCast(final boolean next) {
+        if (next) {
+            transportController.playNext(true);
+        } else {
+            transportController.playPrevious(true);
+        }
     }
 
     public void fastForward() {
@@ -1231,6 +1224,9 @@ public final class Player {
             seekToDefault();
         } else {
             saveStreamProgressState();
+        }
+        if (playQueue.getIndex() != index) {
+            castLevels.onLocalSelection(item.getUuid());
         }
         playQueue.setIndex(index);
     }

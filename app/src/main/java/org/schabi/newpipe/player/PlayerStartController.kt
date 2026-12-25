@@ -197,6 +197,7 @@ class PlayerStartController(private val player: Player) {
         muted: Boolean,
     ) {
         PlaybackStartupTrace.mark(player.startupTraceId, "player_init_started")
+        val previousUuid = player.playQueue?.item?.uuid
         player.destroyPlayer()
         player.initPlayer(playOnReady)
 
@@ -207,7 +208,7 @@ class PlayerStartController(private val player: Player) {
 
         player.queueController.initAdapters()
 
-        player.setMuted(muted)
+        player.simpleExoPlayer.volume = player.castLevels.startPlayback(queue.item?.uuid, previousUuid, muted)
         player.simpleExoPlayer.setShuffleModeEnabled(queue.isShuffled)
 
         player.setRepeatMode(repeatMode)

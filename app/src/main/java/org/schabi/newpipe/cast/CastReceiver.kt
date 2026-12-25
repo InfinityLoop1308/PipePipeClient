@@ -9,7 +9,6 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.util.Log
-import android.view.View
 import android.widget.Toast
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
@@ -31,7 +30,6 @@ import org.schabi.newpipe.util.NavigationHelper
 import java.net.InetSocketAddress
 import java.security.SecureRandom
 import java.util.UUID
-import kotlin.math.roundToInt
 
 /** Accepts remote control connections from other PipePipe instances on the local network. */
 class CastReceiver private constructor(private val context: Context) :
@@ -214,7 +212,9 @@ class CastReceiver private constructor(private val context: Context) :
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe({ info ->
-                NavigationHelper.playOnMainPlayer(context, SinglePlayQueue(info, pos), false, true)
+                val queue = SinglePlayQueue(info, pos)
+                queue.item?.let { PlayerHolder.getInstance().player?.castLevels?.expectCastItem(it.uuid) }
+                NavigationHelper.playOnMainPlayer(context, queue, false, true)
                 reply(true)
             }, {
                 Log.w(TAG, "cast play failed", it)
@@ -227,18 +227,11 @@ class CastReceiver private constructor(private val context: Context) :
         when (action) {
             "play" -> player.play()
             "pause" -> player.pause()
-            "next" -> player.playNext()
-            "prev" -> player.playPrevious()
+            "next", "prev" -> player.skipFromCast(action == "next")
             "seek" -> player.seekTo(value.toLong())
             "speed" -> player.setPlaybackSpeed(value.toFloat())
-            "volume" -> player.playbackVolume = value.coerceIn(0.0, 100.0).toFloat() / 100f
-            "brightness" -> {
-                val level = value.toInt().coerceIn(CastProtocol.MIN_BRIGHTNESS, 100)
-                player.binding.videoDimmer.apply {
-                    alpha = (100 - level) / 100f
-                    visibility = if (level == 100) View.GONE else View.VISIBLE
-                }
-            }
+            "volume" -> player.castLevels.setVolumePercent(value.toInt())
+            "brightness" -> player.castLevels.brightness = value.toInt()
             "repeat" -> player.repeatMode = RepeatMode.values()[value.toInt().coerceIn(0, 2)]
             "danmaku" -> player.bulletCommentsController.let {
                 if (it.isSwitchAvailable && it.isSwitchOn != (value != 0.0)) it.toggleVisibility()
@@ -258,8 +251,8 @@ class CastReceiver private constructor(private val context: Context) :
                 put("dur", player.duration)
                 put("speed", player.playbackSpeed.toDouble())
                 put("repeat", player.repeatMode.ordinal)
-                put("volume", (player.playbackVolume * 100).roundToInt())
-                put("brightness", 100 - (player.binding.videoDimmer.alpha * 100).roundToInt())
+                put("volume", player.castLevels.volume)
+                put("brightness", player.castLevels.brightness)
                 val danmaku = player.bulletCommentsController
                 put("danmaku", if (!danmaku.isSwitchAvailable) -1 else if (danmaku.isSwitchOn) 1 else 0)
                 put("idx", player.playQueue?.index ?: 0)

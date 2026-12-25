@@ -64,6 +64,7 @@ class PlayerMetadataController(private val player: Player) {
             val previousInfo = Optional.ofNullable(currentMetadata)
                 .flatMap { item: PlayerMediaItem -> item.maybeStreamInfo }.orElse(null)
             currentMetadata = tag
+            player.castLevels.onItemChanged(tag.uuid)
 
             // A metadata copy can carry the same failure for the same queue slot.
             if (tag.errors.isNotEmpty() && (tag != previousTag || tag.errors != previousTag.errors)) {

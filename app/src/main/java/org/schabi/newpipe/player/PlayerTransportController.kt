@@ -84,7 +84,7 @@ class PlayerTransportController(private val player: Player) {
         }
     }
 
-    fun playPrevious() {
+    fun playPrevious(fromCast: Boolean) {
         if (Player.DEBUG) {
             Log.d(Player.TAG, "onPlayPrevious() called")
         }
@@ -103,12 +103,13 @@ class PlayerTransportController(private val player: Player) {
             playQueue.offsetIndex(0)
         } else {
             player.saveStreamProgressState()
+            if (!fromCast) player.castLevels.onLocalSelection(playQueue.getItem(playQueue.index - 1)?.uuid)
             playQueue.offsetIndex(-1)
         }
         player.triggerProgressUpdate()
     }
 
-    fun playNext() {
+    fun playNext(fromCast: Boolean) {
         if (Player.DEBUG) {
             Log.d(Player.TAG, "onPlayNext() called")
         }
@@ -118,6 +119,10 @@ class PlayerTransportController(private val player: Player) {
         }
 
         player.saveStreamProgressState()
+        if (!fromCast && playQueue.size() > 1) {
+            val next = (playQueue.index + 1) % playQueue.size()
+            player.castLevels.onLocalSelection(playQueue.getItem(next)?.uuid)
+        }
         playQueue.offsetIndex(+1)
         player.triggerProgressUpdate()
     }
