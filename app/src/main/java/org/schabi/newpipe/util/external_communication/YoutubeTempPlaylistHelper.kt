@@ -10,7 +10,7 @@ import org.schabi.newpipe.extractor.ServiceList
 object YoutubeTempPlaylistHelper {
     private const val MAX_YOUTUBE_TEMP_PLAYLIST_ITEMS = 50
         private const val YOUTUBE_TEMP_PLAYLIST_BASE_URL =
-                "https://youtube.com" + "watch_videos?video_ids="
+                "https://youtube.com/watch_videos?video_ids="
 
                     @JvmStatic
                         fun shareUrlsAsTempPlaylist(
