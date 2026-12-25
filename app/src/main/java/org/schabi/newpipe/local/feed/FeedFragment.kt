@@ -378,6 +378,7 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
             .map { it.streamWithState.stream.uid }
         when (item.itemId) {
             R.id.action_selection_select_all -> selection.selectAll(shownKeys)
+            R.id.action_selection_select_range -> selection.selectRange(shownKeys)
             R.id.action_selection_invert -> selection.invert(shownKeys)
             else -> return false
         }

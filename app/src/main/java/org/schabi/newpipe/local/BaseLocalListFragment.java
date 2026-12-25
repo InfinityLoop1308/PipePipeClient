@@ -371,6 +371,8 @@ public abstract class BaseLocalListFragment<I, N> extends BaseStateFragment<I>
         final int id = item.getItemId();
         if (id == R.id.action_selection_select_all) {
             selection.selectAll(getSelectionKeys(itemListAdapter.getCurrentItemsList()));
+        } else if (id == R.id.action_selection_select_range) {
+            selection.selectRange(getSelectionKeys(itemListAdapter.getCurrentItemsList()));
         } else if (id == R.id.action_selection_invert) {
             selection.invert(getSelectionKeys(itemListAdapter.getCurrentItemsList()));
         } else {
