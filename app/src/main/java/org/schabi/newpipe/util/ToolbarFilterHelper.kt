@@ -1,15 +1,18 @@
 package org.schabi.newpipe.util
 
+import android.app.Activity
 import android.content.Context
 import android.text.Editable
 import android.text.TextUtils
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewTreeObserver
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import androidx.appcompat.app.ActionBar
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.doOnDetach
 import org.schabi.newpipe.R
 
 /**
@@ -19,6 +22,41 @@ class ToolbarFilterHelper(
     private val activity: AppCompatActivity,
     private val onFilterChanged: (String) -> Unit
 ) {
+    companion object {
+        @JvmStatic
+        fun showKeyboard(activity: Activity, editText: EditText) {
+            if (!editText.requestFocus()) return
+
+            fun showWhenReady() {
+                editText.post {
+                    if (editText.isFocused && editText.hasWindowFocus()) {
+                        KeyboardUtil.showKeyboard(activity, editText)
+                    }
+                }
+            }
+
+            // The overflow popup can still own window focus when its menu item is selected.
+            if (editText.hasWindowFocus()) {
+                showWhenReady()
+                return
+            }
+
+            val observer = editText.viewTreeObserver
+            val listener = object : ViewTreeObserver.OnWindowFocusChangeListener {
+                override fun onWindowFocusChanged(hasFocus: Boolean) {
+                    if (hasFocus) {
+                        observer.removeOnWindowFocusChangeListener(this)
+                        showWhenReady()
+                    }
+                }
+            }
+            observer.addOnWindowFocusChangeListener(listener)
+            editText.doOnDetach {
+                if (observer.isAlive) observer.removeOnWindowFocusChangeListener(listener)
+            }
+        }
+    }
+
     val isActive: Boolean
         get() = activity.supportActionBar?.customView != null
 
@@ -49,7 +87,7 @@ class ToolbarFilterHelper(
                 editText.setText("")
             }
         }
-        editText.post { KeyboardUtil.showKeyboard(activity, editText) }
+        showKeyboard(activity, editText)
     }
 
     fun close() {

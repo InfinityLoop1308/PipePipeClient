@@ -74,6 +74,7 @@ import org.schabi.newpipe.local.feed.service.FeedLoadService
 import org.schabi.newpipe.player.playqueue.PlayQueue
 import org.schabi.newpipe.player.playqueue.SinglePlayQueue
 import org.schabi.newpipe.util.DeviceUtils
+import org.schabi.newpipe.util.ToolbarFilterHelper
 import org.schabi.newpipe.util.Localization
 import org.schabi.newpipe.util.NavigationHelper
 import org.schabi.newpipe.info_list.dialog.StreamActionContext
@@ -541,10 +542,7 @@ class FeedFragment : BaseStateFragment<FeedState>(), BackPressable {
         actionBar.setDisplayShowCustomEnabled(true)
 
         editText = activity.findViewById(R.id.toolbar_search_edit_text_feed)
-        editText?.requestFocus()
-
-        val imm = activity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-        imm.showSoftInput(editText, InputMethodManager.SHOW_IMPLICIT)
+        editText?.let { ToolbarFilterHelper.showKeyboard(activity, it) }
 
         // Hide the search menu item
         try {
