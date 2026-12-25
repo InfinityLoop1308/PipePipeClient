@@ -212,9 +212,7 @@ class CastReceiver private constructor(private val context: Context) :
             .subscribeOn(Schedulers.io())
             .observeOn(AndroidSchedulers.mainThread())
             .subscribe({ info ->
-                val queue = SinglePlayQueue(info, pos)
-                queue.item?.let { PlayerHolder.getInstance().player?.castLevels?.expectCastItem(it.uuid) }
-                NavigationHelper.playOnMainPlayer(context, queue, false, true)
+                NavigationHelper.playOnMainPlayer(context, SinglePlayQueue(info, pos), false, true)
                 reply(true)
             }, {
                 Log.w(TAG, "cast play failed", it)
@@ -227,7 +225,8 @@ class CastReceiver private constructor(private val context: Context) :
         when (action) {
             "play" -> player.play()
             "pause" -> player.pause()
-            "next", "prev" -> player.skipFromCast(action == "next")
+            "next" -> player.playNext()
+            "prev" -> player.playPrevious()
             "seek" -> player.seekTo(value.toLong())
             "speed" -> player.setPlaybackSpeed(value.toFloat())
             "volume" -> player.castLevels.setVolumePercent(value.toInt())

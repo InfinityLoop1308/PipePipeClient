@@ -1125,19 +1125,11 @@ public final class Player {
     }
 
     public void playPrevious() {
-        transportController.playPrevious(false);
+        transportController.playPrevious();
     }
 
     public void playNext() {
-        transportController.playNext(false);
-    }
-
-    public void skipFromCast(final boolean next) {
-        if (next) {
-            transportController.playNext(true);
-        } else {
-            transportController.playPrevious(true);
-        }
+        transportController.playNext();
     }
 
     public void fastForward() {
@@ -1224,9 +1216,6 @@ public final class Player {
             seekToDefault();
         } else {
             saveStreamProgressState();
-        }
-        if (playQueue.getIndex() != index) {
-            castLevels.onLocalSelection(item.getUuid());
         }
         playQueue.setIndex(index);
     }
