@@ -12,9 +12,9 @@ import android.view.WindowManager
 import android.view.animation.AnticipateInterpolator
 import androidx.core.content.ContextCompat
 import com.google.android.exoplayer2.ui.AspectRatioFrameLayout
-import com.google.android.material.floatingactionbutton.FloatingActionButton
 import org.schabi.newpipe.R
 import org.schabi.newpipe.databinding.PlayerPopupCloseOverlayBinding
+import org.schabi.newpipe.ktx.animate
 import org.schabi.newpipe.player.helper.PlayerHelper
 import kotlin.math.sqrt
 
@@ -79,23 +79,36 @@ class PopupWindowController(private val player: Player) {
         player.setResizeMode(AspectRatioFrameLayout.RESIZE_MODE_FIT)
     }
 
-    @SuppressLint("RtlHardcoded")
-    fun initPopupCloseOverlay() {
-        if (Player.DEBUG) {
-            Log.d(TAG, "initPopupCloseOverlay() called")
+    // Even with the button hidden, a full-screen overlay can mark touches in other
+    // apps as obscured. Only attach the window while dragging the popup.
+    fun showCloseOverlay() {
+        val binding = closeOverlayBinding ?: PlayerPopupCloseOverlayBinding.inflate(
+            LayoutInflater.from(player.context)
+        ).also {
+            it.closeButton.visibility = View.GONE
+            it.closeButton.alpha = 0f
+            windowManager!!.addView(it.root, PlayerHelper.buildCloseOverlayLayoutParams())
+            closeOverlayBinding = it
         }
+        // A new drag may start before the previous fade-out has finished.
+        binding.closeButton.animate(true, 200)
+    }
 
-        // closeOverlayView is already added to windowManager
-        if (closeOverlayBinding != null) {
-            return
+    fun hideCloseOverlay() {
+        closeOverlayBinding?.closeButton?.animate(false, 200) { removeCloseOverlay() }
+    }
+
+    fun removeCloseOverlay() {
+        val binding = closeOverlayBinding ?: return
+        closeOverlayBinding = null
+        binding.closeButton.animate().setListener(null).cancel()
+        try {
+            if (binding.root.parent != null) {
+                windowManager!!.removeView(binding.root)
+            }
+        } catch (e: IllegalArgumentException) {
+            Log.w(TAG, "Failed to remove popup overlay from window manager", e)
         }
-
-        closeOverlayBinding =
-            PlayerPopupCloseOverlayBinding.inflate(LayoutInflater.from(player.context))
-
-        val closeOverlayLayoutParams = PlayerHelper.buildCloseOverlayLayoutParams()
-        closeOverlayBinding!!.closeButton.visibility = View.GONE
-        windowManager!!.addView(closeOverlayBinding!!.root, closeOverlayLayoutParams)
     }
 
     /**
@@ -212,14 +225,7 @@ class PopupWindowController(private val player: Player) {
             Log.w(TAG, "Failed to remove popup from window manager", e)
         }
 
-        try {
-            val closeOverlayHasParent = closeOverlayBinding?.root?.parent != null
-            if (closeOverlayHasParent) {
-                manager.removeView(closeOverlayBinding!!.root)
-            }
-        } catch (e: IllegalArgumentException) {
-            Log.w(TAG, "Failed to remove popup overlay from window manager", e)
-        }
+        removeCloseOverlay()
     }
 
     private fun animatePopupOverlayAndFinishService() {
@@ -233,19 +239,8 @@ class PopupWindowController(private val player: Player) {
             .translationY(targetTranslationY.toFloat())
             .setDuration(400)
             .setListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationCancel(animation: Animator) {
-                    end()
-                }
-
                 override fun onAnimationEnd(animation: Animator) {
-                    end()
-                }
-
-                private fun end() {
-                    closeOverlayBinding?.let {
-                        windowManager!!.removeView(it.root)
-                        closeOverlayBinding = null
-                    }
+                    removeCloseOverlay()
                     player.service.stopService()
                 }
             }).start()
@@ -263,8 +258,10 @@ class PopupWindowController(private val player: Player) {
                 || player.parentActivity != null || player.binding.root.parent == null
     }
 
-    fun distanceFromCloseButton(popupMotionEvent: MotionEvent): Int {
-        val binding = closeOverlayBinding!!
+    fun isInsideClosingRadius(popupMotionEvent: MotionEvent): Boolean {
+        val binding = closeOverlayBinding ?: return false
+        if (!binding.closeButton.isLaidOut) return false
+
         val closeOverlayButtonX = binding.closeButton.left + binding.closeButton.width / 2
         val closeOverlayButtonY = binding.closeButton.top + binding.closeButton.height / 2
 
@@ -275,17 +272,7 @@ class PopupWindowController(private val player: Player) {
         val dx = (closeOverlayButtonX - fingerX).toDouble()
         val dy = (closeOverlayButtonY - fingerY).toDouble()
 
-        return sqrt(dx * dx + dy * dy).toInt()
+        val buttonRadius = binding.closeButton.width / 2
+        return sqrt(dx * dx + dy * dy).toInt() <= buttonRadius * 1.2f
     }
-
-    fun getClosingRadius(): Float {
-        val buttonRadius = closeOverlayBinding!!.closeButton.width / 2
-        // 20% wider than the button itself
-        return buttonRadius * 1.2f
-    }
-
-    fun isInsideClosingRadius(popupMotionEvent: MotionEvent): Boolean =
-        distanceFromCloseButton(popupMotionEvent) <= getClosingRadius()
-
-    fun getCloseOverlayButton(): FloatingActionButton = closeOverlayBinding!!.closeButton
 }

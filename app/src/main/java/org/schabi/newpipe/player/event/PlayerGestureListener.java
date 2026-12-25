@@ -423,10 +423,11 @@ public class PlayerGestureListener
                 isChangingBrightness = false;
             }
         } else /* Popup-Player */ {
-            if (player.isInsideClosingRadius(event)) {
+            if (event.getActionMasked() == MotionEvent.ACTION_UP
+                    && player.isInsideClosingRadius(event)) {
                 player.closePopup();
             } else if (!player.isPopupClosing()) {
-                animate(player.getCloseOverlayButton(), false, 200);
+                player.hideCloseOverlay();
                 animate(player.getClosingOverlayView(), false, 200);
             }
         }

@@ -169,7 +169,6 @@ class PlayerStartController(private val player: Player) {
         } else if (player.popupPlayerSelected()) {
             player.binding.root.visibility = View.VISIBLE
             player.initPopup()
-            player.initPopupCloseOverlay()
             player.binding.playPauseButton.requestFocus()
         } else {
             player.binding.root.visibility = View.VISIBLE
