@@ -1379,18 +1379,64 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
     private void setStreamCountAndOverallDuration(final ArrayList<LocalItem> itemsList) {
         if (activity != null && headerBinding != null) {
             final long streamCount = itemsList.size();
-            final long playlistOverallDurationSeconds = itemsList.stream()
-                    .filter(PlaylistStreamEntry.class::isInstance)
-                    .map(PlaylistStreamEntry.class::cast)
-                    .map(PlaylistStreamEntry::getStreamEntity)
-                    .mapToLong(StreamEntity::getDuration)
-                    .sum();
+            long playlistOverallDurationSeconds = 0;
+            long watchedCount = 0;
+            long remainingDurationSeconds = 0;
+            int nextUnwatchedIndex = -1;
+
+            for (int i = 0; i < itemsList.size(); i++) {
+                final LocalItem item = itemsList.get(i);
+                if (!(item instanceof PlaylistStreamEntry)) {
+                    continue;
+                }
+                final PlaylistStreamEntry entry = (PlaylistStreamEntry) item;
+                final long duration = Math.max(0, entry.getStreamEntity().getDuration());
+                playlistOverallDurationSeconds += duration;
+
+                final StreamStateEntity state = new StreamStateEntity(
+                        entry.getStreamId(), entry.getProgressMillis());
+                final boolean isFinished = duration > 0 && state.isFinished(duration);
+
+                if (isFinished) {
+                    watchedCount++;
+                } else {
+                    if (nextUnwatchedIndex == -1) {
+                        nextUnwatchedIndex = i;
+                    }
+                    final long watchedSeconds = Math.min(duration, entry.getProgressMillis() / 1000);
+                    remainingDurationSeconds += Math.max(0, duration - watchedSeconds);
+                }
+            }
+
             headerBinding.playlistStreamCount.setText(
                     Localization.concatenateStrings(
                             Localization.localizeStreamCount(activity, streamCount),
                             Localization.getDurationString(playlistOverallDurationSeconds,
                                                             true, true))
             );
+
+            if (streamCount > 0 && watchedCount > 0) {
+                headerBinding.playlistProgressContainer.setVisibility(View.VISIBLE);
+                headerBinding.playlistWatchedCount.setText(
+                        getString(R.string.playlist_watched_count, watchedCount, streamCount));
+                headerBinding.playlistRemainingDuration.setText(
+                        getString(R.string.playlist_remaining_duration,
+                                Localization.getDurationString(
+                                        remainingDurationSeconds, true, true)));
+                headerBinding.playlistProgressBar.setMax((int) streamCount);
+                headerBinding.playlistProgressBar.setProgress((int) watchedCount);
+
+                if (nextUnwatchedIndex != -1) {
+                    final int targetIndex = nextUnwatchedIndex;
+                    headerBinding.playlistContinueWatchingButton.setVisibility(View.VISIBLE);
+                    headerBinding.playlistContinueWatchingButton.setOnClickListener(view ->
+                            NavigationHelper.playOnMainPlayer(activity, getPlayQueue(targetIndex)));
+                } else {
+                    headerBinding.playlistContinueWatchingButton.setVisibility(View.GONE);
+                }
+            } else {
+                headerBinding.playlistProgressContainer.setVisibility(View.GONE);
+            }
         }
     }
 

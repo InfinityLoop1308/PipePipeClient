@@ -3,6 +3,7 @@ package org.schabi.newpipe.local.holder;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import org.schabi.newpipe.R;
@@ -17,6 +18,7 @@ public abstract class PlaylistItemHolder extends LocalItemHolder {
     final TextView itemStreamCountView;
     public final TextView itemTitleView;
     public final TextView itemUploaderView;
+    public final ProgressBar itemProgressBar;
 
     public PlaylistItemHolder(final LocalItemBuilder infoItemBuilder, final int layoutId,
                               final ViewGroup parent) {
@@ -26,6 +28,7 @@ public abstract class PlaylistItemHolder extends LocalItemHolder {
         itemTitleView = itemView.findViewById(R.id.itemTitleView);
         itemStreamCountView = itemView.findViewById(R.id.itemStreamCountView);
         itemUploaderView = itemView.findViewById(R.id.itemUploaderView);
+        itemProgressBar = itemView.findViewById(R.id.itemProgressBar);
     }
 
     public PlaylistItemHolder(final LocalItemBuilder infoItemBuilder, final ViewGroup parent) {
