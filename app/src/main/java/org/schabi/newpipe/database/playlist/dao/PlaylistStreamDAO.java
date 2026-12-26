@@ -19,6 +19,7 @@ import static org.schabi.newpipe.database.playlist.PlaylistDuplicatesEntry.PLAYL
 import static org.schabi.newpipe.database.playlist.PlaylistMetadataEntry.PLAYLIST_STREAM_COUNT;
 import static org.schabi.newpipe.database.playlist.PlaylistMetadataEntry.PLAYLIST_WATCHED_STREAM_COUNT;
 import static org.schabi.newpipe.database.stream.model.StreamEntity.STREAM_DURATION;
+import org.schabi.newpipe.database.stream.model.StreamStateEntity;
 import static org.schabi.newpipe.database.stream.model.StreamStateEntity.PLAYBACK_FINISHED_END_MILLISECONDS;
 import static org.schabi.newpipe.database.playlist.model.PlaylistEntity.PLAYLIST_DISPLAY_INDEX;
 import static org.schabi.newpipe.database.playlist.model.PlaylistEntity.PLAYLIST_ID;
@@ -99,7 +100,7 @@ public interface PlaylistStreamDAO extends BasicDAO<PlaylistStreamEntity> {
             + " LEFT JOIN " + STREAM_TABLE
             + " ON " + STREAM_TABLE + "." + STREAM_ID + " = " + PLAYLIST_STREAM_JOIN_TABLE + "." + JOIN_STREAM_ID
             + " LEFT JOIN " + STREAM_STATE_TABLE
-            + " ON " + STREAM_STATE_TABLE + "." + JOIN_STREAM_ID + " = " + PLAYLIST_STREAM_JOIN_TABLE + "." + JOIN_STREAM_ID
+            + " ON " + STREAM_STATE_TABLE + "." + StreamStateEntity.JOIN_STREAM_ID + " = " + PLAYLIST_STREAM_JOIN_TABLE + "." + JOIN_STREAM_ID
             + " GROUP BY " + PLAYLIST_TABLE + "." + PLAYLIST_ID
             + " ORDER BY " + PLAYLIST_NAME + " COLLATE NOCASE ASC")
     Flowable<List<PlaylistMetadataEntry>> getPlaylistMetadata();
