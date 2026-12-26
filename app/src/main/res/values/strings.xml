@@ -603,6 +603,9 @@
 <string name="systems_language">System default</string>
 <string name="remove_watched">Remove watched</string>
 <string name="remove_watched_popup_title">Remove watched videos?</string>
+<string name="playlist_watched_count">%1$d of %2$d watched</string>
+<string name="playlist_remaining_duration">%1$s remaining</string>
+<string name="playlist_continue_watching">Continue watching</string>
 <string name="remove_watched_popup_warning">Videos that have been watched before and after being added to the playlist will be removed.
 \nAre you sure\? This cannot be undone!</string>
 <string name="remove_watched_popup_yes_and_partially_watched_videos">Yes, and partially watched videos</string>

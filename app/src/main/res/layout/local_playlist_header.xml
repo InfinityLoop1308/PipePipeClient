@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -35,11 +36,75 @@
         tools:ignore="RtlHardcoded"
         tools:text="234 videos" />
 
-    <include
+    <LinearLayout
+        android:id="@+id/playlist_progress_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_below="@id/playlist_stream_count"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/video_item_search_padding"
+        android:paddingTop="10dp"
+        android:paddingBottom="4dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <org.schabi.newpipe.views.NewPipeTextView
+                android:id="@+id/playlist_watched_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentStart="true"
+                android:layout_toStartOf="@id/playlist_remaining_duration"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textSize="@dimen/playlist_detail_subtext_size"
+                tools:text="1 of 5 watched" />
+
+            <org.schabi.newpipe.views.NewPipeTextView
+                android:id="@+id/playlist_remaining_duration"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:maxLines="1"
+                android:textSize="@dimen/playlist_detail_subtext_size"
+                tools:text="6:46:36 remaining" />
+
+        </RelativeLayout>
+
+        <ProgressBar
+            android:id="@+id/playlist_progress_bar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:layout_marginTop="6dp"
+            android:max="100"
+            android:progressTint="?attr/colorAccent"
+            tools:progress="25" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/playlist_continue_watching_button"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/playlist_continue_watching"
+            android:textAllCaps="false"
+            android:textColor="?attr/colorAccent"
+            app:icon="@drawable/ic_play_arrow"
+            app:iconGravity="textStart"
+            app:iconTint="?attr/colorAccent"
+            app:strokeColor="?attr/colorAccent" />
+
+    </LinearLayout>
+
+    <include
         android:id="@+id/playlist_control"
         layout="@layout/playlist_control"
-        android:layout_below="@id/playlist_stream_count" />
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/playlist_progress_container" />
 
 </RelativeLayout>

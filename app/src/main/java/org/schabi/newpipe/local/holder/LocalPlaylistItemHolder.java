@@ -42,6 +42,16 @@ public class LocalPlaylistItemHolder extends PlaylistItemHolder {
 
         PicassoHelper.loadPlaylistThumbnail(item.thumbnailUrl).into(itemThumbnailView);
 
+        if (itemProgressBar != null) {
+            if (item.streamCount > 0 && item.watchedStreamCount > 0) {
+                itemProgressBar.setVisibility(View.VISIBLE);
+                itemProgressBar.setMax((int) item.streamCount);
+                itemProgressBar.setProgress((int) Math.min(item.watchedStreamCount, item.streamCount));
+            } else {
+                itemProgressBar.setVisibility(View.GONE);
+            }
+        }
+
         if (item instanceof PlaylistDuplicatesEntry
                 && ((PlaylistDuplicatesEntry) item).timesStreamIsContained > 0) {
             itemView.setAlpha(GRAYED_OUT_ALPHA);
