@@ -84,19 +84,24 @@
             android:progressTint="?attr/colorAccent"
             tools:progress="25" />
 
-        <com.google.android.material.button.MaterialButton
+        <org.schabi.newpipe.views.NewPipeTextView
             android:id="@+id/playlist_continue_watching_button"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:drawablePadding="8dp"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingVertical="8dp"
             android:text="@string/playlist_continue_watching"
-            android:textAllCaps="false"
+            android:textAllCaps="true"
             android:textColor="?attr/colorAccent"
-            app:icon="@drawable/ic_play_arrow"
-            app:iconGravity="textStart"
-            app:iconTint="?attr/colorAccent"
-            app:strokeColor="?attr/colorAccent" />
+            android:textSize="@dimen/playlist_detail_subtext_size"
+            android:textStyle="bold"
+            app:drawableStartCompat="@drawable/ic_play_arrow"
+            app:drawableTint="?attr/colorAccent" />
 
     </LinearLayout>
 
