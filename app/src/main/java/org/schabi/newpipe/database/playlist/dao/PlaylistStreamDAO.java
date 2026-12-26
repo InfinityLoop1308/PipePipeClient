@@ -111,6 +111,7 @@ public interface PlaylistStreamDAO extends BasicDAO<PlaylistStreamEntity> {
             + PLAYLIST_TABLE + "." + PLAYLIST_THUMBNAIL_URL + ", "
             + PLAYLIST_DISPLAY_INDEX + ", "
             + "COALESCE(COUNT(" + JOIN_PLAYLIST_ID + "), 0) AS " + PLAYLIST_STREAM_COUNT + ", "
+            + "0 AS " + PLAYLIST_WATCHED_STREAM_COUNT + ", "
             + "COALESCE(SUM(" + STREAM_URL + " = :streamUrl), 0) AS "
                 + PLAYLIST_TIMES_STREAM_IS_CONTAINED
 
