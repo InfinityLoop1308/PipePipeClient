@@ -24,7 +24,7 @@ public class PlaylistMetadataEntry implements PlaylistLocalItem {
     @ColumnInfo(name = PLAYLIST_STREAM_COUNT)
     public final long streamCount;
     @ColumnInfo(name = PLAYLIST_WATCHED_STREAM_COUNT, defaultValue = "0")
-    public final long watchedStreamCount;
+    public long watchedStreamCount;
 
     @Ignore
     public PlaylistMetadataEntry(final long uid, final String name, final String thumbnailUrl,
