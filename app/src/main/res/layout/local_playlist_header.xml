@@ -43,7 +43,7 @@
         android:layout_below="@id/playlist_stream_count"
         android:orientation="vertical"
         android:paddingHorizontal="@dimen/video_item_search_padding"
-        android:paddingTop="10dp"
+        android:paddingTop="12dp"
         android:paddingBottom="4dp"
         android:visibility="gone"
         tools:visibility="visible">
@@ -59,7 +59,9 @@
                 android:layout_alignParentStart="true"
                 android:layout_toStartOf="@id/playlist_remaining_duration"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
                 android:maxLines="1"
+                android:textColor="?android:attr/textColorPrimary"
                 android:textSize="@dimen/playlist_detail_subtext_size"
                 tools:text="1 of 5 watched" />
 
@@ -69,6 +71,7 @@
                 android:layout_height="wrap_content"
                 android:layout_alignParentEnd="true"
                 android:maxLines="1"
+                android:textColor="?android:attr/textColorSecondary"
                 android:textSize="@dimen/playlist_detail_subtext_size"
                 tools:text="6:46:36 remaining" />
 
@@ -81,27 +84,23 @@
             android:layout_height="6dp"
             android:layout_marginTop="6dp"
             android:max="100"
-            android:progressTint="?attr/colorAccent"
+            android:progressTint="?attr/colorPrimary"
             tools:progress="25" />
 
         <org.schabi.newpipe.views.NewPipeTextView
             android:id="@+id/playlist_continue_watching_button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="6dp"
             android:background="?attr/selectableItemBackground"
             android:clickable="true"
-            android:drawablePadding="8dp"
             android:focusable="true"
+            android:fontFamily="sans-serif-medium"
             android:gravity="center"
-            android:paddingVertical="8dp"
+            android:minHeight="38dp"
             android:text="@string/playlist_continue_watching"
-            android:textAllCaps="true"
-            android:textColor="?attr/colorAccent"
-            android:textSize="@dimen/playlist_detail_subtext_size"
-            android:textStyle="bold"
-            app:drawableStartCompat="@drawable/ic_play_arrow"
-            app:drawableTint="?attr/colorAccent" />
+            android:textColor="?attr/colorPrimary"
+            android:textSize="14sp" />
 
     </LinearLayout>
 

@@ -82,25 +82,31 @@ public interface PlaylistStreamDAO extends BasicDAO<PlaylistStreamEntity> {
             + " ORDER BY " + JOIN_INDEX + " ASC")
     Flowable<List<PlaylistStreamEntry>> getOrderedStreamsOf(long playlistId);
 
+    @RewriteQueriesToDropUnusedColumns
     @Transaction
     @Query("SELECT " + PLAYLIST_TABLE + "." + PLAYLIST_ID + ", "
             + PLAYLIST_NAME + ", "
             + PLAYLIST_TABLE + "." + PLAYLIST_THUMBNAIL_URL + ", "
             + PLAYLIST_DISPLAY_INDEX + ", "
-            + "COALESCE(COUNT(" + JOIN_PLAYLIST_ID + "), 0) AS " + PLAYLIST_STREAM_COUNT + ", "
-            + "COALESCE(SUM(CASE WHEN " + STREAM_DURATION + " > 0 AND "
-            + STREAM_PROGRESS_MILLIS + " >= (" + STREAM_DURATION + " * 1000 - "
+            + "COALESCE(COUNT(" + PLAYLIST_STREAM_JOIN_TABLE + "." + JOIN_STREAM_ID + "), 0) AS "
+            + PLAYLIST_STREAM_COUNT + ", "
+            + "COALESCE(SUM(CASE WHEN " + STREAM_TABLE + "." + STREAM_DURATION + " > 0 AND "
+            + STREAM_PROGRESS_MILLIS + " >= (" + STREAM_TABLE + "." + STREAM_DURATION + " * 1000 - "
             + PLAYBACK_FINISHED_END_MILLISECONDS + ") AND "
-            + STREAM_PROGRESS_MILLIS + " >= (" + STREAM_DURATION + " * 1000 * 3 / 4) "
+            + STREAM_PROGRESS_MILLIS + " >= (" + STREAM_TABLE + "." + STREAM_DURATION + " * 1000 * 3 / 4) "
             + "THEN 1 ELSE 0 END), 0) AS " + PLAYLIST_WATCHED_STREAM_COUNT
 
             + " FROM " + PLAYLIST_TABLE
             + " LEFT JOIN " + PLAYLIST_STREAM_JOIN_TABLE
-            + " ON " + PLAYLIST_TABLE + "." + PLAYLIST_ID + " = " + JOIN_PLAYLIST_ID
+            + " ON " + PLAYLIST_TABLE + "." + PLAYLIST_ID + " = "
+            + PLAYLIST_STREAM_JOIN_TABLE + "." + JOIN_PLAYLIST_ID
             + " LEFT JOIN " + STREAM_TABLE
-            + " ON " + STREAM_TABLE + "." + STREAM_ID + " = " + PLAYLIST_STREAM_JOIN_TABLE + "." + JOIN_STREAM_ID
-            + " LEFT JOIN " + STREAM_STATE_TABLE
-            + " ON " + STREAM_STATE_TABLE + "." + StreamStateEntity.JOIN_STREAM_ID + " = " + PLAYLIST_STREAM_JOIN_TABLE + "." + JOIN_STREAM_ID
+            + " ON " + STREAM_TABLE + "." + STREAM_ID + " = "
+            + PLAYLIST_STREAM_JOIN_TABLE + "." + JOIN_STREAM_ID
+            + " LEFT JOIN "
+            + "(SELECT " + StreamStateEntity.JOIN_STREAM_ID + " AS " + JOIN_STREAM_ID_ALIAS + ", "
+            + STREAM_PROGRESS_MILLIS + " FROM " + STREAM_STATE_TABLE + ")"
+            + " ON " + STREAM_TABLE + "." + STREAM_ID + " = " + JOIN_STREAM_ID_ALIAS
             + " GROUP BY " + PLAYLIST_TABLE + "." + PLAYLIST_ID
             + " ORDER BY " + PLAYLIST_NAME + " COLLATE NOCASE ASC")
     Flowable<List<PlaylistMetadataEntry>> getPlaylistMetadata();

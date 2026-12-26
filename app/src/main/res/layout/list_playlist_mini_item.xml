@@ -76,7 +76,7 @@
         android:layout_marginTop="6dp"
         android:layout_toRightOf="@+id/itemThumbnailView"
         android:max="100"
-        android:progressTint="?attr/colorAccent"
+        android:progressTint="?attr/colorPrimary"
         android:visibility="gone"
         tools:ignore="RtlHardcoded"
         tools:progress="40"
