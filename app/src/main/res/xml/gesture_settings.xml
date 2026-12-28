@@ -106,4 +106,65 @@
             app:singleLineTitle="false"
             app:iconSpaceReserved="false"
             app:useSimpleSummaryProvider="true" />
+    <PreferenceCategory
+            android:title="@string/thumbnail_gestures_category_title"
+            app:iconSpaceReserved="false">
+
+        <ListPreference
+                android:defaultValue="default"
+                android:entries="@array/thumbnail_gesture_action_entries"
+                android:entryValues="@array/thumbnail_gesture_action_values"
+                android:key="@string/thumbnail_tap_action_key"
+                android:title="@string/thumbnail_tap_action_title"
+                app:iconSpaceReserved="false"
+                app:singleLineTitle="false"
+                app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+                android:defaultValue="default"
+                android:entries="@array/thumbnail_gesture_action_entries"
+                android:entryValues="@array/thumbnail_gesture_action_values"
+                android:key="@string/thumbnail_long_press_action_key"
+                android:title="@string/thumbnail_long_press_action_title"
+                app:iconSpaceReserved="false"
+                app:singleLineTitle="false"
+                app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+                android:defaultValue="default"
+                android:entries="@array/thumbnail_gesture_action_entries"
+                android:entryValues="@array/thumbnail_gesture_action_values"
+                android:key="@string/thumbnail_swipe_right_action_key"
+                android:title="@string/thumbnail_swipe_right_action_title"
+                app:iconSpaceReserved="false"
+                app:singleLineTitle="false"
+                app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+                android:defaultValue="default"
+                android:entries="@array/thumbnail_gesture_action_entries"
+                android:entryValues="@array/thumbnail_gesture_action_values"
+                android:key="@string/thumbnail_swipe_left_action_key"
+                android:title="@string/thumbnail_swipe_left_action_title"
+                app:iconSpaceReserved="false"
+                app:singleLineTitle="false"
+                app:useSimpleSummaryProvider="true" />
+
+        <EditTextPreference
+                android:defaultValue=""
+                android:key="@string/thumbnail_custom_app_package_1_key"
+                android:summary="@string/thumbnail_custom_app_package_1_summary"
+                android:title="@string/thumbnail_custom_app_package_1_title"
+                app:iconSpaceReserved="false"
+                app:singleLineTitle="false" />
+
+        <EditTextPreference
+                android:defaultValue=""
+                android:key="@string/thumbnail_custom_app_package_2_key"
+                android:summary="@string/thumbnail_custom_app_package_2_summary"
+                android:title="@string/thumbnail_custom_app_package_2_title"
+                app:iconSpaceReserved="false"
+                app:singleLineTitle="false" />
+
+    </PreferenceCategory>
 </PreferenceScreen>

@@ -16,6 +16,7 @@ import org.schabi.newpipe.info_list.InfoItemBuilder;
 import org.schabi.newpipe.ktx.ViewUtils;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
 import org.schabi.newpipe.util.Localization;
+import org.schabi.newpipe.util.ThumbnailGestureHelper;
 import org.schabi.newpipe.util.dearrow.DeArrowBinder;
 import org.schabi.newpipe.util.dearrow.DeArrowRow;
 import org.schabi.newpipe.views.AnimatedProgressBar;
@@ -106,6 +107,15 @@ public class StreamMiniInfoItemHolder extends InfoItemHolder {
                 itemBuilder.getOnStreamSelectedListener().selected(item);
             }
         });
+
+        ThumbnailGestureHelper.attach(
+                itemThumbnailView,
+                itemView,
+                item.getUrl(),
+                item.getUploaderUrl(),
+                item.getUploaderName(),
+                item.getServiceId()
+        );
 
         switch (item.getStreamType()) {
             case AUDIO_STREAM:

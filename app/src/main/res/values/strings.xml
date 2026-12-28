@@ -1329,6 +1329,25 @@ Only add repositories you trust.</string>
 <string name="player_live_window_failure">Could not catch up to the live stream.</string>
 <string name="settings_category_errors_title">Errors</string>
 <string name="report_all_panel_errors">Allow reporting all errors from the error panel</string>
+<!-- Thumbnail Gesture Settings -->
+<string name="thumbnail_gestures_category_title">Thumbnail gestures</string>
+<string name="thumbnail_tap_action_title">Thumbnail tap action</string>
+<string name="thumbnail_long_press_action_title">Thumbnail long press action</string>
+<string name="thumbnail_swipe_right_action_title">Thumbnail swipe right action</string>
+<string name="thumbnail_swipe_left_action_title">Thumbnail swipe left action</string>
+<string name="thumbnail_custom_app_package_1_title">Custom app 1 package name</string>
+<string name="thumbnail_custom_app_package_1_summary">Package name of the external app 1 to receive the stream URL (e.g. com.junkfood.seal)</string>
+<string name="thumbnail_custom_app_package_2_title">Custom app 2 package name</string>
+<string name="thumbnail_custom_app_package_2_summary">Package name of the external app 2 to receive the stream URL (e.g. io.ymusic.android)</string>
+
+<string-array name="thumbnail_gesture_action_entries">
+    <item>Default</item>
+    <item>Open channel</item>
+    <item>Open in browser</item>
+    <item>Share URL</item>
+    <item>Send to custom app 1</item>
+    <item>Send to custom app 2</item>
+</string-array>
 <string name="sponsor_block_category_hook">Hook/Greetings</string>
 <string name="sponsor_block_skip_hook_toast">Skipped hook/greetings</string>
 <string name="settings_category_sponsor_block_category_hook_summary">Teasers for upcoming scenes, opening greetings, or goodbyes that add no new information.</string>
