@@ -101,9 +101,8 @@ public class PlayerMediaSession implements MediaSessionCallback {
                 .putLong(MediaMetadataCompat.METADATA_KEY_NUM_TRACKS, player.getPlayQueue().size());
         descriptionBuilder.setExtras(additionalMetadata);
 
-        final Uri thumbnailUri = Uri.parse(item.getThumbnailUrl());
-        if (thumbnailUri != null) {
-            descriptionBuilder.setIconUri(thumbnailUri);
+        if (item.getThumbnailUrl() != null) {
+            descriptionBuilder.setIconUri(Uri.parse(item.getThumbnailUrl()));
         }
 
         return descriptionBuilder.build();
