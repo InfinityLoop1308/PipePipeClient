@@ -74,11 +74,10 @@ class ErrorUtil {
          */
         @JvmStatic
         fun showSnackbar(fragment: Fragment, errorInfo: ErrorInfo) {
-            var rootView = fragment.view
-            if (rootView == null && fragment.activity != null) {
-                rootView = fragment.requireActivity().findViewById(android.R.id.content)
-            }
-            showSnackbar(fragment.requireContext(), rootView, errorInfo)
+            // An async request can fail after the fragment has detached.
+            val context = fragment.context ?: return
+            val rootView = fragment.view ?: fragment.activity?.findViewById<View>(android.R.id.content)
+            showSnackbar(context, rootView, errorInfo)
         }
 
         /**
