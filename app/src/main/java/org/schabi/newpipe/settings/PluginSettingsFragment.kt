@@ -224,7 +224,7 @@ class PluginSettingsFragment : BasePreferenceFragment() {
         if (author.isNullOrBlank()) "" else getString(R.string.plugin_author, author) + "\n"
 
     private fun loadedAuthor(pluginId: String): String? =
-        installedPluginServiceId(pluginId)?.let { PluginManager.getLoadedManifest(it)?.author }
+        PluginManager.getServiceIdByPluginId(pluginId)?.let { PluginManager.getLoadedManifest(it)?.author }
 
     private fun availableEntries(): List<Pair<String, PluginRepository.Entry>> =
         repositories.mapNotNull { (url, result) -> result.getOrNull()?.let { url to it } }
@@ -331,9 +331,7 @@ class PluginSettingsFragment : BasePreferenceFragment() {
         if (update != null) {
             actions += getString(R.string.plugin_update) to { install(update.first, update.second) }
         }
-        val serviceId = PluginManager.getInstalled(requireContext())
-            .firstOrNull { it.pluginId == plugin.pluginId }
-            ?.let { installedPluginServiceId(plugin.pluginId) }
+        val serviceId = PluginManager.getServiceIdByPluginId(plugin.pluginId)
         if (serviceId != null && PluginManager.getLoadedManifest(serviceId)?.settings?.isNotEmpty() == true) {
             actions += getString(R.string.settings) to {
                 parentFragmentManager.beginTransaction()
@@ -358,11 +356,6 @@ class PluginSettingsFragment : BasePreferenceFragment() {
             .setItems(actions.map { it.first }.toTypedArray()) { _, which -> actions[which].second() }
             .show()
     }
-
-    private fun installedPluginServiceId(pluginId: String): Int? =
-        org.schabi.newpipe.extractor.ServiceList.all()
-            .firstOrNull { PluginManager.getLoadedManifest(it.serviceId)?.pluginId == pluginId }
-            ?.serviceId
 
     private fun showRestartHint() {
         val view = view ?: return

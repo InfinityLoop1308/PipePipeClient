@@ -193,13 +193,13 @@ class CastReceiver private constructor(private val context: Context) :
             )
         }
 
-        // Plugin service ids are assigned per install, so look the plugin up by its stable id.
+        // A loaded extension can have an assigned id without providing a playback service.
         val serviceId = if (pluginId.isNotEmpty()) {
             PluginManager.getServiceIdByPluginId(pluginId)
         } else {
-            json.optInt("service").takeIf { id -> ServiceList.getById(id) != null }
+            json.optInt("service")
         }
-        if (url.isEmpty() || serviceId == null) {
+        if (url.isEmpty() || serviceId == null || ServiceList.getById(serviceId) == null) {
             reply(
                 false,
                 if (pluginId.isNotEmpty()) CastProtocol.REASON_NO_PLUGIN else CastProtocol.REASON_NO_SERVICE

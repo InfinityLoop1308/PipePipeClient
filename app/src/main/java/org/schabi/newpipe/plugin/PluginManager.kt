@@ -231,7 +231,7 @@ object PluginManager {
     // ---- Loading ----
 
     /**
-     * Register the services of all installed plugins. Called once from [App.onCreate],
+     * Load all installed plugins and register their services, if any. Called once from [App.onCreate],
      * before anything reads the service list. Never throws: a broken plugin is skipped.
      */
     @JvmStatic
@@ -277,14 +277,15 @@ object PluginManager {
             file.absolutePath, optimizedDir.absolutePath, null, PluginManager::class.java.classLoader
         )
         val prefs = AndroidPluginPreferences(context, manifest.pluginId, manifest.settings)
-        val service = PluginLoader.createService(
+        val service = PluginLoader.loadPlugin(
             classLoader, manifest, serviceId,
             object : PluginContext {
                 override fun getPluginId(): String = manifest.pluginId
                 override fun getPreferences(): PluginPreferences = prefs
+                override fun getApplication() = context.applicationContext
             }
         )
-        ServiceList.register(service)
+        if (service != null) ServiceList.register(service)
         loaded[serviceId] = manifest
         loadIcon(file, manifest, serviceId)
         classLoaders.add(manifest to classLoader)
@@ -347,7 +348,7 @@ object PluginManager {
         }
     }
 
-    /** Service ids of plugins are local to an install, so other devices must address them by plugin id. */
+    /** The assigned numeric id exists even for extensions without a service. */
     fun getServiceIdByPluginId(pluginId: String): Int? =
         loaded.entries.firstOrNull { it.value.pluginId == pluginId }?.key
 
