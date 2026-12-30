@@ -70,6 +70,8 @@ public class SettingsActivity extends AppCompatActivity implements
     public static final String EXTRA_CONTENT_FILTER = "content_filter";
     public static final String EXTRA_PLUGINS = "plugins";
     public static final String EXTRA_EXOPLAYER = "exoplayer";
+    /** Opens the advanced settings at the YouTube extraction endpoint. */
+    public static final String EXTRA_YOUTUBE_ENDPOINT = "youtube_endpoint";
     /** Opens the account settings of the service with this id. */
     public static final String EXTRA_ACCOUNT_SERVICE_ID = "account_service_id";
     private static final String TAG = "SettingsActivity";
@@ -126,6 +128,10 @@ public class SettingsActivity extends AppCompatActivity implements
                 initialFragment = new PluginSettingsFragment();
             } else if (getIntent().getBooleanExtra(EXTRA_EXOPLAYER, false)) {
                 initialFragment = new ExoPlayerSettingsFragment();
+            } else if (getIntent().getBooleanExtra(EXTRA_YOUTUBE_ENDPOINT, false)) {
+                final AdvancedSettingsFragment advancedSettings = new AdvancedSettingsFragment();
+                advancedSettings.scrollToPreference(getString(R.string.youtube_player_client_key));
+                initialFragment = advancedSettings;
             } else if (getIntent().getBooleanExtra(EXTRA_CONTENT_FILTER, false)) {
                 initialFragment = new FilterSettingsFragment();
             } else {

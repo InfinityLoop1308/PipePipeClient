@@ -3,6 +3,7 @@ package org.schabi.newpipe.error
 import androidx.annotation.StringRes
 import org.schabi.newpipe.R
 import org.schabi.newpipe.error.ErrorPresentation.Kind
+import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.ServiceList
 import org.schabi.newpipe.extractor.exceptions.AccessRestrictedException
 import org.schabi.newpipe.extractor.exceptions.AccountTerminatedException
@@ -92,6 +93,14 @@ object ErrorResolver {
 
     private fun playerPresentation(error: PlayerError, retry: RetryPolicy, serviceId: Int?): ErrorPresentation {
         if (error.type == PlayerError.Type.ANTI_BOT) {
+            // YouTube is withdrawing VisionOS, so repeated rejections there are usually caused by
+            // the endpoint and not by the user's network.
+            if (serviceId == ServiceList.YouTube.serviceId
+                && NewPipe.getYoutubePlayerClient() == "visionos"
+            ) {
+                return ErrorPresentation(R.string.youtube_visionos_rejected_hint, retry,
+                    recovery = ErrorAction.ChangeYoutubeEndpoint)
+            }
             return antiBotPresentation(retry, serviceId?.let { ServiceList.getById(it)?.serviceInfo?.name })
         }
         error.codecIssue?.let { issue ->

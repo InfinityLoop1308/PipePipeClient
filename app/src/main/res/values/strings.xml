@@ -1303,6 +1303,8 @@ Only add repositories you trust.</string>
 <string name="anti_bot_login_action">Log in</string>
 <string name="anti_bot_captcha_hint">%1$s wants to verify you are not a bot.</string>
 <string name="anti_bot_captcha_action">Verify</string>
+<string name="youtube_visionos_rejected_hint">YouTube stopped this video. This is a known problem with the VisionOS endpoint. Switching to MWEB (SABR) usually fixes it, but videos may take a few seconds longer to start.</string>
+<string name="youtube_endpoint_change_action">Change endpoint</string>
 <string name="anti_bot_unknown_service">This service</string>
 <string name="comments_sort_top">Top comments</string>
 <string name="plugin_revoked">Withdrawn by the repository maintainers. Uninstall it.</string>

@@ -63,6 +63,12 @@ sealed class ErrorAction : Parcelable {
             .putExtra(SettingsActivity.EXTRA_EXOPLAYER, true)
     }
 
+    data object ChangeYoutubeEndpoint : Recovery() {
+        override val label get() = R.string.youtube_endpoint_change_action
+        override fun intent(context: Context) = Intent(context, SettingsActivity::class.java)
+            .putExtra(SettingsActivity.EXTRA_YOUTUBE_ENDPOINT, true)
+    }
+
     data class Login(val serviceId: Int) : Recovery() {
         override val label get() = R.string.anti_bot_login_action
         override fun intent(context: Context) = Intent(context, SettingsActivity::class.java)
