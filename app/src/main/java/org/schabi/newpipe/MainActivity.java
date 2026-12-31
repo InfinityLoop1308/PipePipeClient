@@ -47,10 +47,12 @@ import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.view.GravityCompat;
+import androidx.core.view.ViewCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.preference.PreferenceManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 
@@ -449,6 +451,18 @@ public class MainActivity extends AppCompatActivity {
         drawerLayoutBinding.navigation.getMenu().removeGroup(R.id.menu_services_group);
         drawerLayoutBinding.navigation.getMenu().removeGroup(R.id.menu_tabs_group);
         drawerLayoutBinding.navigation.getMenu().removeGroup(R.id.menu_options_about_group);
+
+        // Material captures the menu position in each row's accessibility delegate. Removed
+        // rows can still receive accessibility requests while animating out. Material installs
+        // a fresh delegate when a row is rebound.
+        if (drawerLayoutBinding.navigation.getChildAt(0) instanceof RecyclerView menu) {
+            for (int i = 0; i < menu.getChildCount(); i++) {
+                final View row = menu.getChildAt(i);
+                if (menu.getChildAdapterPosition(row) == RecyclerView.NO_POSITION) {
+                    ViewCompat.setAccessibilityDelegate(row, null);
+                }
+            }
+        }
 
         // Show up or down arrow
         drawerHeaderBinding.drawerArrow.setImageResource(
