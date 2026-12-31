@@ -797,9 +797,10 @@ public class DownloadDialog extends DialogFragment
         } else if (checkedId == R.id.subtitle_button) {
             selectedMediaType = getString(R.string.last_download_type_subtitle_key);
             mainStorage = mainStorageVideo;
-            format = subtitleStreamsAdapter.getItem(selectedSubtitleIndex).getFormat();
+            final MediaFormat streamFormat = subtitleStreamsAdapter.getItem(selectedSubtitleIndex).getFormat();
+            format = streamFormat == MediaFormat.TTML ? MediaFormat.SRT : streamFormat;
             mimeTmp = format.mimeType;
-            filenameTmp += (format == MediaFormat.TTML ? MediaFormat.SRT : format).suffix;
+            filenameTmp += format.suffix;
         } else {
             throw new RuntimeException("No stream selected");
         }
