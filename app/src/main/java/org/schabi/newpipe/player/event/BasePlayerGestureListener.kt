@@ -409,7 +409,7 @@ abstract class BasePlayerGestureListener(
             player.updateScreenSize()
             player.checkPopupPositionBounds()
             player.changePopupSize(player.screenWidth.toInt())
-        } else {
+        } else if (gestureController.longPressSpeedingFactor != 1f) {
             gestureController.longPressSpeedingEnabled = true
             speedBeforeLongPress = player.playbackSpeed
             player.playbackSpeed = speedBeforeLongPress * gestureController.longPressSpeedingFactor
