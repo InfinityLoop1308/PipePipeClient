@@ -2,6 +2,7 @@ package org.schabi.newpipe.info_list.dialog
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceManager
 import io.reactivex.rxjava3.core.Flowable
@@ -18,6 +19,7 @@ import org.schabi.newpipe.util.NavigationHelper
 import org.schabi.newpipe.util.SparseItemUtil
 import org.schabi.newpipe.util.StreamTypeUtil
 import org.schabi.newpipe.util.external_communication.ShareUtils
+import org.schabi.newpipe.util.external_communication.YoutubeTempPlaylistHelper
 import org.schabi.newpipe.util.selection.SelectionDownloadHelper
 
 /** Shared by the long-press dialog and selection toolbar, in dialog order. */
@@ -70,8 +72,34 @@ enum class StreamAction(
         if (item != null) {
             ShareUtils.shareText(context, item.name, item.url, item.thumbnailUrl)
         } else {
-            ShareUtils.shareText(context, context.getString(R.string.selection_count, items.size),
-                items.joinToString("\n") { it.url })
+            val title = context.getString(R.string.selection_count, items.size)
+            val hasYoutubeVideos =
+                items.any { YoutubeTempPlaylistHelper.isYoutubeStream(it.serviceId) }
+
+            val builder = AlertDialog.Builder(context)
+                .setTitle(R.string.share)
+                .setMessage(R.string.share_playlist_with_titles_message)
+                .setCancelable(true)
+                .setPositiveButton(R.string.share_playlist_with_titles) { _, _ ->
+                    val text = items.joinToString("\n") {
+                        context.getString(R.string.video_details_list_item, it.name, it.url)
+                    }
+                    ShareUtils.shareText(context, title, text)
+                }
+                .setNegativeButton(R.string.share_playlist_with_list) { _, _ ->
+                    ShareUtils.shareText(context, title, items.joinToString("\n") { it.url })
+                }
+
+            if (hasYoutubeVideos) {
+                builder.setNeutralButton(R.string.share_playlist_as_youtube_temp) { _, _ ->
+                    YoutubeTempPlaylistHelper.shareUrlsAsTempPlaylist(
+                        context,
+                        title,
+                        items.map { it.serviceId to it.url }
+                    )
+                }
+            }
+            builder.show()
         }
     }),
     OPEN_IN_BROWSER(R.string.open_in_browser, singleOnly = true, run = {
