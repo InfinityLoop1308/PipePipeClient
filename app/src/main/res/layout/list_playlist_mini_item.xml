@@ -67,4 +67,20 @@
         tools:ignore="RtlHardcoded"
         tools:text="Uploader" />
 
+    <ProgressBar
+        android:id="@+id/itemProgressBar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:layout_below="@+id/itemUploaderView"
+        android:layout_marginTop="6dp"
+        android:layout_toRightOf="@+id/itemThumbnailView"
+        android:max="100"
+        android:progressBackgroundTint="#33888888"
+        android:progressTint="#4CAF50"
+        android:visibility="gone"
+        tools:ignore="RtlHardcoded"
+        tools:progress="40"
+        tools:visibility="visible" />
+
 </RelativeLayout>
