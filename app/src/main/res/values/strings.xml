@@ -916,6 +916,9 @@
 <string name="same_as_item_mode">Same as items</string>
 <string name="dont_auto_queue_long_title">Don\'t auto queue long videos</string>
 <string name="dont_auto_queue_long_description">Only auto queue videos shorter than 6 min</string>
+<string name="clear_queue_confirmation_title">Ask before clearing the queue</string>
+<string name="clear_queue_confirmation_summary">Ask for confirmation when opening a video would replace a queue with upcoming streams</string>
+<string name="clear_queue_confirmation_message">The active queue will be replaced</string>
 <string name="enable_notification_text">Please enable notifications for this app to ensure it functions normally. We will only alert you when necessary.</string>
 <string name="enable_notification_title">Enable notification</string>
 <string name="sponsor_promote">Become a supporter</string>

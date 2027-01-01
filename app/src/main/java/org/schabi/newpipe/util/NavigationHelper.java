@@ -437,7 +437,14 @@ public final class NavigationHelper {
 
         final Fragment fragment = fragmentManager.findFragmentById(R.id.fragment_player_holder);
         if (fragment instanceof VideoDetailFragment && fragment.isVisible()) {
-            onVideoDetailFragmentReady.run((VideoDetailFragment) fragment, true);
+            final VideoDetailFragment detailFragment = (VideoDetailFragment) fragment;
+            final Runnable openVideo = () -> onVideoDetailFragmentReady.run(detailFragment, true);
+            if (!switchingPlayers && playerType == PlayerService.PlayerType.VIDEO) {
+                // The main player gives up its queue as soon as the new stream is loaded
+                detailFragment.replaceQueueIfUserConfirms(playQueue, openVideo);
+            } else {
+                openVideo.run();
+            }
         } else {
             final VideoDetailFragment instance = VideoDetailFragment
                     .getInstance(serviceId, url, title, playQueue);
