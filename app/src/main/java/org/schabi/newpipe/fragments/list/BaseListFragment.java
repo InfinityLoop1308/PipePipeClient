@@ -795,6 +795,9 @@ public abstract class BaseListFragment<I, N> extends BaseStateFragment<I>
         if (id == R.id.action_selection_select_all) {
             selection.selectAll(getStreamKeys());
             return true;
+        } else if (id == R.id.action_selection_select_range) {
+            selection.selectRange(getStreamKeys());
+            return true;
         } else if (id == R.id.action_selection_invert) {
             selection.invert(getStreamKeys());
             return true;

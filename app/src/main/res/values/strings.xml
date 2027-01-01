@@ -1155,6 +1155,7 @@
 <string name="multi_select">Multi-select</string>
 <string name="select_all">Select all</string>
 <string name="invert_selection">Invert selection</string>
+<string name="select_range">Select range</string>
 <string name="move_to_top">Move to top</string>
 <string name="move_to_bottom">Move to bottom</string>
 <string name="move_requires_original_order">Switch the sort order to "Original" to move items</string>
