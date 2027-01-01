@@ -27,6 +27,12 @@ public class ExpandableSurfaceView extends SurfaceView {
     private float lastPinchFocusX = Float.NaN;
     private float lastPinchFocusY = Float.NaN;
     private ValueAnimator resetAnimator = null;
+    // The box the video is fitted into, before Fit shrinks the view to the video's aspect ratio.
+    private int availableWidth = 0;
+    private int availableHeight = 0;
+    // Zoomed to exactly cover availableWidth x availableHeight; kept across relayouts (rotation,
+    // folding) by recomputing the scale for the new size.
+    private boolean zoomedToFill = false;
 
     private static final float PINCH_MIN_SCALE = 0.5f;
     private static final float PINCH_MAX_SCALE = 8.0f;
@@ -41,6 +47,8 @@ public class ExpandableSurfaceView extends SurfaceView {
     protected void onMeasure(final int widthMeasureSpec, final int heightMeasureSpec) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
         if (videoAspectRatio == 0.0f) {
+            availableWidth = 0;
+            availableHeight = 0;
             return;
         }
 
@@ -52,9 +60,13 @@ public class ExpandableSurfaceView extends SurfaceView {
                 && verticalVideo ? maxHeight : baseHeight;
 
         if (height == 0) {
+            availableWidth = 0;
+            availableHeight = 0;
             return;
         }
 
+        availableWidth = width;
+        availableHeight = height;
         final float viewAspectRatio = width / ((float) height);
         final float aspectDeformation = videoAspectRatio / viewAspectRatio - 1;
         scaleX = 1.0f;
@@ -85,7 +97,38 @@ public class ExpandableSurfaceView extends SurfaceView {
     @Override
     protected void onLayout(final boolean changed,
                             final int left, final int top, final int right, final int bottom) {
+        if (zoomedToFill && resetAnimator == null) {
+            pinchScale = getFillScale();
+            // No bars left in the new geometry (e.g. rotated): this is the base state again.
+            zoomedToFill = pinchScale > 1.0f;
+            clampPinchTranslation();
+        }
         applyScaleAndTranslation();
+    }
+
+    /**
+     * The pinch scale at which a {@code contentWidth} x {@code contentHeight} video, centered in a
+     * {@code availableWidth} x {@code availableHeight} box, covers the whole box: the letterbox or
+     * pillarbox bars are cropped away. Never below 1.0.
+     */
+    static float computeFillScale(final float availableWidth, final float availableHeight,
+                                  final float contentWidth, final float contentHeight) {
+        if (!(availableWidth > 0 && availableHeight > 0 && contentWidth > 0 && contentHeight > 0)) {
+            return 1.0f;
+        }
+        return Math.max(1.0f,
+                Math.max(availableWidth / contentWidth, availableHeight / contentHeight));
+    }
+
+    /** The pinch scale that fills the screen without bars, see {@link #computeFillScale}. */
+    public float getFillScale() {
+        return computeFillScale(availableWidth, availableHeight,
+                getWidth() * (Float.isFinite(scaleX) ? scaleX : 1.0f),
+                getHeight() * (Float.isFinite(scaleY) ? scaleY : 1.0f));
+    }
+
+    public boolean isZoomedToFill() {
+        return zoomedToFill;
     }
 
     private void applyScaleAndTranslation() {
@@ -111,10 +154,14 @@ public class ExpandableSurfaceView extends SurfaceView {
 
     private void clampPinchTranslation() {
         final float displayScale = displayedPinchScale();
+        // Pan room is how far the zoomed video overflows the box it is shown in, so dragging
+        // never pulls a black bar into view (the view itself is smaller than the box in Fit).
+        final float boxWidth = availableWidth > 0 ? availableWidth : getWidth();
+        final float boxHeight = availableHeight > 0 ? availableHeight : getHeight();
         final float overflowX = getWidth() * (Float.isFinite(scaleX) ? scaleX : 1.0f)
-                * displayScale - getWidth();
+                * displayScale - boxWidth;
         final float overflowY = getHeight() * (Float.isFinite(scaleY) ? scaleY : 1.0f)
-                * displayScale - getHeight();
+                * displayScale - boxHeight;
         // At or below the base state there is nothing to pan.
         final float maxX = displayScale > 1.0f ? Math.max(0.0f, overflowX / 2.0f) : 0.0f;
         final float maxY = displayScale > 1.0f ? Math.max(0.0f, overflowY / 2.0f) : 0.0f;
@@ -151,6 +198,7 @@ public class ExpandableSurfaceView extends SurfaceView {
 
     public void beginPinchGesture(final float focusX, final float focusY) {
         cancelPinchReset();
+        zoomedToFill = false;
         lastPinchFocusX = focusX;
         lastPinchFocusY = focusY;
     }
@@ -203,6 +251,7 @@ public class ExpandableSurfaceView extends SurfaceView {
 
     public void resetPinchScale() {
         cancelPinchReset();
+        zoomedToFill = false;
         pinchScale = 1.0f;
         pinchTranslationX = 0.0f;
         pinchTranslationY = 0.0f;
@@ -213,13 +262,24 @@ public class ExpandableSurfaceView extends SurfaceView {
 
     /** Springs back to the base state (scale 1.0, no pan) with a short animation. */
     public void animatePinchReset() {
+        animatePinchTo(1.0f, false);
+    }
+
+    /** Springs to the scale that crops the bars away (see {@link #getFillScale}), centered. */
+    public void animatePinchToFill() {
+        animatePinchTo(getFillScale(), true);
+    }
+
+    private void animatePinchTo(final float targetScale, final boolean fill) {
         cancelPinchReset();
+        zoomedToFill = false;
         lastPinchFocusX = Float.NaN;
         lastPinchFocusY = Float.NaN;
         final float startScale = pinchScale;
         final float startX = pinchTranslationX;
         final float startY = pinchTranslationY;
-        if (startScale == 1.0f && startX == 0.0f && startY == 0.0f) {
+        if (startScale == targetScale && startX == 0.0f && startY == 0.0f) {
+            zoomedToFill = fill;
             return;
         }
         final ValueAnimator animator = ValueAnimator.ofFloat(0.0f, 1.0f);
@@ -227,7 +287,7 @@ public class ExpandableSurfaceView extends SurfaceView {
         animator.setInterpolator(new DecelerateInterpolator(2.0f));
         animator.addUpdateListener(a -> {
             final float f = (float) a.getAnimatedValue();
-            pinchScale = startScale + (1.0f - startScale) * f;
+            pinchScale = startScale + (targetScale - startScale) * f;
             pinchTranslationX = startX * (1.0f - f);
             pinchTranslationY = startY * (1.0f - f);
             applyScaleAndTranslation();
@@ -237,7 +297,17 @@ public class ExpandableSurfaceView extends SurfaceView {
             public void onAnimationEnd(final Animator animation) {
                 if (resetAnimator == animation) {
                     resetAnimator = null;
-                    resetPinchScale();
+                    if (fill) {
+                        // onLayout keeps the fill across size changes from here on. Recompute:
+                        // the geometry may have changed (rotation, folding) while animating.
+                        pinchScale = getFillScale();
+                        zoomedToFill = pinchScale > 1.0f;
+                        pinchTranslationX = 0.0f;
+                        pinchTranslationY = 0.0f;
+                        applyScaleAndTranslation();
+                    } else {
+                        resetPinchScale();
+                    }
                 }
             }
         });
