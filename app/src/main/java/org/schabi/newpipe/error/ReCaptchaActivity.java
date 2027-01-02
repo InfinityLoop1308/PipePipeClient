@@ -60,10 +60,20 @@ public class ReCaptchaActivity extends AppCompatActivity {
     public static String sanitizeRecaptchaUrl(@Nullable final String url) {
         if (url == null || url.trim().isEmpty()) {
             return YT_URL; // YouTube is the most likely service to have thrown a recaptcha
-        } else {
-            // remove "pbj=1" parameter from YouYube urls, as it makes the page JSON and not HTML
-            return url.replace("&pbj=1", "").replace("pbj=1&", "").replace("?pbj=1", "");
         }
+        // remove "pbj=1" parameter from YouTube urls, as it makes the page JSON and not HTML
+        final String candidate = url.trim()
+                .replace("&pbj=1", "")
+                .replace("pbj=1&", "")
+                .replace("?pbj=1", "");
+        final android.net.Uri parsed = android.net.Uri.parse(candidate);
+        if (parsed == null
+                || !"https".equalsIgnoreCase(parsed.getScheme())
+                || parsed.getHost() == null
+                || parsed.getHost().isEmpty()) {
+            return YT_URL;
+        }
+        return candidate;
     }
 
     private ActivityRecaptchaBinding recaptchaBinding;
@@ -102,15 +112,30 @@ public class ReCaptchaActivity extends AppCompatActivity {
         // enable Javascript
         final WebSettings webSettings = recaptchaBinding.reCaptchaWebView.getSettings();
         webSettings.setJavaScriptEnabled(true);
+        webSettings.setAllowFileAccess(false);
+        webSettings.setAllowContentAccess(false);
+        webSettings.setAllowFileAccessFromFileURLs(false);
+        webSettings.setAllowUniversalAccessFromFileURLs(false);
+        webSettings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         webSettings.setUserAgentString(DownloaderImpl.USER_AGENT);
 
         recaptchaBinding.reCaptchaWebView.setWebViewClient(new WebViewClientCompat() {
+            private boolean isAllowedChallengeUrl(final String candidate) {
+                if (candidate == null || candidate.isEmpty()) {
+                    return false;
+                }
+                final android.net.Uri uri = android.net.Uri.parse(candidate);
+                return "https".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null;
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(final WebView view, final String url) {
                 if (MainActivity.DEBUG) {
                     Log.d(TAG, "shouldOverrideUrlLoading: url=" + url);
                 }
-
+                if (!isAllowedChallengeUrl(url)) {
+                    return true;
+                }
                 handleCookiesFromUrl(url);
                 return false;
             }

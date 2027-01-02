@@ -97,7 +97,16 @@ public class TLSSocketFactoryCompat extends SSLSocketFactory {
 
     private Socket enableTLSOnSocket(final Socket socket) {
         if (socket instanceof SSLSocket) {
-            ((SSLSocket) socket).setEnabledProtocols(new String[]{"TLSv1.1", "TLSv1.2"});
+            final SSLSocket sslSocket = (SSLSocket) socket;
+            final java.util.List<String> enabled = new java.util.ArrayList<>(2);
+            for (final String protocol : sslSocket.getSupportedProtocols()) {
+                if ("TLSv1.3".equals(protocol) || "TLSv1.2".equals(protocol)) {
+                    enabled.add(protocol);
+                }
+            }
+            if (!enabled.isEmpty()) {
+                sslSocket.setEnabledProtocols(enabled.toArray(new String[0]));
+            }
         }
         return socket;
     }

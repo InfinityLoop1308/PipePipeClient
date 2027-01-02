@@ -19,13 +19,16 @@ import javax.net.ssl.SSLException;
 import java.io.*;
 import java.net.*;
 import java.nio.channels.ClosedByInterruptException;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
 import static org.schabi.newpipe.BuildConfig.DEBUG;
+import static org.schabi.newpipe.extractor.services.bilibili.BilibiliService.WWW_REFERER;
 import static us.shandian.giga.postprocessing.Postprocessing.NICONICO_MUXER;
-import static us.shandian.giga.util.Utility.setRequestPropertyIfDownloadingBilibili;
 
 public class DownloadMission extends Mission {
     private static final long serialVersionUID = 6L;// last bump: 07 october 2019
@@ -267,39 +270,58 @@ public class DownloadMission extends Mission {
     HttpURLConnection openConnection(String url, @Nullable Map<String, String> headers,
                                      boolean headRequest, long rangeStart, long rangeEnd) throws IOException {
         String cookie = null;
-        if(url.contains("#cookie=")) {
-            cookie = URLDecoder.decode(url.split("#cookie=")[1].split("&")[0]);
+        if (url.contains("#cookie=")) {
+            cookie = URLDecoder.decode(
+                    url.split("#cookie=")[1].split("&")[0],
+                    StandardCharsets.UTF_8.name());
             url = url.split("#cookie=")[0];
         }
         // Bilibili's edge nodes (M-CDN) may answer HEAD with 404,
         // emulate HEAD with a single byte range GET instead
         final boolean headEmulation = headRequest && BilibiliService.isBiliBiliDownloadUrl(url);
-        HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
-        conn.setInstanceFollowRedirects(true);
-        conn.setRequestProperty("User-Agent", DownloaderImpl.USER_AGENT);
-        setRequestPropertyIfDownloadingBilibili(url, conn);
-        if (cookie != null) conn.setRequestProperty("Cookie", cookie);
-
-        conn.setRequestProperty("Accept", "*/*");
-        conn.setRequestProperty("Accept-Encoding", "*");
-        Utility.setStreamRequestHeaders(conn, headers);
-
-        if (headRequest && !headEmulation) conn.setRequestMethod("HEAD");
-
-        // BUG workaround: switching between networks can freeze the download forever
-        conn.setConnectTimeout(30000);
+        final Map<String, String> requestHeaders = new LinkedHashMap<>();
+        requestHeaders.put("User-Agent", DownloaderImpl.USER_AGENT);
+        if (BilibiliService.isBiliBiliDownloadUrl(url)) {
+            final Map<String, List<String>> biliHeaders =
+                    BilibiliService.getUserAgentHeaders(WWW_REFERER);
+            for (final Map.Entry<String, List<String>> entry : biliHeaders.entrySet()) {
+                final List<String> value = entry.getValue();
+                if (value != null && !value.isEmpty()) {
+                    requestHeaders.put(entry.getKey(),
+                            value.size() == 1 ? value.get(0) : value.toString());
+                }
+            }
+        }
+        if (cookie != null) {
+            requestHeaders.put("Cookie", cookie);
+        }
+        requestHeaders.put("Accept", "*/*");
+        requestHeaders.put("Accept-Encoding", "*");
+        if (headers != null) {
+            for (final Map.Entry<String, String> header : headers.entrySet()) {
+                final String name = header.getKey();
+                if (name == null || header.getValue() == null
+                        || name.equalsIgnoreCase("Range")
+                        || name.equalsIgnoreCase("Accept-Encoding")) {
+                    continue;
+                }
+                requestHeaders.put(name, header.getValue());
+            }
+        }
 
         if (headEmulation) {
             final long probe = Math.max(rangeStart, 0);
-            conn.setRequestProperty("Range", "bytes=" + probe + "-" + probe);
+            requestHeaders.put("Range", "bytes=" + probe + "-" + probe);
         } else if (rangeStart >= 0) {
             String req = "bytes=" + rangeStart + "-";
             if (rangeEnd > 0) req += rangeEnd;
-
-            conn.setRequestProperty("Range", req);
+            requestHeaders.put("Range", req);
         }
 
-        return conn;
+        final String method = (headRequest && !headEmulation) ? "HEAD" : "GET";
+        // BUG workaround: switching between networks can freeze the download forever
+        return DownloaderImpl.openHardenedConnection(
+                new URL(url), method, requestHeaders, 30000, 30000);
     }
 
     /**
@@ -312,7 +334,7 @@ public class DownloadMission extends Mission {
         int statusCode = conn.getResponseCode();
 
         if (DEBUG) {
-            Log.d(TAG, threadId + ":[request]  Range=" + conn.getRequestProperty("Range"));
+            Log.d(TAG, threadId + ":[request]  URL=" + conn.getURL());
             Log.d(TAG, threadId + ":[response] Code=" + statusCode);
             Log.d(TAG, threadId + ":[response] Content-Length=" + conn.getContentLength());
             Log.d(TAG, threadId + ":[response] Content-Range=" + conn.getHeaderField("Content-Range"));

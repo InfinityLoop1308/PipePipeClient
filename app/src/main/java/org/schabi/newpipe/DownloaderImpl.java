@@ -22,6 +22,7 @@ import org.schabi.newpipe.util.CookieUtils;
 import org.schabi.newpipe.util.InfoCache;
 import org.schabi.newpipe.util.TLSSocketFactoryCompat;
 
+import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLSocketFactory;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.TrustManagerFactory;
@@ -30,6 +31,13 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.Inet4Address;
+import java.net.Inet6Address;
+import java.net.InetAddress;
+import java.net.NoRouteToHostException;
+import java.net.URL;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyManagementException;
@@ -117,6 +125,290 @@ public final class DownloaderImpl extends Downloader {
         return response.newBuilder().header(NETWORK_INFO_HEADER, info.toString()).build();
     };
 
+    private static final ConnectionSpec STRONG_TLS_SPEC =
+            new ConnectionSpec.Builder(ConnectionSpec.MODERN_TLS)
+                    .tlsVersions(TlsVersion.TLS_1_3, TlsVersion.TLS_1_2)
+                    .cipherSuites(
+                            CipherSuite.TLS_AES_256_GCM_SHA384,
+                            CipherSuite.TLS_CHACHA20_POLY1305_SHA256,
+                            CipherSuite.TLS_AES_128_GCM_SHA256,
+                            CipherSuite.TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,
+                            CipherSuite.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
+                            CipherSuite.TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256,
+                            CipherSuite.TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256,
+                            CipherSuite.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
+                            CipherSuite.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+                    )
+                    .build();
+
+    private static final class OriginHostTag {
+        final String host;
+        OriginHostTag(final String host) {
+            this.host = host;
+        }
+    }
+
+    private static boolean isPrivateOrBogonAddress(@NonNull final InetAddress addr) {
+        if (addr.isAnyLocalAddress()
+                || addr.isLoopbackAddress()
+                || addr.isLinkLocalAddress()
+                || addr.isSiteLocalAddress()
+                || addr.isMulticastAddress()) {
+            return true;
+        }
+        final byte[] raw = addr.getAddress();
+        if (addr instanceof Inet4Address && raw.length == 4) {
+            final int b0 = raw[0] & 0xFF;
+            final int b1 = raw[1] & 0xFF;
+            final int b2 = raw[2] & 0xFF;
+            // 0.0.0.0/8, 100.64.0.0/10 (CGNAT), 192.0.0.0/24, 198.18.0.0/15, 240.0.0.0/4
+            if (b0 == 0 || (b0 == 100 && (b1 & 0xC0) == 64)
+                    || (b0 == 192 && b1 == 0 && b2 == 0)
+                    || (b0 == 198 && (b1 & 0xFE) == 18)
+                    || b0 >= 240) {
+                return true;
+            }
+        } else if (addr instanceof Inet6Address && raw.length == 16) {
+            final int b0 = raw[0] & 0xFF;
+            // fc00::/7 (Unique Local Address)
+            if ((b0 & 0xFE) == 0xFC) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static final int MAX_HARDENED_REDIRECTS = 10;
+
+    private static final Dns PUBLIC_DNS = hostname -> {
+        final List<InetAddress> resolved = Dns.SYSTEM.lookup(hostname);
+        final List<InetAddress> safe = new ArrayList<>(resolved.size());
+        for (final InetAddress addr : resolved) {
+            if (!isPrivateOrBogonAddress(addr)) {
+                safe.add(addr);
+            }
+        }
+        if (safe.isEmpty()) {
+            throw new UnknownHostException("Blocked private or bogon address for host: " + hostname);
+        }
+        return safe;
+    };
+
+    @Nullable
+    private static String registrableDomain(@NonNull final String host) {
+        final String normalized = host.trim().toLowerCase(Locale.ROOT);
+        if (normalized.isEmpty()) {
+            return null;
+        }
+        try {
+            return new HttpUrl.Builder()
+                    .scheme("https")
+                    .host(normalized)
+                    .build()
+                    .topPrivateDomain();
+        } catch (final IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    public static boolean sameRegistrableSite(@NonNull final String a, @NonNull final String b) {
+        final String la = a.trim().toLowerCase(Locale.ROOT);
+        final String lb = b.trim().toLowerCase(Locale.ROOT);
+        if (la.isEmpty() || lb.isEmpty()) {
+            return false;
+        }
+        if (la.equals(lb)) {
+            return true;
+        }
+        final String domainA = registrableDomain(la);
+        final String domainB = registrableDomain(lb);
+        return domainA != null && domainA.equals(domainB);
+    }
+
+    private static boolean isSensitiveRedirectHeader(@NonNull final String headerName) {
+        return "Cookie".equalsIgnoreCase(headerName)
+                || "Authorization".equalsIgnoreCase(headerName)
+                || "Proxy-Authorization".equalsIgnoreCase(headerName);
+    }
+
+    private static boolean isRedirectStatusCode(final int statusCode) {
+        return statusCode == HttpURLConnection.HTTP_MULT_CHOICE
+                || statusCode == HttpURLConnection.HTTP_MOVED_PERM
+                || statusCode == HttpURLConnection.HTTP_MOVED_TEMP
+                || statusCode == HttpURLConnection.HTTP_SEE_OTHER
+                || statusCode == 307
+                || statusCode == 308;
+    }
+
+    public static void validatePublicHttpsUrl(@NonNull final URL url) throws IOException {
+        if (!"https".equalsIgnoreCase(url.getProtocol())) {
+            throw new IOException("Blocked non-HTTPS URL scheme: " + url.getProtocol());
+        }
+        final String host = url.getHost();
+        if (host == null || host.isEmpty()) {
+            throw new IOException("Blocked HTTPS URL with empty host");
+        }
+        final InetAddress[] resolved = InetAddress.getAllByName(host);
+        if (resolved == null || resolved.length == 0) {
+            throw new UnknownHostException("Unable to resolve host: " + host);
+        }
+        for (final InetAddress addr : resolved) {
+            if (isPrivateOrBogonAddress(addr)) {
+                throw new UnknownHostException(
+                        "Blocked private or bogon address for host: " + host);
+            }
+        }
+    }
+
+    @Nullable
+    private static SSLSocketFactory getHardenedSslSocketFactory() {
+        try {
+            return TLSSocketFactoryCompat.getInstance();
+        } catch (final KeyManagementException | NoSuchAlgorithmException e) {
+            if (DEBUG) {
+                e.printStackTrace();
+            }
+            return null;
+        }
+    }
+
+    @NonNull
+    public static HttpURLConnection openHardenedConnection(
+            @NonNull final URL initialUrl,
+            @NonNull final String initialMethod,
+            @Nullable final Map<String, String> headers,
+            final int connectTimeoutMs,
+            final int readTimeoutMs) throws IOException {
+        return openHardenedConnection(
+                initialUrl,
+                initialMethod,
+                headers,
+                null,
+                connectTimeoutMs,
+                readTimeoutMs,
+                false);
+    }
+
+    @NonNull
+    public static HttpURLConnection openHardenedConnection(
+            @NonNull final URL initialUrl,
+            @NonNull final String initialMethod,
+            @Nullable final Map<String, String> headers,
+            @Nullable final byte[] requestBody,
+            final int connectTimeoutMs,
+            final int readTimeoutMs,
+            final boolean keepPostFor302Redirects) throws IOException {
+        URL currentUrl = initialUrl;
+        String currentMethod = initialMethod;
+        byte[] currentBody = requestBody;
+        final String originHost = initialUrl.getHost();
+        final SSLSocketFactory tlsFactory = getHardenedSslSocketFactory();
+
+        for (int redirectCount = 0; redirectCount <= MAX_HARDENED_REDIRECTS; redirectCount++) {
+            validatePublicHttpsUrl(currentUrl);
+            final HttpURLConnection conn = (HttpURLConnection) currentUrl.openConnection();
+            boolean handedOff = false;
+            try {
+                if (conn instanceof HttpsURLConnection && tlsFactory != null) {
+                    ((HttpsURLConnection) conn).setSSLSocketFactory(tlsFactory);
+                }
+                conn.setInstanceFollowRedirects(false);
+                if (connectTimeoutMs >= 0) {
+                    conn.setConnectTimeout(connectTimeoutMs);
+                }
+                if (readTimeoutMs >= 0) {
+                    conn.setReadTimeout(readTimeoutMs);
+                }
+                final boolean crossSite = originHost != null
+                        && !sameRegistrableSite(originHost, currentUrl.getHost());
+                if (headers != null) {
+                    for (final Map.Entry<String, String> entry : headers.entrySet()) {
+                        final String name = entry.getKey();
+                        final String value = entry.getValue();
+                        if (name == null || value == null) {
+                            continue;
+                        }
+                        if (crossSite && isSensitiveRedirectHeader(name)) {
+                            continue;
+                        }
+                        conn.setRequestProperty(name, value);
+                    }
+                }
+                conn.setRequestMethod(currentMethod);
+                if (currentBody != null) {
+                    conn.setDoOutput(true);
+                    conn.setFixedLengthStreamingMode(currentBody.length);
+                    conn.connect();
+                    try (OutputStream os = conn.getOutputStream()) {
+                        os.write(currentBody);
+                    }
+                } else {
+                    conn.connect();
+                }
+
+                final int responseCode = conn.getResponseCode();
+                if (!isRedirectStatusCode(responseCode)) {
+                    handedOff = true;
+                    return conn;
+                }
+
+                final String location = conn.getHeaderField("Location");
+                if (location == null || location.isEmpty()) {
+                    throw new IOException("Redirect HTTP " + responseCode + " missing Location header");
+                }
+                if (redirectCount == MAX_HARDENED_REDIRECTS) {
+                    throw new NoRouteToHostException("Too many redirects: " + (redirectCount + 1));
+                }
+                final URL nextUrl = new URL(currentUrl, location);
+                if (!"https".equalsIgnoreCase(nextUrl.getProtocol())) {
+                    throw new IOException("Blocked non-HTTPS redirect to " + nextUrl.getProtocol());
+                }
+                if ("POST".equalsIgnoreCase(currentMethod)) {
+                    final boolean keepPost = responseCode == 307 || responseCode == 308
+                            || (keepPostFor302Redirects
+                                    && responseCode == HttpURLConnection.HTTP_MOVED_TEMP);
+                    if (!keepPost) {
+                        currentMethod = "GET";
+                        currentBody = null;
+                    }
+                }
+                currentUrl = nextUrl;
+            } finally {
+                if (!handedOff) {
+                    conn.disconnect();
+                }
+            }
+        }
+        throw new NoRouteToHostException("Too many redirects");
+    }
+
+    private static final Interceptor ORIGIN_TAG_INTERCEPTOR = chain -> {
+        final okhttp3.Request req = chain.request();
+        if (!req.url().isHttps()) {
+            throw new IOException("Blocked cleartext HTTP request to " + req.url().host());
+        }
+        final okhttp3.Request tagged = req.newBuilder()
+                .tag(OriginHostTag.class, new OriginHostTag(req.url().host()))
+                .build();
+        return chain.proceed(tagged);
+    };
+
+    private static final Interceptor CROSS_ORIGIN_AUTH_STRIP_INTERCEPTOR = chain -> {
+        okhttp3.Request req = chain.request();
+        if (!req.url().isHttps()) {
+            throw new IOException("Blocked cleartext HTTP redirect to " + req.url().host());
+        }
+        final OriginHostTag origin = req.tag(OriginHostTag.class);
+        if (origin != null && !sameRegistrableSite(origin.host, req.url().host())) {
+            req = req.newBuilder()
+                    .removeHeader("Authorization")
+                    .removeHeader("Cookie")
+                    .removeHeader("Proxy-Authorization")
+                    .build();
+        }
+        return chain.proceed(req);
+    };
+
     private static DownloaderImpl instance;
     private final Map<String, String> mCookies;
     private final OkHttpClient client;
@@ -125,7 +417,12 @@ public final class DownloaderImpl extends Downloader {
     private volatile YoutubePlayerResponseCache youtubePlayerResponseCache;
 
     private DownloaderImpl(final OkHttpClient.Builder builder) {
+        enableModernTLS(builder);
         this.client = builder
+                .dns(PUBLIC_DNS)
+                .followSslRedirects(false)
+                .addInterceptor(ORIGIN_TAG_INTERCEPTOR)
+                .addNetworkInterceptor(CROSS_ORIGIN_AUTH_STRIP_INTERCEPTOR)
                 .addNetworkInterceptor(BOT_CHECK_INTERCEPTOR)
                 .addNetworkInterceptor(NETWORK_INFO_INTERCEPTOR)
                 .readTimeout(30, TimeUnit.SECONDS)
@@ -191,7 +488,6 @@ public final class DownloaderImpl extends Downloader {
      */
     private static void enableModernTLS(final OkHttpClient.Builder builder) {
         try {
-            // get the default TrustManager
             final TrustManagerFactory trustManagerFactory = TrustManagerFactory.getInstance(
                     TrustManagerFactory.getDefaultAlgorithm());
             trustManagerFactory.init((KeyStore) null);
@@ -201,26 +497,10 @@ public final class DownloaderImpl extends Downloader {
                         + Arrays.toString(trustManagers));
             }
             final X509TrustManager trustManager = (X509TrustManager) trustManagers[0];
-
-            // insert our own TLSSocketFactory
             final SSLSocketFactory sslSocketFactory = TLSSocketFactoryCompat.getInstance();
 
             builder.sslSocketFactory(sslSocketFactory, trustManager);
-
-            // This will try to enable all modern CipherSuites(+2 more)
-            // that are supported on the device.
-            // Necessary because some servers (e.g. Framatube.org)
-            // don't support the old cipher suites.
-            // https://github.com/square/okhttp/issues/4053#issuecomment-402579554
-            final List<CipherSuite> cipherSuites =
-                    new ArrayList<>(ConnectionSpec.MODERN_TLS.cipherSuites());
-            cipherSuites.add(CipherSuite.TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA);
-            cipherSuites.add(CipherSuite.TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA);
-            final ConnectionSpec legacyTLS = new ConnectionSpec.Builder(ConnectionSpec.MODERN_TLS)
-                    .cipherSuites(cipherSuites.toArray(new CipherSuite[0]))
-                    .build();
-
-            builder.connectionSpecs(Arrays.asList(legacyTLS, ConnectionSpec.CLEARTEXT));
+            builder.connectionSpecs(Collections.singletonList(STRONG_TLS_SPEC));
         } catch (final KeyManagementException | NoSuchAlgorithmException | KeyStoreException e) {
             if (DEBUG) {
                 e.printStackTrace();
@@ -437,7 +717,7 @@ public final class DownloaderImpl extends Downloader {
         if (url.contains("pipepipe.dev") || customTimeout != null || !request.followRedirects()) {
             final OkHttpClient.Builder builder = client.newBuilder()
                     .followRedirects(request.followRedirects())
-                    .followSslRedirects(request.followRedirects());
+                    .followSslRedirects(false);
             if (url.contains("pipepipe.dev")) {
                 builder.readTimeout(30, TimeUnit.SECONDS);
             } else if (customTimeout != null) {
@@ -607,7 +887,7 @@ public final class DownloaderImpl extends Downloader {
         if (customTimeout != null || !request.followRedirects()) {
             final OkHttpClient.Builder builder = client.newBuilder()
                     .followRedirects(request.followRedirects())
-                    .followSslRedirects(request.followRedirects());
+                    .followSslRedirects(false);
             if (customTimeout != null) {
                 builder.readTimeout(customTimeout, TimeUnit.SECONDS);
             }

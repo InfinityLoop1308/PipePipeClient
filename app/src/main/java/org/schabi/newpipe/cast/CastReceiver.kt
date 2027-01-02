@@ -27,13 +27,15 @@ import org.schabi.newpipe.player.helper.PlayerHolder
 import org.schabi.newpipe.player.playqueue.SinglePlayQueue
 import org.schabi.newpipe.util.ExtractorHelper
 import org.schabi.newpipe.util.NavigationHelper
+import java.net.Inet4Address
 import java.net.InetSocketAddress
+import java.net.NetworkInterface
 import java.security.SecureRandom
 import java.util.UUID
 
 /** Accepts remote control connections from other PipePipe instances on the local network. */
 class CastReceiver private constructor(private val context: Context) :
-    WebSocketServer(InetSocketAddress(0)) {
+    WebSocketServer(selectLanBindAddress()) {
 
     private val main = Handler(Looper.getMainLooper())
     private val prefs = PreferenceManager.getDefaultSharedPreferences(context)
@@ -42,6 +44,7 @@ class CastReceiver private constructor(private val context: Context) :
 
     private var pin = newPin()
     private var failures = 0
+    private var lockoutUntilMs = 0L
     private var lastPinToast = 0L
     private var registration: NsdManager.RegistrationListener? = null
     private var loading: Disposable? = null
@@ -123,6 +126,13 @@ class CastReceiver private constructor(private val context: Context) :
             )
         }
 
+        val nowMs = System.nanoTime() / 1_000_000L
+        if (failures >= MAX_FAILURES && nowMs >= lockoutUntilMs) {
+            failures = 0
+            lockoutUntilMs = 0L
+            pin = newPin()
+        }
+
         when {
             token.isNotEmpty() && token in tokens -> {
                 conn.setAttachment(true)
@@ -137,12 +147,17 @@ class CastReceiver private constructor(private val context: Context) :
                 val fresh = UUID.randomUUID().toString()
                 prefs.edit { putStringSet(KEY_TOKENS, tokens + fresh) }
                 failures = 0
+                lockoutUntilMs = 0L
                 pin = newPin()
                 conn.setAttachment(true)
                 reply(true, newToken = fresh)
             }
             else -> {
                 failures++
+                if (failures >= MAX_FAILURES) {
+                    lockoutUntilMs = nowMs + LOCKOUT_DURATION_MS
+                    pin = newPin()
+                }
                 reply(false, CastProtocol.REASON_BAD_PIN)
             }
         }
@@ -280,6 +295,30 @@ class CastReceiver private constructor(private val context: Context) :
         private const val TAG = "CastReceiver"
         private const val KEY_TOKENS = "cast_receiver_tokens"
         private const val MAX_FAILURES = 5
+        private const val LOCKOUT_DURATION_MS = 60_000L
+
+        private fun selectLanBindAddress(): InetSocketAddress {
+            val lanIpv4 = findLanIpv4Address()
+            return if (lanIpv4 != null) InetSocketAddress(lanIpv4, 0) else InetSocketAddress(0)
+        }
+
+        private fun findLanIpv4Address(): Inet4Address? {
+            val wlan = runCatching { NetworkInterface.getByName("wlan0") }.getOrNull()
+            if (wlan != null && wlan.isUp) {
+                wlan.inetAddresses.toList().filterIsInstance<Inet4Address>()
+                    .firstOrNull { !it.isLoopbackAddress && it.isSiteLocalAddress }
+                    ?.let { return it }
+            }
+            val ifaces = runCatching { NetworkInterface.getNetworkInterfaces()?.toList() }
+                .getOrNull().orEmpty()
+            for (ni in ifaces) {
+                if (!ni.isUp || ni.isLoopback || ni.name.startsWith("tun")) continue
+                ni.inetAddresses.toList().filterIsInstance<Inet4Address>()
+                    .firstOrNull { !it.isLoopbackAddress && it.isSiteLocalAddress }
+                    ?.let { return it }
+            }
+            return null
+        }
 
         private var instance: CastReceiver? = null
 

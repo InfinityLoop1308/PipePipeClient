@@ -37,6 +37,7 @@ public final class ZipHelper {
     private ZipHelper() { }
 
     private static final int BUFFER_SIZE = 2048;
+    private static final long MAX_EXTRACTED_ENTRY_BYTES = 256L * 1024 * 1024;
 
     /**
      * This function helps to create zip files.
@@ -91,13 +92,25 @@ public final class ZipHelper {
                     }
 
                     try (FileOutputStream outFile = new FileOutputStream(file)) {
-                        int count = 0;
+                        long totalWritten = 0L;
+                        int count;
                         while ((count = inZip.read(data)) != -1) {
+                            totalWritten += count;
+                            if (totalWritten > MAX_EXTRACTED_ENTRY_BYTES) {
+                                throw new IOException("Zip entry \"" + name
+                                        + "\" exceeds maximum extracted size of "
+                                        + MAX_EXTRACTED_ENTRY_BYTES + " bytes");
+                            }
                             outFile.write(data, 0, count);
                         }
+                    } catch (final IOException e) {
+                        //noinspection ResultOfMethodCallIgnored
+                        oldFile.delete();
+                        throw e;
                     }
 
                     inZip.closeEntry();
+                    break;
                 }
             }
             return found;

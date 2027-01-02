@@ -50,7 +50,7 @@
 
     <application
         android:name=".App"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:banner="@mipmap/tv_banner"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -59,8 +59,7 @@
         android:logo="@mipmap/ic_launcher"
         android:theme="@style/OpeningTheme"
         android:resizeableActivity="true"
-        android:enableOnBackInvokedCallback="false"
-        tools:ignore="AllowBackup">
+        android:enableOnBackInvokedCallback="false">
         <activity
                 android:name=".MainActivity"
                 android:label="@string/app_name"
@@ -80,9 +79,12 @@
         </receiver>
 
 
-        <receiver android:name=".sleep.TimerStopReceiver"/>
+        <receiver
+            android:name=".sleep.TimerStopReceiver"
+            android:exported="false" />
         <service
             android:name=".sleep.SleepTimerService"
+            android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
         <service
@@ -114,28 +116,35 @@
 
         <activity
             android:name=".player.PlayQueueActivity"
+            android:exported="false"
             android:label="@string/title_activity_play_queue"
             android:launchMode="singleTask" />
 
         <activity
             android:name=".settings.SettingsActivity"
+            android:exported="false"
             android:label="@string/settings" />
 
         <activity
             android:name=".about.AboutActivity"
+            android:exported="false"
             android:label="@string/title_activity_about_new" />
 
         <service
             android:name=".local.subscription.services.SubscriptionsImportService"
+            android:exported="false"
             android:foregroundServiceType="dataSync" />
         <service
             android:name=".local.subscription.services.SubscriptionsFetchService"
+            android:exported="false"
             android:foregroundServiceType="dataSync" />
         <service
             android:name=".local.subscription.services.SubscriptionsExportService"
+            android:exported="false"
             android:foregroundServiceType="dataSync" />
         <service
             android:name=".local.feed.service.FeedLoadService"
+            android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
@@ -156,18 +165,23 @@
 
         <activity
             android:name=".ExitActivity"
+            android:exported="false"
             android:label="@string/general_error"
             android:theme="@android:style/Theme.NoDisplay" />
-        <activity android:name=".error.ErrorActivity" />
+        <activity
+            android:name=".error.ErrorActivity"
+            android:exported="false" />
 
         <!-- giga get related -->
         <activity
             android:name=".download.DownloadActivity"
+            android:exported="false"
             android:label="@string/app_name"
             android:launchMode="singleTask" />
 
         <service
             android:name="us.shandian.giga.service.DownloadManagerService"
+            android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
@@ -177,7 +191,8 @@
         <activity
                 android:name=".util.FilePickerActivityHelper"
                 android:label="@string/app_name"
-                android:theme="@style/FilePickerThemeDark" android:exported="true">
+                android:theme="@style/FilePickerThemeDark"
+                android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.GET_CONTENT" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -186,10 +201,12 @@
 
         <activity
             android:name=".util.ImageViewerActivity"
+            android:exported="false"
             android:theme="@style/BlackTheme" />
 
         <activity
             android:name=".error.ReCaptchaActivity"
+            android:exported="false"
             android:label="@string/recaptcha" />
 
         <provider
@@ -450,40 +467,50 @@
             android:foregroundServiceType="dataSync" />
 
         <activity android:name=".views.YouTubeLoginWebViewActivity"
+                  android:exported="false"
                   android:configChanges="orientation|screenSize"
                   android:theme="@style/Theme.AppCompat.NoActionBar" />
         <activity android:name=".views.NicoNicoLoginWebViewActivity"
+            android:exported="false"
             android:configChanges="orientation|screenSize"
             android:theme="@style/Theme.AppCompat.NoActionBar" />
         <activity android:name=".views.BiliBiliLoginWebViewActivity"
+                  android:exported="false"
                   android:configChanges="orientation|screenSize"
                   android:theme="@style/Theme.AppCompat.NoActionBar" />
         <activity android:name=".views.PluginLoginWebViewActivity"
+                  android:exported="false"
                   android:configChanges="orientation|screenSize"
                   android:theme="@style/Theme.AppCompat.NoActionBar" />
 
         <activity
                 android:name=".settings.KeywordFilterListActivity"
+                android:exported="false"
                 android:label="@string/filter_by_keyword_title"
                 android:parentActivityName=".settings.SettingsActivity" />
         <activity
                 android:name=".settings.ChannelFilterListActivity"
+                android:exported="false"
                 android:label="@string/filter_by_channel_title"
                 android:parentActivityName=".settings.SettingsActivity" />
         <activity
                 android:name=".settings.CommentKeywordFilterListActivity"
+                android:exported="false"
                 android:label="@string/filter_by_keyword_title"
                 android:parentActivityName=".settings.SettingsActivity" />
         <activity
                 android:name=".settings.ChannelIdFilterListActivity"
+                android:exported="false"
                 android:label="@string/filter_by_channel_id_title"
                 android:parentActivityName=".settings.SettingsActivity" />
         <activity
                 android:name=".settings.CommentUserIdFilterListActivity"
+                android:exported="false"
                 android:label="@string/filter_by_channel_id_title"
                 android:parentActivityName=".settings.SettingsActivity" />
         <activity
                 android:name=".settings.CommentUsernameFilterListActivity"
+                android:exported="false"
                 android:label="@string/filter_by_username_title"
                 android:parentActivityName=".settings.SettingsActivity" />
 

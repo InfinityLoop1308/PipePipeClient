@@ -45,6 +45,7 @@ import com.google.common.collect.ForwardingMap;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Sets;
 import com.google.common.net.HttpHeaders;
+import org.schabi.newpipe.DownloaderImpl;
 import org.schabi.newpipe.extractor.ServiceList;
 import org.schabi.newpipe.extractor.StreamingService;
 import org.schabi.newpipe.extractor.exceptions.ExtractionException;
@@ -629,87 +630,13 @@ public final class YoutubeHttpDataSource extends BaseDataSource implements HttpD
     @NonNull
     private HttpURLConnection makeConnection(@NonNull final DataSpec dataSpecToUse)
             throws IOException {
-        URL url = new URL(dataSpecToUse.uri.toString());
-        @HttpMethod int httpMethod = dataSpecToUse.httpMethod;
-        @Nullable byte[] httpBody = dataSpecToUse.httpBody;
+        final URL url = new URL(dataSpecToUse.uri.toString());
+        @HttpMethod final int httpMethod = dataSpecToUse.httpMethod;
+        @Nullable final byte[] httpBody = dataSpecToUse.httpBody;
         final long position = dataSpecToUse.position;
         final long length = dataSpecToUse.length;
         final boolean allowGzip = dataSpecToUse.isFlagSet(DataSpec.FLAG_ALLOW_GZIP);
 
-        if (!allowCrossProtocolRedirects && !keepPostFor302Redirects) {
-            // HttpURLConnection disallows cross-protocol redirects, but otherwise performs
-            // redirection automatically. This is the behavior we want, so use it.
-            return makeConnection(url, httpMethod, httpBody, position, length, allowGzip, true,
-                    dataSpecToUse.httpRequestHeaders);
-        }
-
-        // We need to handle redirects ourselves to allow cross-protocol redirects or to keep the
-        // POST request method for 302.
-        int redirectCount = 0;
-        while (redirectCount++ <= MAX_REDIRECTS) {
-            final HttpURLConnection httpURLConnection = makeConnection(url, httpMethod, httpBody,
-                    position, length, allowGzip, false, dataSpecToUse.httpRequestHeaders);
-            final int httpURLConnectionResponseCode = httpURLConnection.getResponseCode();
-            final String location = httpURLConnection.getHeaderField("Location");
-            if ((httpMethod == DataSpec.HTTP_METHOD_GET || httpMethod == DataSpec.HTTP_METHOD_HEAD)
-                    && (httpURLConnectionResponseCode == HttpURLConnection.HTTP_MULT_CHOICE
-                    || httpURLConnectionResponseCode == HttpURLConnection.HTTP_MOVED_PERM
-                    || httpURLConnectionResponseCode == HttpURLConnection.HTTP_MOVED_TEMP
-                    || httpURLConnectionResponseCode == HttpURLConnection.HTTP_SEE_OTHER
-                    || httpURLConnectionResponseCode == HTTP_STATUS_TEMPORARY_REDIRECT
-                    || httpURLConnectionResponseCode == HTTP_STATUS_PERMANENT_REDIRECT)) {
-                httpURLConnection.disconnect();
-                url = handleRedirect(url, location, dataSpecToUse);
-            } else if (httpMethod == DataSpec.HTTP_METHOD_POST
-                    && (httpURLConnectionResponseCode == HttpURLConnection.HTTP_MULT_CHOICE
-                    || httpURLConnectionResponseCode == HttpURLConnection.HTTP_MOVED_PERM
-                    || httpURLConnectionResponseCode == HttpURLConnection.HTTP_MOVED_TEMP
-                    || httpURLConnectionResponseCode == HttpURLConnection.HTTP_SEE_OTHER)) {
-                httpURLConnection.disconnect();
-                final boolean shouldKeepPost = keepPostFor302Redirects
-                        && responseCode == HttpURLConnection.HTTP_MOVED_TEMP;
-                if (!shouldKeepPost) {
-                    // POST request follows the redirect and is transformed into a GET request.
-                    httpMethod = DataSpec.HTTP_METHOD_GET;
-                    httpBody = null;
-                }
-                url = handleRedirect(url, location, dataSpecToUse);
-            } else {
-                return httpURLConnection;
-            }
-        }
-
-        // If we get here we've been redirected more times than are permitted.
-        throw new HttpDataSourceException(
-                new NoRouteToHostException("Too many redirects: " + redirectCount),
-                dataSpecToUse,
-                PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
-                HttpDataSourceException.TYPE_OPEN);
-    }
-
-    /**
-     * Configures a connection and opens it.
-     *
-     * @param url               The url to connect to.
-     * @param httpMethod        The http method.
-     * @param httpBody          The body data, or {@code null} if not required.
-     * @param position          The byte offset of the requested data.
-     * @param length            The length of the requested data, or {@link C#LENGTH_UNSET}.
-     * @param allowGzip         Whether to allow the use of gzip.
-     * @param followRedirects   Whether to follow redirects.
-     * @param requestParameters parameters (HTTP headers) to include in request.
-     * @return the connection opened
-     */
-    @NonNull
-    private HttpURLConnection makeConnection(
-            @NonNull final URL url,
-            @HttpMethod final int httpMethod,
-            @Nullable final byte[] httpBody,
-            final long position,
-            final long length,
-            final boolean allowGzip,
-            final boolean followRedirects,
-            final Map<String, String> requestParameters) throws IOException {
         String requestUrl = url.toString();
 
         // Don't add the request number parameter if it has been already added (for instance in
@@ -727,137 +654,58 @@ public final class YoutubeHttpDataSource extends BaseDataSource implements HttpD
             }
         }
 
-        final HttpURLConnection httpURLConnection = openConnection(new URL(requestUrl));
-        httpURLConnection.setConnectTimeout(connectTimeoutMillis);
-        httpURLConnection.setReadTimeout(readTimeoutMillis);
-
-        final Map<String, String> requestHeaders = new HashMap<>();
+        final Map<String, String> requestHeaders = new LinkedHashMap<>();
         if (defaultRequestProperties != null) {
             requestHeaders.putAll(defaultRequestProperties.getSnapshot());
         }
         requestHeaders.putAll(requestProperties.getSnapshot());
-        requestHeaders.putAll(requestParameters);
-
-        for (final Map.Entry<String, String> property : requestHeaders.entrySet()) {
-            httpURLConnection.setRequestProperty(property.getKey(), property.getValue());
-        }
+        requestHeaders.putAll(dataSpecToUse.httpRequestHeaders);
 
         if (!rangeParameterEnabled) {
             final String rangeHeader = buildRangeRequestHeader(position, length);
             if (rangeHeader != null) {
-                httpURLConnection.setRequestProperty(HttpHeaders.RANGE, rangeHeader);
+                requestHeaders.put(HttpHeaders.RANGE, rangeHeader);
             }
         }
 
         if (isWebStreamingUrl(requestUrl)
                 || isTvHtml5SimplyEmbeddedPlayerStreamingUrl(requestUrl)) {
-            httpURLConnection.setRequestProperty(HttpHeaders.ORIGIN, YOUTUBE_BASE_URL);
-            httpURLConnection.setRequestProperty(HttpHeaders.REFERER, YOUTUBE_BASE_URL);
-            httpURLConnection.setRequestProperty(HttpHeaders.SEC_FETCH_DEST, "empty");
-            httpURLConnection.setRequestProperty(HttpHeaders.SEC_FETCH_MODE, "cors");
-            httpURLConnection.setRequestProperty(HttpHeaders.SEC_FETCH_SITE, "cross-site");
+            requestHeaders.put(HttpHeaders.ORIGIN, YOUTUBE_BASE_URL);
+            requestHeaders.put(HttpHeaders.REFERER, YOUTUBE_BASE_URL);
+            requestHeaders.put(HttpHeaders.SEC_FETCH_DEST, "empty");
+            requestHeaders.put(HttpHeaders.SEC_FETCH_MODE, "cors");
+            requestHeaders.put(HttpHeaders.SEC_FETCH_SITE, "cross-site");
         }
 
-        httpURLConnection.setRequestProperty(HttpHeaders.TE, "trailers");
+        requestHeaders.put(HttpHeaders.TE, "trailers");
 
         final boolean isAnAndroidStreamingUrl = isAndroidStreamingUrl(requestUrl);
         final boolean isAnIosStreamingUrl = isIosStreamingUrl(requestUrl);
         if (isAnAndroidStreamingUrl) {
             // Improvement which may be done: find the content country used to request YouTube
             // contents to add it in the user agent instead of using the default
-            httpURLConnection.setRequestProperty(HttpHeaders.USER_AGENT,
-                    getAndroidUserAgent(null));
+            requestHeaders.put(HttpHeaders.USER_AGENT, getAndroidUserAgent(null));
         } else if (isAnIosStreamingUrl) {
-            httpURLConnection.setRequestProperty(HttpHeaders.USER_AGENT,
-                    getIosUserAgent(null));
+            requestHeaders.put(HttpHeaders.USER_AGENT, getIosUserAgent(null));
         } else if (userAgent != null) {
-            httpURLConnection.setRequestProperty(HttpHeaders.USER_AGENT, userAgent);
+            requestHeaders.put(HttpHeaders.USER_AGENT, userAgent);
         }
 
-        httpURLConnection.setRequestProperty(HttpHeaders.ACCEPT_ENCODING,
-                allowGzip ? "gzip" : "identity");
-        httpURLConnection.setInstanceFollowRedirects(followRedirects);
-        httpURLConnection.setDoOutput(httpBody != null);
+        requestHeaders.put(HttpHeaders.ACCEPT_ENCODING, allowGzip ? "gzip" : "identity");
 
-        // Mobile clients uses POST requests to fetch contents
-        httpURLConnection.setRequestMethod(isAnAndroidStreamingUrl || isAnIosStreamingUrl
+        // Mobile clients use POST requests to fetch contents
+        final String effectiveMethod = isAnAndroidStreamingUrl || isAnIosStreamingUrl
                 ? "POST"
-                : DataSpec.getStringForHttpMethod(httpMethod));
+                : DataSpec.getStringForHttpMethod(httpMethod);
 
-        if (httpBody != null) {
-            httpURLConnection.setFixedLengthStreamingMode(httpBody.length);
-            httpURLConnection.connect();
-            final OutputStream os = httpURLConnection.getOutputStream();
-            os.write(httpBody);
-            os.close();
-        } else {
-            httpURLConnection.connect();
-        }
-        return httpURLConnection;
-    }
-
-    /**
-     * Creates an {@link HttpURLConnection} that is connected with the {@code url}.
-     *
-     * @param url the {@link URL} to create an {@link HttpURLConnection}
-     * @return an {@link HttpURLConnection} created with the {@code url}
-     */
-    private HttpURLConnection openConnection(@NonNull final URL url) throws IOException {
-        return (HttpURLConnection) url.openConnection();
-    }
-
-    /**
-     * Handles a redirect.
-     *
-     * @param originalUrl              The original URL.
-     * @param location                 The Location header in the response. May be {@code null}.
-     * @param dataSpecToHandleRedirect The {@link DataSpec}.
-     * @return The next URL.
-     * @throws HttpDataSourceException If redirection isn't possible.
-     */
-    @NonNull
-    private URL handleRedirect(final URL originalUrl,
-                               @Nullable final String location,
-                               final DataSpec dataSpecToHandleRedirect)
-            throws HttpDataSourceException {
-        if (location == null) {
-            throw new HttpDataSourceException("Null location redirect", dataSpecToHandleRedirect,
-                    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
-                    HttpDataSourceException.TYPE_OPEN);
-        }
-
-        // Form the new url.
-        final URL url;
-        try {
-            url = new URL(originalUrl, location);
-        } catch (final MalformedURLException e) {
-            throw new HttpDataSourceException(e, dataSpecToHandleRedirect,
-                    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
-                    HttpDataSourceException.TYPE_OPEN);
-        }
-
-        // Check that the protocol of the new url is supported.
-        final String protocol = url.getProtocol();
-        if (!"https".equals(protocol) && !"http".equals(protocol)) {
-            throw new HttpDataSourceException("Unsupported protocol redirect: " + protocol,
-                    dataSpecToHandleRedirect,
-                    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
-                    HttpDataSourceException.TYPE_OPEN);
-        }
-
-        if (!allowCrossProtocolRedirects && !protocol.equals(originalUrl.getProtocol())) {
-            throw new HttpDataSourceException(
-                    "Disallowed cross-protocol redirect ("
-                            + originalUrl.getProtocol()
-                            + " to "
-                            + protocol
-                            + ")",
-                    dataSpecToHandleRedirect,
-                    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
-                    HttpDataSourceException.TYPE_OPEN);
-        }
-
-        return url;
+        return DownloaderImpl.openHardenedConnection(
+                new URL(requestUrl),
+                effectiveMethod,
+                requestHeaders,
+                httpBody,
+                connectTimeoutMillis,
+                readTimeoutMillis,
+                keepPostFor302Redirects);
     }
 
     /**
