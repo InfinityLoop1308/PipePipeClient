@@ -53,7 +53,7 @@ object CastController {
     private const val LOCATE_TIMEOUT_MS = 5_000L
     private const val CONNECT_TIMEOUT_MS = 4_000
 
-    private val main = Handler(Looper.getMainLooper())
+    private val main by lazy { Handler(Looper.getMainLooper()) }
     private val devices = LinkedHashMap<String, CastDevice>()
     private val resolveQueue = ArrayDeque<NsdServiceInfo>()
     private var resolving = false
@@ -201,20 +201,44 @@ object CastController {
         ownId = CastReceiver.deviceId(context)
     }
 
+    internal fun buildWebSocketUri(host: String, port: Int): URI {
+        require(port in 1..65535) { "Invalid cast port: $port" }
+        val trimmed = host.trim()
+        require(trimmed.isNotEmpty()) { "Empty cast host" }
+        val withoutBrackets = if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+            trimmed.substring(1, trimmed.length - 1)
+        } else {
+            trimmed
+        }
+        val cleanHost = withoutBrackets.substringBefore('%').trim()
+        require(cleanHost.isNotEmpty()) { "Empty cast host" }
+        require(cleanHost.none { it.isWhitespace() || it == '/' || it == '?' || it == '#' || it == '@' }) {
+            "Invalid cast host: $host"
+        }
+        val uriHost = if (cleanHost.contains(':')) "[$cleanHost]" else cleanHost
+        return URI("ws", null, uriHost, port, null, null, null)
+    }
+
     /** Connects (reusing an open session) and optionally sends a play request once authenticated. */
     fun connect(device: CastDevice, pin: String? = null, thenPlay: String? = null) {
         main.removeCallbacks(idleClose)
         if (authed && current?.id == device.id && client?.isOpen == true) {
             thenPlay?.let { client?.send(it) }
+            listener?.onAuth(true, null)
             return
         }
         disconnect()
+        val uri = runCatching { buildWebSocketUri(device.host, device.port) }.getOrElse {
+            Log.w(TAG, "Invalid cast receiver URI for host=${device.host} port=${device.port}", it)
+            listener?.onDisconnected()
+            return
+        }
         current = device
         pendingPin = pin
         pendingPlay = thenPlay
         // The default connect timeout is infinite, which would leave a stale address hanging forever.
         val c = object : WebSocketClient(
-            URI("ws://${device.host}:${device.port}"), Draft_6455(), null, CONNECT_TIMEOUT_MS
+            uri, Draft_6455(), null, CONNECT_TIMEOUT_MS
         ) {
             override fun onOpen(h: ServerHandshake) {
                 val token = tokens().optString(device.id)

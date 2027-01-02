@@ -405,7 +405,8 @@ public final class VideoDetailFragment
     @Override
     public void onResume() {
         super.onResume();
-        activity.sendBroadcast(new Intent(ACTION_VIDEO_FRAGMENT_RESUMED));
+        activity.sendBroadcast(
+                new Intent(ACTION_VIDEO_FRAGMENT_RESUMED).setPackage(activity.getPackageName()));
 
         setupBrightness();
 
@@ -432,7 +433,9 @@ public final class VideoDetailFragment
         super.onStop();
 
         if (!activity.isChangingConfigurations()) {
-            activity.sendBroadcast(new Intent(ACTION_VIDEO_FRAGMENT_STOPPED));
+            activity.sendBroadcast(
+                    new Intent(ACTION_VIDEO_FRAGMENT_STOPPED)
+                            .setPackage(activity.getPackageName()));
         }
     }
 
@@ -1973,11 +1976,8 @@ public final class VideoDetailFragment
         intentFilter.addAction(ACTION_HIDE_MAIN_PLAYER);
         intentFilter.addAction(ACTION_PLAYER_STARTED);
         intentFilter.addAction(ACTION_ENTER_FULLSCREEN);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            activity.registerReceiver(broadcastReceiver, intentFilter, Context.RECEIVER_EXPORTED);
-        } else {
-            activity.registerReceiver(broadcastReceiver, intentFilter);
-        }
+        ContextCompat.registerReceiver(
+                activity, broadcastReceiver, intentFilter, ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
 

@@ -136,12 +136,14 @@ public final class NotificationUtil {
                         contextProvider.getString(R.string.notification_colorize_key), true));
 
         if(Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            final Intent closeIntent = new Intent(ACTION_CLOSE)
+                    .setPackage(contextProvider.getPackageName());
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 builder.setDeleteIntent(PendingIntent.getBroadcast(contextProvider, NOTIFICATION_ID,
-                        new Intent(ACTION_CLOSE), PendingIntent.FLAG_IMMUTABLE | FLAG_UPDATE_CURRENT));
+                        closeIntent, PendingIntent.FLAG_IMMUTABLE | FLAG_UPDATE_CURRENT));
             } else {
                 builder.setDeleteIntent(PendingIntent.getBroadcast(contextProvider, NOTIFICATION_ID,
-                        new Intent(ACTION_CLOSE), FLAG_UPDATE_CURRENT));
+                        closeIntent, FLAG_UPDATE_CURRENT));
             }
         } else {
             builder.setStyle(new androidx.media.app.NotificationCompat.MediaStyle()
@@ -396,7 +398,8 @@ public final class NotificationUtil {
         final Context appContext = player.getContext().getApplicationContext();
         return new NotificationCompat.Action(drawable, appContext.getString(title),
                 PendingIntent.getBroadcast(appContext, NOTIFICATION_ID,
-                        new Intent(intentAction), Build.VERSION.SDK_INT >= Build.VERSION_CODES.M?
+                        new Intent(intentAction).setPackage(appContext.getPackageName()),
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.M?
                                 PendingIntent.FLAG_IMMUTABLE | FLAG_UPDATE_CURRENT : FLAG_UPDATE_CURRENT));
     }
 

@@ -31,6 +31,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Flowable
 import io.reactivex.rxjava3.disposables.Disposable
@@ -57,6 +58,7 @@ class FeedLoadService : Service() {
 
     private var loadingDisposable: Disposable? = null
     private var notificationDisposable: Disposable? = null
+    private var receiverRegistered = false
 
     private lateinit var feedLoadManager: FeedLoadManager
 
@@ -101,15 +103,29 @@ class FeedLoadService : Service() {
     }
 
     private fun disposeAll() {
-        unregisterReceiver(broadcastReceiver)
+        if (receiverRegistered) {
+            receiverRegistered = false
+            try {
+                unregisterReceiver(broadcastReceiver)
+            } catch (e: IllegalArgumentException) {
+                Log.w(TAG, "Broadcast receiver already unregistered: ${e.message}")
+            }
+        }
         loadingDisposable?.dispose()
+        loadingDisposable = null
         notificationDisposable?.dispose()
+        notificationDisposable = null
     }
 
     private fun stopService() {
         disposeAll()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
+    }
+
+    override fun onDestroy() {
+        disposeAll()
+        super.onDestroy()
     }
 
     override fun onBind(intent: Intent): IBinder? {
@@ -137,7 +153,7 @@ class FeedLoadService : Service() {
         val cancelActionIntent = PendingIntent.getBroadcast(
             this,
             NOTIFICATION_ID,
-            Intent(ACTION_CANCEL),
+            Intent(ACTION_CANCEL).setPackage(packageName),
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
         )
 
@@ -204,10 +220,12 @@ class FeedLoadService : Service() {
                 }
             }
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(broadcastReceiver, IntentFilter(ACTION_CANCEL), Context.RECEIVER_EXPORTED)
-        } else {
-            registerReceiver(broadcastReceiver, IntentFilter(ACTION_CANCEL))
-        }
+        ContextCompat.registerReceiver(
+            this,
+            broadcastReceiver,
+            IntentFilter(ACTION_CANCEL),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+        receiverRegistered = true
     }
 }

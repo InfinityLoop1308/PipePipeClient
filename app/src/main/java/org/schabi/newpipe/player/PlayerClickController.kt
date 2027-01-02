@@ -138,7 +138,10 @@ class PlayerClickController(private val player: Player) :
         } else if (v.id == binding.switchMute.id) {
             onMuteUnmuteButtonClicked()
         } else if (v.id == binding.playerCloseButton.id) {
-            player.context.sendBroadcast(Intent(VideoDetailFragment.ACTION_HIDE_MAIN_PLAYER))
+            player.context.sendBroadcast(
+                Intent(VideoDetailFragment.ACTION_HIDE_MAIN_PLAYER)
+                    .setPackage(player.context.packageName)
+            )
             player.service.stopService()
         } else if (v.id == binding.skipButton.id) {
             player.sponsorBlockController.onSkipClicked()

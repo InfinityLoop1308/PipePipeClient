@@ -154,16 +154,21 @@ object CastDialogs {
     ) : Screen() {
         @Composable
         override fun Content() {
-            val activity = host.activity
             Card(
                 title = stringResource(R.string.cast_to_pipepipe),
                 buttons = { TextButton({ host.dismiss() }) { Text(stringResource(android.R.string.cancel)) } }
             ) {
                 Column {
-                    ChoiceRow(stringResource(R.string.cast_resume_device, paired.name)) {
+                    ChoiceRow(stringResource(R.string.cast_play_on_device, paired.name)) {
+                        host.dismiss()
+                        connectAndPlay(host, paired, play, null)
+                    }
+                    ChoiceRow(stringResource(R.string.cast_remote_control)) {
                         host.show(RemotePanel(host, paired, connect = CastController.connectedDevice?.id != paired.id))
                     }
-                    ChoiceRow(stringResource(R.string.cast_to_pipepipe)) { host.show(PickerScreen(host, play)) }
+                    ChoiceRow(stringResource(R.string.cast_choose_other_device)) {
+                        host.show(PickerScreen(host, play))
+                    }
                 }
             }
         }

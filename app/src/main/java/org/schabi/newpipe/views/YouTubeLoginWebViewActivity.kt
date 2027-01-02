@@ -6,7 +6,6 @@ import android.os.Handler
 import android.os.Looper
 import android.webkit.CookieManager
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import org.schabi.newpipe.SharedWebViewRuntime
 import org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper
 import org.schabi.newpipe.youtube.checkYoutubeInitialAttestationChallenge
@@ -30,7 +29,7 @@ class YouTubeLoginWebViewActivity : BaseLoginWebViewActivity() {
         finishWithResult(Intent().putExtra("cookies", cookies))
     }
 
-    override fun createWebViewClient() = object : WebViewClient() {
+    override fun createWebViewClient() = object : StandardWebViewClient() {
         override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
             checking = false
             pageGeneration++

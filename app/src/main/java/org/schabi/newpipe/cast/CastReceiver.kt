@@ -28,14 +28,18 @@ import org.schabi.newpipe.player.playqueue.SinglePlayQueue
 import org.schabi.newpipe.util.ExtractorHelper
 import org.schabi.newpipe.util.NavigationHelper
 import java.net.Inet4Address
+import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.NetworkInterface
 import java.security.SecureRandom
+import java.util.Locale
 import java.util.UUID
 
 /** Accepts remote control connections from other PipePipe instances on the local network. */
-class CastReceiver private constructor(private val context: Context) :
-    WebSocketServer(selectLanBindAddress()) {
+class CastReceiver private constructor(
+    private val context: Context,
+    bindAddress: InetSocketAddress,
+) : WebSocketServer(bindAddress) {
 
     private val main = Handler(Looper.getMainLooper())
     private val prefs = PreferenceManager.getDefaultSharedPreferences(context)
@@ -297,27 +301,44 @@ class CastReceiver private constructor(private val context: Context) :
         private const val MAX_FAILURES = 5
         private const val LOCKOUT_DURATION_MS = 60_000L
 
-        private fun selectLanBindAddress(): InetSocketAddress {
-            val lanIpv4 = findLanIpv4Address()
-            return if (lanIpv4 != null) InetSocketAddress(lanIpv4, 0) else InetSocketAddress(0)
+        private val EXCLUDED_IFACE_PREFIXES = listOf(
+            "tun", "tap", "wg", "rmnet", "ccmni", "ppp", "dummy", "lo"
+        )
+
+        internal fun isAllowedLanInterfaceName(name: String): Boolean {
+            val lower = name.lowercase(Locale.ROOT)
+            return EXCLUDED_IFACE_PREFIXES.none { lower.startsWith(it) }
         }
 
-        private fun findLanIpv4Address(): Inet4Address? {
-            val wlan = runCatching { NetworkInterface.getByName("wlan0") }.getOrNull()
-            if (wlan != null && wlan.isUp) {
-                wlan.inetAddresses.toList().filterIsInstance<Inet4Address>()
-                    .firstOrNull { !it.isLoopbackAddress && it.isSiteLocalAddress }
-                    ?.let { return it }
+        internal fun selectLanBindAddress(
+            candidates: List<Pair<String, InetAddress>>,
+        ): InetSocketAddress? {
+            val preferred = candidates.firstOrNull { (iface, addr) ->
+                iface == "wlan0" && addr is Inet4Address &&
+                    !addr.isLoopbackAddress && addr.isSiteLocalAddress
+            }?.second
+            if (preferred != null) {
+                return InetSocketAddress(preferred, 0)
             }
+            val fallback = candidates.firstOrNull { (iface, addr) ->
+                isAllowedLanInterfaceName(iface) && addr is Inet4Address &&
+                    !addr.isLoopbackAddress && addr.isSiteLocalAddress
+            }?.second
+            return fallback?.let { InetSocketAddress(it, 0) }
+        }
+
+        private fun selectLanBindAddress(): InetSocketAddress? {
             val ifaces = runCatching { NetworkInterface.getNetworkInterfaces()?.toList() }
                 .getOrNull().orEmpty()
+            val candidates = ArrayList<Pair<String, InetAddress>>()
             for (ni in ifaces) {
-                if (!ni.isUp || ni.isLoopback || ni.name.startsWith("tun")) continue
-                ni.inetAddresses.toList().filterIsInstance<Inet4Address>()
-                    .firstOrNull { !it.isLoopbackAddress && it.isSiteLocalAddress }
-                    ?.let { return it }
+                val up = runCatching { ni.isUp && !ni.isLoopback }.getOrDefault(false)
+                if (!up) continue
+                for (addr in ni.inetAddresses.toList()) {
+                    candidates.add(ni.name to addr)
+                }
             }
-            return null
+            return selectLanBindAddress(candidates)
         }
 
         private var instance: CastReceiver? = null
@@ -367,7 +388,12 @@ class CastReceiver private constructor(private val context: Context) :
         fun setEnabled(context: Context, enabled: Boolean) {
             val app = context.applicationContext
             if (enabled && instance == null) {
-                instance = CastReceiver(app).also { it.start() }
+                val bindAddress = selectLanBindAddress()
+                if (bindAddress == null) {
+                    Log.w(TAG, "No local LAN IPv4 address available; refusing wildcard bind")
+                    return
+                }
+                instance = CastReceiver(app, bindAddress).also { it.start() }
             } else if (!enabled) {
                 instance?.shutdown()
                 instance = null

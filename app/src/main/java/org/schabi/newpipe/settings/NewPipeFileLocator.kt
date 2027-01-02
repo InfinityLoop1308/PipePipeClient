@@ -11,6 +11,14 @@ class NewPipeFileLocator(private val homeDir: File) {
 
     val db by lazy { File(homeDir, "/databases/newpipe.db") }
 
+    val dbTmp by lazy { File(homeDir, "/databases/newpipe.db.tmp") }
+
+    val dbTmpJournal by lazy { File(homeDir, "/databases/newpipe.db.tmp-journal") }
+
+    val dbTmpShm by lazy { File(homeDir, "/databases/newpipe.db.tmp-shm") }
+
+    val dbTmpWal by lazy { File(homeDir, "/databases/newpipe.db.tmp-wal") }
+
     val dbJournal by lazy { File(homeDir, "/databases/newpipe.db-journal") }
 
     val dbShm by lazy { File(homeDir, "/databases/newpipe.db-shm") }

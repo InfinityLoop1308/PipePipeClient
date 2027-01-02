@@ -48,10 +48,18 @@ import static org.schabi.newpipe.util.Localization.assureCorrectAppLanguage;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Completable;
+import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.disposables.CompositeDisposable;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 
 public class BackupSettingsFragment extends BasePreferenceFragment {
+    private enum ImportResult {
+        INVALID_ZIP,
+        MISSING_DB,
+        SUCCESS_WITH_SETTINGS,
+        SUCCESS_NO_SETTINGS
+    }
+
     private static final String ZIP_MIME_TYPE = "application/zip";
 
     private final SimpleDateFormat exportDateFormat
@@ -375,47 +383,63 @@ public class BackupSettingsFragment extends BasePreferenceFragment {
     }
 
     private void importDatabase(final StoredFileHelper file, final Uri importDataUri) {
-        // check if file is supported
-        if (!ZipHelper.isValidZipFile(file)) {
-            Toast.makeText(getContext(), R.string.no_valid_zip_file, Toast.LENGTH_SHORT)
-                    .show();
-            return;
-        }
-
-        try {
+        disposables.add(Single.fromCallable(() -> {
+            if (!ZipHelper.isValidZipFile(file)) {
+                return ImportResult.INVALID_ZIP;
+            }
             if (!manager.ensureDbDirectoryExists()) {
                 throw new IOException("Could not create databases dir");
             }
-
             if (!manager.extractDb(file)) {
-                Toast.makeText(getContext(), R.string.could_not_import_all_files, Toast.LENGTH_LONG)
-                        .show();
-                return;
+                return ImportResult.MISSING_DB;
             }
+            return manager.extractSettings(file)
+                    ? ImportResult.SUCCESS_WITH_SETTINGS
+                    : ImportResult.SUCCESS_NO_SETTINGS;
+        }).subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(result -> {
+                    final Context context = getContext();
+                    if (context == null || !isAdded()) {
+                        return;
+                    }
+                    switch (result) {
+                        case INVALID_ZIP:
+                            Toast.makeText(context, R.string.no_valid_zip_file, Toast.LENGTH_SHORT)
+                                    .show();
+                            return;
+                        case MISSING_DB:
+                            Toast.makeText(context, R.string.could_not_import_all_files,
+                                    Toast.LENGTH_LONG).show();
+                            return;
+                        case SUCCESS_WITH_SETTINGS:
+                            final AlertDialog.Builder alert = new AlertDialog.Builder(context);
+                            alert.setTitle(R.string.import_settings);
 
-            // if settings file exist, ask if it should be imported.
-            if (manager.extractSettings(file)) {
-                final AlertDialog.Builder alert = new AlertDialog.Builder(requireContext());
-                alert.setTitle(R.string.import_settings);
-
-                alert.setNegativeButton(R.string.cancel, (dialog, which) -> {
-                    dialog.dismiss();
-                    finishImport(importDataUri);
-                });
-                alert.setPositiveButton(R.string.ok, (dialog, which) -> {
-                    dialog.dismiss();
-                    SharedPreferences sharedPreferences = PreferenceManager
-                            .getDefaultSharedPreferences(requireContext());
-                    manager.loadSharedPreferences(sharedPreferences);
-                    finishImport(importDataUri);
-                });
-                alert.show();
-            } else {
-                finishImport(importDataUri);
-            }
-        } catch (final Exception e) {
-            ErrorUtil.showUiErrorSnackbar(this, "Importing database", e);
-        }
+                            alert.setNegativeButton(R.string.cancel, (dialog, which) -> {
+                                dialog.dismiss();
+                                finishImport(importDataUri);
+                            });
+                            alert.setPositiveButton(R.string.ok, (dialog, which) -> {
+                                dialog.dismiss();
+                                final SharedPreferences sharedPreferences = PreferenceManager
+                                        .getDefaultSharedPreferences(context.getApplicationContext());
+                                disposables.add(Completable.fromAction(() ->
+                                        manager.loadSharedPreferences(sharedPreferences))
+                                        .subscribeOn(Schedulers.io())
+                                        .observeOn(AndroidSchedulers.mainThread())
+                                        .subscribe(
+                                                () -> finishImport(importDataUri),
+                                                e -> ErrorUtil.showUiErrorSnackbar(
+                                                        this, "Importing settings", e)));
+                            });
+                            alert.show();
+                            return;
+                        case SUCCESS_NO_SETTINGS:
+                            finishImport(importDataUri);
+                            return;
+                    }
+                }, e -> ErrorUtil.showUiErrorSnackbar(this, "Importing database", e)));
     }
 
     /**

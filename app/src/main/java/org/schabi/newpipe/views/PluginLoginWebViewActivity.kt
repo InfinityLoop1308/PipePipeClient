@@ -1,12 +1,16 @@
 package org.schabi.newpipe.views
 
 import android.annotation.SuppressLint
+import android.os.Build
 import android.os.Bundle
+import android.view.ViewGroup
 import android.webkit.CookieManager
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
 import androidx.webkit.ProfileStore
@@ -101,6 +105,18 @@ class PluginLoginWebViewActivity : AppCompatActivity() {
             @Deprecated("Deprecated in Java")
             override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
                 return !isUrlAllowedForPluginDomain(url, allowedDomain)
+            }
+
+            @RequiresApi(Build.VERSION_CODES.O)
+            override fun onRenderProcessGone(
+                view: WebView,
+                detail: RenderProcessGoneDetail,
+            ): Boolean {
+                (view.parent as? ViewGroup)?.removeView(view)
+                view.destroy()
+                webView = null
+                finish()
+                return true
             }
         }
         if (!usesIsolatedProfile) {

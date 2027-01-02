@@ -1,14 +1,18 @@
 package org.schabi.newpipe.views;
 
 import android.content.Intent;
-import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.ViewGroup;
 import android.webkit.CookieManager;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
+import org.schabi.newpipe.DownloaderImpl;
 import org.schabi.newpipe.R;
 
 public abstract class BaseLoginWebViewActivity extends AppCompatActivity {
@@ -38,12 +42,8 @@ public abstract class BaseLoginWebViewActivity extends AppCompatActivity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
     }
 
-    protected static boolean isAllowedLoginUrl(String url) {
-        if (url == null) {
-            return false;
-        }
-        Uri uri = Uri.parse(url);
-        return "https".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null;
+    public static boolean isAllowedLoginUrl(String url) {
+        return DownloaderImpl.isPublicHttpsUrlSyntax(url);
     }
 
     protected abstract String getLoginUrl();
@@ -65,11 +65,14 @@ public abstract class BaseLoginWebViewActivity extends AppCompatActivity {
         setResult(RESULT_OK, intent);
         runOnUiThread(() -> {
             if (!isFinishing()) {
-                webView.stopLoading();
-                webView.loadUrl("about:blank");
-                webView.onPause();
-                webView.removeAllViews();
-                webView.destroy();
+                if (webView != null) {
+                    webView.stopLoading();
+                    webView.loadUrl("about:blank");
+                    webView.onPause();
+                    webView.removeAllViews();
+                    webView.destroy();
+                    webView = null;
+                }
                 finish();
             }
         });
@@ -100,6 +103,20 @@ public abstract class BaseLoginWebViewActivity extends AppCompatActivity {
                 return true;
             }
             return false;
+        }
+
+        @RequiresApi(Build.VERSION_CODES.O)
+        @Override
+        public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+            if (view != null) {
+                if (view.getParent() instanceof ViewGroup) {
+                    ((ViewGroup) view.getParent()).removeView(view);
+                }
+                view.destroy();
+            }
+            webView = null;
+            finish();
+            return true;
         }
     }
 }

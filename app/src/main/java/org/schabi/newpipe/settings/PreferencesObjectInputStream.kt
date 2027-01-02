@@ -18,6 +18,13 @@ class PreferencesObjectInputStream(stream: InputStream) : ObjectInputStream(stre
         throw ClassNotFoundException("Class not allowed: ${desc.name}")
     }
 
+    @Throws(ClassNotFoundException::class, IOException::class)
+    override fun resolveProxyClass(interfaces: Array<String>): Class<*> {
+        throw ClassNotFoundException(
+            "Proxy classes not allowed: ${interfaces.joinToString(",")}"
+        )
+    }
+
     companion object {
         private val CLASS_WHITELIST = setOf(
             "java.lang.Boolean",

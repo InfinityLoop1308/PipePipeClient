@@ -41,6 +41,7 @@ import androidx.media.MediaBrowserServiceCompat;
 import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector;
 import org.schabi.newpipe.App;
 import org.schabi.newpipe.databinding.PlayerBinding;
+import org.schabi.newpipe.player.mediabrowser.MediaBrowserCallerValidator;
 import org.schabi.newpipe.player.mediabrowser.MediaBrowserImpl;
 import org.schabi.newpipe.player.mediabrowser.MediaBrowserPlaybackPreparer;
 import org.schabi.newpipe.player.mediasession.PlayerServiceInterface;
@@ -336,7 +337,11 @@ public final class PlayerServiceForAuto extends MediaBrowserServiceCompat implem
     public BrowserRoot onGetRoot(@NonNull final String clientPackageName,
                                  final int clientUid,
                                  @Nullable final Bundle rootHints) {
-        // TODO check if the accessing package has permission to view data
+        if (!MediaBrowserCallerValidator.isAllowedCaller(this, clientPackageName, clientUid)) {
+            Log.w(TAG, "Rejected untrusted MediaBrowser caller: " + clientPackageName
+                    + " (uid=" + clientUid + ")");
+            return null;
+        }
         return mediaBrowserImpl.onGetRoot(clientPackageName, clientUid, rootHints);
     }
 

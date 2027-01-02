@@ -260,6 +260,136 @@ public final class DownloaderImpl extends Downloader {
         }
     }
 
+    /**
+     * Synchronous (no-DNS) check suitable for WebView URL filtering on the main thread.
+     * Enforces HTTPS and rejects localhost/internal hostnames as well as private, loopback,
+     * link-local, ULA, CGNAT, multicast, and bogon IP literals.
+     */
+    public static boolean isPublicHttpsUrlSyntax(@Nullable final String url) {
+        if (url == null || url.isEmpty()) {
+            return false;
+        }
+        final HttpUrl parsed = HttpUrl.parse(url);
+        if (parsed == null || !parsed.isHttps()) {
+            return false;
+        }
+        String host = parsed.host().toLowerCase(Locale.ROOT);
+        while (host.endsWith(".")) {
+            host = host.substring(0, host.length() - 1);
+        }
+        if (host.isEmpty()
+                || "localhost".equals(host)
+                || host.endsWith(".localhost")
+                || host.endsWith(".local")
+                || host.endsWith(".internal")
+                || host.endsWith(".home.arpa")) {
+            return false;
+        }
+        final byte[] ipv4Bytes = parseWhatwgIpv4(host);
+        if (ipv4Bytes != null) {
+            try {
+                return !isPrivateOrBogonAddress(InetAddress.getByAddress(ipv4Bytes));
+            } catch (final UnknownHostException e) {
+                return false;
+            }
+        }
+        if (host.indexOf(':') >= 0) {
+            final String bareIpv6 = host.startsWith("[") && host.endsWith("]")
+                    ? host.substring(1, host.length() - 1) : host;
+            final int zoneIdx = bareIpv6.indexOf('%');
+            final String cleanIpv6 = zoneIdx >= 0 ? bareIpv6.substring(0, zoneIdx) : bareIpv6;
+            if (cleanIpv6.isEmpty()) {
+                return false;
+            }
+            try {
+                return !isPrivateOrBogonAddress(InetAddress.getByName(cleanIpv6));
+            } catch (final UnknownHostException e) {
+                return false;
+            }
+        }
+        final int lastDot = host.lastIndexOf('.');
+        if (lastDot <= 0 || lastDot == host.length() - 1) {
+            return false;
+        }
+        // RFC 1123 / WHATWG URL Standard: public TLDs cannot start with a digit
+        // (blocks malformed/overflowed numeric or hex/octal IPv4 shorthand forms).
+        final char tldFirst = host.charAt(lastDot + 1);
+        return tldFirst < '0' || tldFirst > '9';
+    }
+
+    /**
+     * Parses canonical or shorthand WHATWG / POSIX inet_aton IPv4 forms (1 to 4 parts in
+     * decimal, octal, or 0x-hex) without performing any DNS lookup.
+     */
+    @Nullable
+    private static byte[] parseWhatwgIpv4(@NonNull final String host) {
+        final String[] parts = host.split("\\.", -1);
+        if (parts.length == 0 || parts.length > 4) {
+            return null;
+        }
+        final long[] values = new long[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            final long parsed = parseIpv4Part(parts[i]);
+            if (parsed < 0) {
+                return null;
+            }
+            values[i] = parsed;
+        }
+        for (int i = 0; i < parts.length - 1; i++) {
+            if (values[i] > 255L) {
+                return null;
+            }
+        }
+        final int shiftBits = 8 * (4 - parts.length);
+        final long maxLast = (1L << (shiftBits + 8)) - 1L;
+        if (values[parts.length - 1] > maxLast) {
+            return null;
+        }
+        long ipv4 = values[parts.length - 1];
+        for (int i = 0; i < parts.length - 1; i++) {
+            ipv4 |= values[i] << (8 * (3 - i));
+        }
+        return new byte[]{
+                (byte) ((ipv4 >>> 24) & 0xFF),
+                (byte) ((ipv4 >>> 16) & 0xFF),
+                (byte) ((ipv4 >>> 8) & 0xFF),
+                (byte) (ipv4 & 0xFF)
+        };
+    }
+
+    private static long parseIpv4Part(@NonNull final String part) {
+        if (part.isEmpty() || part.length() > 16) {
+            return -1L;
+        }
+        final int radix;
+        final String digits;
+        if (part.startsWith("0x") || part.startsWith("0X")) {
+            radix = 16;
+            digits = part.substring(2);
+            if (digits.isEmpty()) {
+                return -1L;
+            }
+        } else if (part.length() > 1 && part.startsWith("0")) {
+            radix = 8;
+            digits = part.substring(1);
+        } else {
+            radix = 10;
+            digits = part;
+        }
+        long value = 0L;
+        for (int i = 0; i < digits.length(); i++) {
+            final int digit = Character.digit(digits.charAt(i), radix);
+            if (digit < 0) {
+                return -1L;
+            }
+            value = value * radix + digit;
+            if (value > 0xFFFFFFFFL) {
+                return -1L;
+            }
+        }
+        return value;
+    }
+
     @Nullable
     private static SSLSocketFactory getHardenedSslSocketFactory() {
         try {

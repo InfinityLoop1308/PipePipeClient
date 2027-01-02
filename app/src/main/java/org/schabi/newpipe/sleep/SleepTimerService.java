@@ -48,7 +48,7 @@ public class SleepTimerService extends Service {
                 }
 
                 public void onFinish() {
-                    Intent intent = new Intent(ACTION_CLOSE);
+                    Intent intent = new Intent(ACTION_CLOSE).setPackage(getPackageName());
                     sendBroadcast(intent);
                     stopSelf();
                 }

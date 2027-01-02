@@ -193,7 +193,8 @@ public final class TextLinkifier {
                     new ClickableSpan() {
                         @Override
                         public void onClick(@NonNull final View view) {
-                            Intent intent = new Intent(ACTION_SEEK_TO);
+                            Intent intent = new Intent(ACTION_SEEK_TO)
+                                    .setPackage(context.getPackageName());
                             intent.putExtra("Timestamp", timestampMatchDTO.seconds());
                             context.sendBroadcast(intent);
                         }

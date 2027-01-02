@@ -7,12 +7,16 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.ViewGroup;
 import android.webkit.CookieManager;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.NavUtils;
@@ -57,6 +61,10 @@ public class ReCaptchaActivity extends AppCompatActivity {
     public static final String TAG = ReCaptchaActivity.class.toString();
     public static final String YT_URL = "https://www.youtube.com";
 
+    public static boolean isAllowedChallengeUrl(@Nullable final String candidate) {
+        return DownloaderImpl.isPublicHttpsUrlSyntax(candidate);
+    }
+
     public static String sanitizeRecaptchaUrl(@Nullable final String url) {
         if (url == null || url.trim().isEmpty()) {
             return YT_URL; // YouTube is the most likely service to have thrown a recaptcha
@@ -66,11 +74,7 @@ public class ReCaptchaActivity extends AppCompatActivity {
                 .replace("&pbj=1", "")
                 .replace("pbj=1&", "")
                 .replace("?pbj=1", "");
-        final android.net.Uri parsed = android.net.Uri.parse(candidate);
-        if (parsed == null
-                || !"https".equalsIgnoreCase(parsed.getScheme())
-                || parsed.getHost() == null
-                || parsed.getHost().isEmpty()) {
+        if (!isAllowedChallengeUrl(candidate)) {
             return YT_URL;
         }
         return candidate;
@@ -120,12 +124,18 @@ public class ReCaptchaActivity extends AppCompatActivity {
         webSettings.setUserAgentString(DownloaderImpl.USER_AGENT);
 
         recaptchaBinding.reCaptchaWebView.setWebViewClient(new WebViewClientCompat() {
-            private boolean isAllowedChallengeUrl(final String candidate) {
-                if (candidate == null || candidate.isEmpty()) {
-                    return false;
+            @Override
+            public boolean shouldOverrideUrlLoading(@NonNull final WebView view,
+                                                    @NonNull final WebResourceRequest request) {
+                final String target = request.getUrl() != null ? request.getUrl().toString() : null;
+                if (MainActivity.DEBUG) {
+                    Log.d(TAG, "shouldOverrideUrlLoading: url=" + target);
                 }
-                final android.net.Uri uri = android.net.Uri.parse(candidate);
-                return "https".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null;
+                if (!isAllowedChallengeUrl(target)) {
+                    return true;
+                }
+                handleCookiesFromUrl(target);
+                return false;
             }
 
             @Override
@@ -144,6 +154,20 @@ public class ReCaptchaActivity extends AppCompatActivity {
             public void onPageFinished(final WebView view, final String url) {
                 super.onPageFinished(view, url);
                 handleCookiesFromUrl(url);
+            }
+
+            @RequiresApi(Build.VERSION_CODES.O)
+            @Override
+            public boolean onRenderProcessGone(final WebView view,
+                                               final RenderProcessGoneDetail detail) {
+                if (view != null) {
+                    if (view.getParent() instanceof ViewGroup) {
+                        ((ViewGroup) view.getParent()).removeView(view);
+                    }
+                    view.destroy();
+                }
+                finish();
+                return true;
             }
         });
 

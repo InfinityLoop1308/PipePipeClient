@@ -5,9 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioManager
-import android.os.Build
 import android.util.Log
 import android.view.WindowManager
+import androidx.core.content.ContextCompat
 import org.schabi.newpipe.fragments.detail.VideoDetailFragment
 import org.schabi.newpipe.util.DeviceUtils
 import org.schabi.newpipe.util.Localization.assureCorrectAppLanguage
@@ -15,10 +15,8 @@ import org.schabi.newpipe.util.Localization.assureCorrectAppLanguage
 /**
  * Owns the broadcast receiver of a [Player] and the last known orientation.
  *
- * The [IntentFilter], the registered [BroadcastReceiver] and the handling of the player actions
- * sent by the notification and the video detail fragment all live here. [Player] only keeps a few
- * package-private primitives this controller cannot own (the seek, the screen size, the
- * fullscreen state), so the playback intents are handled exactly as before.
+ * Internal playback actions are registered with [ContextCompat.RECEIVER_NOT_EXPORTED] so external
+ * apps cannot inject commands, while protected OS broadcasts remain registered separately.
  */
 class PlayerBroadcastReceiver(private val player: Player) {
 
@@ -26,52 +24,63 @@ class PlayerBroadcastReceiver(private val player: Player) {
 
     private var wasLandscape: Boolean = player.service.isLandscape
 
-    private val broadcastReceiver = object : BroadcastReceiver() {
+    private val internalBroadcastReceiver = object : BroadcastReceiver() {
         override fun onReceive(ctx: Context?, intent: Intent?) {
-            onBroadcastReceived(intent)
+            onInternalBroadcastReceived(intent)
         }
     }
 
-    private val intentFilter = IntentFilter()
+    private val systemBroadcastReceiver = object : BroadcastReceiver() {
+        override fun onReceive(ctx: Context?, intent: Intent?) {
+            onSystemBroadcastReceived(intent)
+        }
+    }
+
+    private val internalIntentFilter = IntentFilter()
+    private val systemIntentFilter = IntentFilter()
+    private var filtersInitialized = false
 
     fun setup() {
         if (Player.DEBUG) {
             Log.d(Player.TAG, "setupBroadcastReceiver() called")
         }
+        if (filtersInitialized) {
+            return
+        }
+        filtersInitialized = true
 
-        intentFilter.addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
+        // Internal app-only actions (not exported)
+        internalIntentFilter.addAction(PlayerService.ACTION_CLOSE)
+        internalIntentFilter.addAction(PlayerService.ACTION_PLAY_PAUSE)
+        internalIntentFilter.addAction(PlayerService.ACTION_PLAY_PREVIOUS)
+        internalIntentFilter.addAction(PlayerService.ACTION_PLAY_NEXT)
+        internalIntentFilter.addAction(PlayerService.ACTION_FAST_REWIND)
+        internalIntentFilter.addAction(PlayerService.ACTION_FAST_FORWARD)
+        internalIntentFilter.addAction(PlayerService.ACTION_REPEAT)
+        internalIntentFilter.addAction(PlayerService.ACTION_SHUFFLE)
+        internalIntentFilter.addAction(PlayerService.ACTION_RECREATE_NOTIFICATION)
 
-        intentFilter.addAction(PlayerService.ACTION_CLOSE)
-        intentFilter.addAction(PlayerService.ACTION_PLAY_PAUSE)
-        intentFilter.addAction(PlayerService.ACTION_PLAY_PREVIOUS)
-        intentFilter.addAction(PlayerService.ACTION_PLAY_NEXT)
-        intentFilter.addAction(PlayerService.ACTION_FAST_REWIND)
-        intentFilter.addAction(PlayerService.ACTION_FAST_FORWARD)
-        intentFilter.addAction(PlayerService.ACTION_REPEAT)
-        intentFilter.addAction(PlayerService.ACTION_SHUFFLE)
-        intentFilter.addAction(PlayerService.ACTION_RECREATE_NOTIFICATION)
+        internalIntentFilter.addAction(VideoDetailFragment.ACTION_SEEK_TO)
+        internalIntentFilter.addAction(VideoDetailFragment.ACTION_VIDEO_FRAGMENT_RESUMED)
+        internalIntentFilter.addAction(VideoDetailFragment.ACTION_VIDEO_FRAGMENT_STOPPED)
+        internalIntentFilter.addAction(VideoDetailFragment.ACTION_VIDEO_ERROR)
 
-        intentFilter.addAction(VideoDetailFragment.ACTION_SEEK_TO)
-        intentFilter.addAction(VideoDetailFragment.ACTION_VIDEO_FRAGMENT_RESUMED)
-        intentFilter.addAction(VideoDetailFragment.ACTION_VIDEO_FRAGMENT_STOPPED)
-
-        intentFilter.addAction(Intent.ACTION_CONFIGURATION_CHANGED)
-        intentFilter.addAction(Intent.ACTION_SCREEN_ON)
-        intentFilter.addAction(Intent.ACTION_SCREEN_OFF)
-        intentFilter.addAction(Intent.ACTION_HEADSET_PLUG)
-
-        intentFilter.addAction(VideoDetailFragment.ACTION_VIDEO_ERROR)
+        // OS system broadcasts
+        systemIntentFilter.addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
+        systemIntentFilter.addAction(Intent.ACTION_CONFIGURATION_CHANGED)
+        systemIntentFilter.addAction(Intent.ACTION_SCREEN_ON)
+        systemIntentFilter.addAction(Intent.ACTION_SCREEN_OFF)
+        systemIntentFilter.addAction(Intent.ACTION_HEADSET_PLUG)
     }
 
-    private fun onBroadcastReceived(intent: Intent?) {
+    private fun onInternalBroadcastReceived(intent: Intent?) {
         val action = intent?.action ?: return
 
         if (Player.DEBUG) {
-            Log.d(Player.TAG, "onBroadcastReceived() called with: intent = [$intent]")
+            Log.d(Player.TAG, "onInternalBroadcastReceived() called with: intent = [$intent]")
         }
 
         when (action) {
-            AudioManager.ACTION_AUDIO_BECOMING_NOISY -> player.pause()
             PlayerService.ACTION_CLOSE -> player.service.stopService()
             PlayerService.ACTION_PLAY_PAUSE -> {
                 player.playPause()
@@ -104,6 +113,18 @@ class PlayerBroadcastReceiver(private val player: Player) {
                 player.listeners.isFragmentVisible = false
                 player.onFragmentStopped()
             }
+        }
+    }
+
+    private fun onSystemBroadcastReceived(intent: Intent?) {
+        val action = intent?.action ?: return
+
+        if (Player.DEBUG) {
+            Log.d(Player.TAG, "onSystemBroadcastReceived() called with: intent = [$intent]")
+        }
+
+        when (action) {
+            AudioManager.ACTION_AUDIO_BECOMING_NOISY -> player.pause()
             Intent.ACTION_CONFIGURATION_CHANGED -> {
                 assureCorrectAppLanguage(player.service.instance)
                 if (Player.DEBUG) {
@@ -164,19 +185,34 @@ class PlayerBroadcastReceiver(private val player: Player) {
     fun register() {
         // Try to unregister current first
         unregister()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.registerReceiver(broadcastReceiver, intentFilter, Context.RECEIVER_EXPORTED)
-        } else {
-            context.registerReceiver(broadcastReceiver, intentFilter)
-        }
+        ContextCompat.registerReceiver(
+            context,
+            internalBroadcastReceiver,
+            internalIntentFilter,
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+        ContextCompat.registerReceiver(
+            context,
+            systemBroadcastReceiver,
+            systemIntentFilter,
+            ContextCompat.RECEIVER_EXPORTED
+        )
     }
 
     fun unregister() {
         try {
-            context.unregisterReceiver(broadcastReceiver)
+            context.unregisterReceiver(internalBroadcastReceiver)
         } catch (unregisteredException: IllegalArgumentException) {
             Log.w(
-                Player.TAG, "Broadcast receiver already unregistered: "
+                Player.TAG, "Internal broadcast receiver already unregistered: "
+                    + unregisteredException.message
+            )
+        }
+        try {
+            context.unregisterReceiver(systemBroadcastReceiver)
+        } catch (unregisteredException: IllegalArgumentException) {
+            Log.w(
+                Player.TAG, "System broadcast receiver already unregistered: "
                     + unregisteredException.message
             )
         }
