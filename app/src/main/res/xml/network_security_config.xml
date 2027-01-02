@@ -1,9 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 7.0 lacks ISRG Root X1 (added in 7.1.1), which *.githubusercontent.com chains to. -->
+<!-- Android 7.0 lacks the ISRG Root X1 (added in 7.1.1), which is needed for
+     accessing plugin repositories hosted through *.githubusercontent.com -->
+<!-- Similarly, connecting to YouTube relies on GTS certificates.  While they
+     had been cross-signed by one of the root CAs present on many older Android
+     versions, they themselves hadn't been included by default until Android 10:
+     https://android.googlesource.com/platform/system/ca-certificates/+/be85a54767b3559e7bb262e4f1a78e1c5829e478
+     Since that "GlobalSign Root CA" expires in January 2028:
+     https://support.globalsign.com/ca-certificates/globalsign-root-certificates
+     we're bundling the Google Trust Services roots ahead of time. -->
 <network-security-config>
     <base-config>
         <trust-anchors>
             <certificates src="system" />
+            <certificates src="@raw/gts_root_r1" />
+            <!-- GTS Root R2 is in the process of being restricted to just
+                 S/MIME (signing email).  For example the Mozilla CA bundle
+                 no longer lists it as valid for verifying websites:
+                 https://bugzilla.mozilla.org/show_bug.cgi?id=2020137 -->
+            <certificates src="@raw/gts_root_r3" />
+            <certificates src="@raw/gts_root_r4" />
             <certificates src="@raw/isrg_root_x1" />
         </trust-anchors>
     </base-config>
