@@ -211,10 +211,15 @@ object CastDialogs {
                     }
                     LazyColumn {
                         itemsIndexed(shown) { _, device ->
-                            val label = if (device === resume) {
-                                stringResource(R.string.cast_resume_device, device.name)
+                            val displayName = if (device.protocol == CastDeviceProtocol.GOOGLE_CAST_AUDIO) {
+                                "${device.name} (AudioCast)"
                             } else {
                                 device.name
+                            }
+                            val label = if (device === resume) {
+                                stringResource(R.string.cast_resume_device, displayName)
+                            } else {
+                                displayName
                             }
                             ChoiceRow(label) { pick(device) }
                         }
