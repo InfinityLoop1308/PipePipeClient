@@ -21,6 +21,7 @@ import java.util.zip.ZipOutputStream
 class ContentSettingsManager(private val fileLocator: NewPipeFileLocator) {
     companion object {
         const val TAG = "ContentSetManager"
+        private val EXCLUDED_RESTORE_KEYS = setOf("debug_sync_server")
     }
 
     /**
@@ -127,6 +128,7 @@ class ContentSettingsManager(private val fileLocator: NewPipeFileLocator) {
         val editor = preferences.edit()
         editor.clear()
         for ((key, value) in json) {
+            if (key in EXCLUDED_RESTORE_KEYS) continue
             when (value) {
                 is Boolean -> editor.putBoolean(key, value)
                 is Int -> editor.putInt(key, value)
@@ -153,6 +155,7 @@ class ContentSettingsManager(private val fileLocator: NewPipeFileLocator) {
             val editor = preferences.edit()
             editor.clear()
             for ((key, value) in entries) {
+                if (key in EXCLUDED_RESTORE_KEYS) continue
                 when (value) {
                     is Boolean -> editor.putBoolean(key, value)
                     is Float -> editor.putFloat(key, value)

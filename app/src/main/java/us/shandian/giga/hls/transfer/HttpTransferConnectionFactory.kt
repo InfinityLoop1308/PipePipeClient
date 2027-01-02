@@ -1,7 +1,7 @@
 package us.shandian.giga.hls.transfer
 
 import org.schabi.newpipe.DownloaderImpl
-import us.shandian.giga.util.Utility
+import org.schabi.newpipe.extractor.services.bilibili.BilibiliService
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -20,25 +20,42 @@ class HttpTransferConnectionFactory(
     ): HttpURLConnection {
         val requestUrl = stripCookieFragment(rawUrl)
         val cookie = extractCookie(rawUrl)
-        val connection = URL(requestUrl).openConnection() as HttpURLConnection
-
-        connection.instanceFollowRedirects = true
-        connection.requestMethod = method
-        connection.connectTimeout = config.connectTimeoutMillis
-        connection.readTimeout = config.readTimeoutMillis
-        connection.setRequestProperty("User-Agent", DownloaderImpl.USER_AGENT)
-        connection.setRequestProperty("Accept", "*/*")
-        connection.setRequestProperty("Accept-Encoding", if (rangeStart == null) "identity" else "*")
-        Utility.setRequestPropertyIfDownloadingBilibili(requestUrl, connection)
+        val headers = LinkedHashMap<String, String>()
+        headers["User-Agent"] = DownloaderImpl.USER_AGENT
+        headers["Accept"] = "*/*"
+        headers["Accept-Encoding"] = if (rangeStart == null) "identity" else "*"
+        if (BilibiliService.isBiliBiliDownloadUrl(requestUrl)) {
+            val biliHeaders = BilibiliService.getUserAgentHeaders(BilibiliService.WWW_REFERER)
+            for ((key, value) in biliHeaders) {
+                if (!value.isNullOrEmpty()) {
+                    headers[key] = if (value.size == 1) value[0] else value.toString()
+                }
+            }
+        }
         if (cookie != null) {
-            connection.setRequestProperty("Cookie", cookie)
+            headers["Cookie"] = cookie
         }
-        Utility.setStreamRequestHeaders(connection, requestHeaders)
+        if (requestHeaders != null) {
+            for ((name, value) in requestHeaders) {
+                if (name.equals("Range", ignoreCase = true) ||
+                    name.equals("Accept-Encoding", ignoreCase = true)
+                ) {
+                    continue
+                }
+                headers[name] = value
+            }
+        }
         if (rangeStart != null) {
-            connection.setRequestProperty("Range", formatRange(rangeStart, rangeEnd))
+            headers["Range"] = formatRange(rangeStart, rangeEnd)
         }
 
-        return connection
+        return DownloaderImpl.openHardenedConnection(
+            URL(requestUrl),
+            method,
+            headers,
+            config.connectTimeoutMillis,
+            config.readTimeoutMillis,
+        )
     }
 
     fun acceptsRanges(connection: HttpURLConnection): Boolean {

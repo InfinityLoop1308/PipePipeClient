@@ -18,6 +18,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import org.schabi.newpipe.BuildConfig
 import org.schabi.newpipe.NewPipeDatabase
 import org.schabi.newpipe.R
 import org.schabi.newpipe.database.AppDatabase
@@ -89,9 +90,10 @@ object DebugSync {
         .getString(context.getString(R.string.debug_sync_server_key), null)
         ?.takeIf { it.isNotBlank() }
 
-    /** Starts or stops syncing to match the preference. Independent of the build type. */
+    /** Starts or stops syncing to match the preference. Restricted to debug builds. */
     @JvmStatic
     fun schedule(context: Context, runNow: Boolean = false) {
+        if (!BuildConfig.DEBUG) return
         val wm = WorkManager.getInstance(context)
         if (serverUrl(context) == null) {
             wm.cancelUniqueWork(WORK_PERIODIC)
@@ -112,12 +114,15 @@ object DebugSync {
     }
 
     class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
-        override fun doWork(): Result = try {
-            sync(applicationContext)
-            Result.success()
-        } catch (e: Exception) {
-            Log.w(TAG, "sync failed", e)
-            Result.failure() // the periodic run retries in 15 minutes
+        override fun doWork(): Result {
+            if (!BuildConfig.DEBUG) return Result.success()
+            return try {
+                sync(applicationContext)
+                Result.success()
+            } catch (e: Exception) {
+                Log.w(TAG, "sync failed", e)
+                Result.failure() // the periodic run retries in 15 minutes
+            }
         }
     }
 
@@ -132,6 +137,7 @@ object DebugSync {
     @JvmStatic
     @Throws(Exception::class)
     fun sync(context: Context): Unit = synchronized(lock) {
+        if (!BuildConfig.DEBUG) return
         val url = normalize(serverUrl(context) ?: return)
         val name = clientName(context)
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

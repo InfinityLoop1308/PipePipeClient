@@ -17,6 +17,7 @@ import com.squareup.picasso.RequestCreator;
 import com.squareup.picasso.Target;
 import com.squareup.picasso.Transformation;
 
+import org.schabi.newpipe.DownloaderImpl;
 import org.schabi.newpipe.R;
 import org.schabi.newpipe.extractor.ServiceList;
 import org.schabi.newpipe.extractor.StreamingService;
@@ -96,8 +97,12 @@ public final class PicassoHelper {
 
     public static void init(final Context context) {
         picassoCache = new LruCache(512 * 1024 * 1024);
-        picassoDownloaderClient = new OkHttpClient.Builder()
-                .cache(new okhttp3.Cache(new File(context.getExternalCacheDir(), "picasso"),
+        final DownloaderImpl downloader = DownloaderImpl.getInstance();
+        final OkHttpClient.Builder clientBuilder = downloader != null
+                ? downloader.getClient().newBuilder()
+                : new OkHttpClient.Builder();
+        picassoDownloaderClient = clientBuilder
+                .cache(new okhttp3.Cache(new File(context.getCacheDir(), "picasso-cache"),
                         512 * 1024 * 1024))
                 // this should already be the default timeout in OkHttp3, but just to be sure...
                 .callTimeout(15, TimeUnit.SECONDS)

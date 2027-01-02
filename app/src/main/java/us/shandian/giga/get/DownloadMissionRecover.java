@@ -205,9 +205,12 @@ public class DownloadMissionRecover extends Thread {
         ////// Validate the http resource doing a range request
         /////////////////////
         try {
-            mConn = mMission.openConnection(url, headers, true, mMission.length - 10, mMission.length);
-            mConn.setRequestProperty("If-Range", mRecovery.getValidateCondition());
-            setRequestPropertyIfDownloadingBilibili(url, mConn);
+            final Map<String, String> validateHeaders = headers != null
+                    ? new java.util.HashMap<>(headers)
+                    : new java.util.HashMap<>();
+            validateHeaders.put("If-Range", mRecovery.getValidateCondition());
+            mConn = mMission.openConnection(
+                    url, validateHeaders, true, mMission.length - 10, mMission.length);
             mMission.establishConnection(mID, mConn);
 
             int code = mConn.getResponseCode();

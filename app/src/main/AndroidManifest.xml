@@ -50,7 +50,7 @@
 
     <application
         android:name=".App"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:banner="@mipmap/tv_banner"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -59,8 +59,7 @@
         android:logo="@mipmap/ic_launcher"
         android:theme="@style/OpeningTheme"
         android:resizeableActivity="true"
-        android:enableOnBackInvokedCallback="false"
-        tools:ignore="AllowBackup">
+        android:enableOnBackInvokedCallback="false">
         <activity
                 android:name=".MainActivity"
                 android:label="@string/app_name"
@@ -192,7 +191,8 @@
         <activity
                 android:name=".util.FilePickerActivityHelper"
                 android:label="@string/app_name"
-                android:theme="@style/FilePickerThemeDark" android:exported="true">
+                android:theme="@style/FilePickerThemeDark"
+                android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.GET_CONTENT" />
                 <category android:name="android.intent.category.DEFAULT" />

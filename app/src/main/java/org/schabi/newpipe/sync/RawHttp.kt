@@ -27,6 +27,8 @@ object RawHttp {
     private const val CONNECT_TIMEOUT_MS = 10_000
     private const val READ_TIMEOUT_MS = 120_000
     private const val MAX_HEADER_LINE = 16 * 1024
+    private const val MAX_HEADERS = 256
+    internal const val MAX_RESPONSE_BYTES = 64L * 1024 * 1024
 
     class Response(val code: Int, val headers: Map<String, String>)
 
@@ -96,9 +98,13 @@ object RawHttp {
             val code = parts[1].toIntOrNull() ?: throw IOException("Bad status line: $status")
 
             val respHeaders = HashMap<String, String>()
+            var headerCount = 0
             while (true) {
                 val line = readLine(input) ?: throw IOException("Truncated headers")
                 if (line.isEmpty()) break
+                if (++headerCount > MAX_HEADERS) {
+                    throw IOException("Too many response headers")
+                }
                 val i = line.indexOf(':')
                 if (i > 0) respHeaders[line.substring(0, i).trim().lowercase()] = line.substring(i + 1).trim()
             }
@@ -107,10 +113,17 @@ object RawHttp {
             }
 
             val length = respHeaders["content-length"]?.toLongOrNull()
+            if (length != null && (length < 0L || length > MAX_RESPONSE_BYTES)) {
+                throw IOException("Response Content-Length out of bounds: $length")
+            }
             val target = sink ?: NullOutputStream
-            val copied = copy(input, target, length ?: Long.MAX_VALUE)
+            val maxToCopy = length ?: MAX_RESPONSE_BYTES
+            val copied = copy(input, target, maxToCopy)
             if (length != null && copied != length) {
                 throw IOException("Body truncated: $copied of $length bytes")
+            }
+            if (length == null && copied == MAX_RESPONSE_BYTES && input.read() >= 0) {
+                throw IOException("Response exceeded maximum size of $MAX_RESPONSE_BYTES bytes")
             }
             return Response(code, respHeaders)
         }
