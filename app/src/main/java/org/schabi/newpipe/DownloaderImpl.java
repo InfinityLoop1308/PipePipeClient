@@ -30,6 +30,9 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.Inet4Address;
+import java.net.Inet6Address;
+import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyManagementException;
@@ -117,6 +120,113 @@ public final class DownloaderImpl extends Downloader {
         return response.newBuilder().header(NETWORK_INFO_HEADER, info.toString()).build();
     };
 
+    private static final ConnectionSpec STRONG_TLS_SPEC =
+            new ConnectionSpec.Builder(ConnectionSpec.MODERN_TLS)
+                    .tlsVersions(TlsVersion.TLS_1_3, TlsVersion.TLS_1_2)
+                    .cipherSuites(
+                            CipherSuite.TLS_AES_256_GCM_SHA384,
+                            CipherSuite.TLS_CHACHA20_POLY1305_SHA256,
+                            CipherSuite.TLS_AES_128_GCM_SHA256,
+                            CipherSuite.TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,
+                            CipherSuite.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
+                            CipherSuite.TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256,
+                            CipherSuite.TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256,
+                            CipherSuite.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
+                            CipherSuite.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+                    )
+                    .build();
+
+    private static final class OriginHostTag {
+        final String host;
+        OriginHostTag(final String host) {
+            this.host = host;
+        }
+    }
+
+    private static boolean isPrivateOrBogonAddress(@NonNull final InetAddress addr) {
+        if (addr.isAnyLocalAddress()
+                || addr.isLoopbackAddress()
+                || addr.isLinkLocalAddress()
+                || addr.isSiteLocalAddress()
+                || addr.isMulticastAddress()) {
+            return true;
+        }
+        final byte[] raw = addr.getAddress();
+        if (addr instanceof Inet4Address && raw.length == 4) {
+            final int b0 = raw[0] & 0xFF;
+            final int b1 = raw[1] & 0xFF;
+            // 0.0.0.0/8, 100.64.0.0/10 (CGNAT), 192.0.0.0/24, 198.18.0.0/15, 240.0.0.0/4
+            if (b0 == 0 || (b0 == 100 && (b1 & 0xC0) == 64)
+                    || (b0 == 198 && (b1 & 0xFE) == 18)
+                    || b0 >= 240) {
+                return true;
+            }
+        } else if (addr instanceof Inet6Address && raw.length == 16) {
+            final int b0 = raw[0] & 0xFF;
+            // fc00::/7 (Unique Local Address)
+            if ((b0 & 0xFE) == 0xFC) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static final Dns PUBLIC_DNS = hostname -> {
+        final List<InetAddress> resolved = Dns.SYSTEM.lookup(hostname);
+        final List<InetAddress> safe = new ArrayList<>(resolved.size());
+        for (final InetAddress addr : resolved) {
+            if (!isPrivateOrBogonAddress(addr)) {
+                safe.add(addr);
+            }
+        }
+        if (safe.isEmpty()) {
+            throw new UnknownHostException("Blocked private or bogon address for host: " + hostname);
+        }
+        return safe;
+    };
+
+    private static boolean sameRegistrableSite(@NonNull final String a, @NonNull final String b) {
+        final String la = a.toLowerCase(Locale.ROOT);
+        final String lb = b.toLowerCase(Locale.ROOT);
+        if (la.equals(lb)) {
+            return true;
+        }
+        final String[] pa = la.split("\\.");
+        final String[] pb = lb.split("\\.");
+        if (pa.length < 2 || pb.length < 2) {
+            return false;
+        }
+        return pa[pa.length - 1].equals(pb[pb.length - 1])
+                && pa[pa.length - 2].equals(pb[pb.length - 2]);
+    }
+
+    private static final Interceptor ORIGIN_TAG_INTERCEPTOR = chain -> {
+        final okhttp3.Request req = chain.request();
+        if (!req.url().isHttps()) {
+            throw new IOException("Blocked cleartext HTTP request to " + req.url().host());
+        }
+        final okhttp3.Request tagged = req.newBuilder()
+                .tag(OriginHostTag.class, new OriginHostTag(req.url().host()))
+                .build();
+        return chain.proceed(tagged);
+    };
+
+    private static final Interceptor CROSS_ORIGIN_AUTH_STRIP_INTERCEPTOR = chain -> {
+        okhttp3.Request req = chain.request();
+        if (!req.url().isHttps()) {
+            throw new IOException("Blocked cleartext HTTP redirect to " + req.url().host());
+        }
+        final OriginHostTag origin = req.tag(OriginHostTag.class);
+        if (origin != null && !sameRegistrableSite(origin.host, req.url().host())) {
+            req = req.newBuilder()
+                    .removeHeader("Authorization")
+                    .removeHeader("Cookie")
+                    .removeHeader("Proxy-Authorization")
+                    .build();
+        }
+        return chain.proceed(req);
+    };
+
     private static DownloaderImpl instance;
     private final Map<String, String> mCookies;
     private final OkHttpClient client;
@@ -125,7 +235,12 @@ public final class DownloaderImpl extends Downloader {
     private volatile YoutubePlayerResponseCache youtubePlayerResponseCache;
 
     private DownloaderImpl(final OkHttpClient.Builder builder) {
+        enableModernTLS(builder);
         this.client = builder
+                .dns(PUBLIC_DNS)
+                .followSslRedirects(false)
+                .addInterceptor(ORIGIN_TAG_INTERCEPTOR)
+                .addNetworkInterceptor(CROSS_ORIGIN_AUTH_STRIP_INTERCEPTOR)
                 .addNetworkInterceptor(BOT_CHECK_INTERCEPTOR)
                 .addNetworkInterceptor(NETWORK_INFO_INTERCEPTOR)
                 .readTimeout(30, TimeUnit.SECONDS)
@@ -191,7 +306,6 @@ public final class DownloaderImpl extends Downloader {
      */
     private static void enableModernTLS(final OkHttpClient.Builder builder) {
         try {
-            // get the default TrustManager
             final TrustManagerFactory trustManagerFactory = TrustManagerFactory.getInstance(
                     TrustManagerFactory.getDefaultAlgorithm());
             trustManagerFactory.init((KeyStore) null);
@@ -201,26 +315,10 @@ public final class DownloaderImpl extends Downloader {
                         + Arrays.toString(trustManagers));
             }
             final X509TrustManager trustManager = (X509TrustManager) trustManagers[0];
-
-            // insert our own TLSSocketFactory
             final SSLSocketFactory sslSocketFactory = TLSSocketFactoryCompat.getInstance();
 
             builder.sslSocketFactory(sslSocketFactory, trustManager);
-
-            // This will try to enable all modern CipherSuites(+2 more)
-            // that are supported on the device.
-            // Necessary because some servers (e.g. Framatube.org)
-            // don't support the old cipher suites.
-            // https://github.com/square/okhttp/issues/4053#issuecomment-402579554
-            final List<CipherSuite> cipherSuites =
-                    new ArrayList<>(ConnectionSpec.MODERN_TLS.cipherSuites());
-            cipherSuites.add(CipherSuite.TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA);
-            cipherSuites.add(CipherSuite.TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA);
-            final ConnectionSpec legacyTLS = new ConnectionSpec.Builder(ConnectionSpec.MODERN_TLS)
-                    .cipherSuites(cipherSuites.toArray(new CipherSuite[0]))
-                    .build();
-
-            builder.connectionSpecs(Arrays.asList(legacyTLS, ConnectionSpec.CLEARTEXT));
+            builder.connectionSpecs(Collections.singletonList(STRONG_TLS_SPEC));
         } catch (final KeyManagementException | NoSuchAlgorithmException | KeyStoreException e) {
             if (DEBUG) {
                 e.printStackTrace();
@@ -437,7 +535,7 @@ public final class DownloaderImpl extends Downloader {
         if (url.contains("pipepipe.dev") || customTimeout != null || !request.followRedirects()) {
             final OkHttpClient.Builder builder = client.newBuilder()
                     .followRedirects(request.followRedirects())
-                    .followSslRedirects(request.followRedirects());
+                    .followSslRedirects(false);
             if (url.contains("pipepipe.dev")) {
                 builder.readTimeout(30, TimeUnit.SECONDS);
             } else if (customTimeout != null) {
@@ -607,7 +705,7 @@ public final class DownloaderImpl extends Downloader {
         if (customTimeout != null || !request.followRedirects()) {
             final OkHttpClient.Builder builder = client.newBuilder()
                     .followRedirects(request.followRedirects())
-                    .followSslRedirects(request.followRedirects());
+                    .followSslRedirects(false);
             if (customTimeout != null) {
                 builder.readTimeout(customTimeout, TimeUnit.SECONDS);
             }

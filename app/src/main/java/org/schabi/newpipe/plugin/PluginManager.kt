@@ -92,6 +92,8 @@ object PluginManager {
         /** Empty for plugins installed before authors were declared. */
         val author: String = "",
         val serviceId: Int? = null,
+        /** Expected SHA-256 hex digest verified before DexClassLoader execution. */
+        val sha256: String = "",
     )
 
     /** Plugins loaded in this process, by service id. */
@@ -143,6 +145,7 @@ object PluginManager {
                     o.getString("repositoryUrl"), o.getString("fileName"),
                     o.getString("author", ""),
                     if (o.has("serviceId")) o.getInt("serviceId") else null,
+                    o.getString("sha256", ""),
                 )
             }
         }.getOrElse {
@@ -166,6 +169,7 @@ object PluginManager {
                     put("fileName", it.fileName)
                     put("author", it.author)
                     it.serviceId?.let { id -> put("serviceId", id) }
+                    if (it.sha256.isNotEmpty()) put("sha256", it.sha256)
                 }
             )
         }
@@ -210,11 +214,46 @@ object PluginManager {
         }.getOrDefault(emptyList())
     }
 
+    private fun requireHttpsUrl(url: String): String {
+        val trimmed = url.trim()
+        val parsed = runCatching { URI(trimmed) }.getOrNull()
+        if (parsed == null || !"https".equals(parsed.scheme, ignoreCase = true) || parsed.host.isNullOrBlank()) {
+            throw PluginException("Only HTTPS URLs are allowed for plugin repositories and packages")
+        }
+        return trimmed
+    }
+
+    private fun resolvePluginFile(context: Context, fileName: String): File {
+        if (fileName.isBlank() || fileName.contains('/') || fileName.contains('\\') || fileName.contains("..")) {
+            throw PluginException("Invalid plugin filename")
+        }
+        val baseDir = pluginDir(context).canonicalFile
+        val target = File(baseDir, fileName).canonicalFile
+        if (target.parentFile != baseDir) {
+            throw PluginException("Plugin path escapes plugin directory")
+        }
+        return target
+    }
+
+    private fun sha256Hex(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buf = ByteArray(8192)
+            while (true) {
+                val read = input.read(buf)
+                if (read < 0) break
+                digest.update(buf, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
+    }
+
     @JvmStatic
     fun addRepository(context: Context, url: String) {
+        val safeUrl = requireHttpsUrl(url)
         val list = getUserRepositories(context).toMutableList()
-        if (url != BUILTIN_REPOSITORY && url !in list) {
-            list.add(url)
+        if (safeUrl != BUILTIN_REPOSITORY && safeUrl !in list) {
+            list.add(safeUrl)
             state(context).edit { putString(KEY_REPOSITORIES, JsonWriter.string(JsonArray(list))) }
         }
     }
@@ -254,9 +293,15 @@ object PluginManager {
     }
 
     private fun load(context: Context, plugin: InstalledPlugin) {
-        val file = File(pluginDir(context), plugin.fileName)
+        val file = resolvePluginFile(context, plugin.fileName)
         if (!file.isFile) {
             throw PluginException("Package file missing")
+        }
+        if (plugin.sha256.isNotEmpty() && !sha256Hex(file).equals(plugin.sha256, ignoreCase = true)) {
+            throw PluginException("Plugin package integrity check failed")
+        }
+        if (file.canWrite()) {
+            file.setWritable(false, false)
         }
         val manifest = PluginPackage.readManifest(file)
         if (manifest.pluginId != plugin.pluginId) {
@@ -631,6 +676,7 @@ object PluginManager {
             val plugin = InstalledPlugin(
                 entry.pluginId, entry.name, entry.versionCode, entry.versionName,
                 entry.publicKey, repositoryUrl, target.name, manifest.author, id,
+                entry.sha256,
             )
             commitInstall(context, tmp, target, plugin)
         } finally {
@@ -677,13 +723,18 @@ object PluginManager {
         val installed = getInstalled(context)
         val plugin = installed.firstOrNull { it.pluginId == pluginId } ?: return
         saveInstalled(context, installed.filter { it.pluginId != pluginId })
-        File(pluginDir(context), plugin.fileName).delete()
+        runCatching { resolvePluginFile(context, plugin.fileName).delete() }
         codeCacheDir(context, pluginId).deleteRecursively()
     }
 
     @Throws(IOException::class)
     private fun download(url: String, maxBytes: Long): ByteArray {
-        val request = Request.Builder().url(url)
+        val safeUrl = try {
+            requireHttpsUrl(url)
+        } catch (e: PluginException) {
+            throw IOException(e.message, e)
+        }
+        val request = Request.Builder().url(safeUrl)
             .header("User-Agent", DownloaderImpl.USER_AGENT)
             .build()
         DownloaderImpl.getInstance().client.newCall(request).execute().use { response ->

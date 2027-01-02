@@ -1,8 +1,11 @@
 package org.schabi.newpipe.views;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.CookieManager;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import androidx.appcompat.app.AppCompatActivity;
@@ -18,9 +21,29 @@ public abstract class BaseLoginWebViewActivity extends AppCompatActivity {
         setContentView(R.layout.login_webview);
 
         webView = findViewById(R.id.login_webview);
+        hardenWebView(webView);
         configureWebView();
+        hardenWebView(webView);
         webView.setWebViewClient(createWebViewClient());
         loadLoginUrl();
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void hardenWebView(WebView view) {
+        WebSettings settings = view.getSettings();
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+    }
+
+    protected static boolean isAllowedLoginUrl(String url) {
+        if (url == null) {
+            return false;
+        }
+        Uri uri = Uri.parse(url);
+        return "https".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null;
     }
 
     protected abstract String getLoginUrl();
@@ -30,7 +53,12 @@ public abstract class BaseLoginWebViewActivity extends AppCompatActivity {
     protected abstract void handleSuccessfulLogin(String cookies);
 
     protected void loadLoginUrl() {
-        webView.loadUrl(getLoginUrl());
+        String url = getLoginUrl();
+        if (isAllowedLoginUrl(url)) {
+            webView.loadUrl(url);
+        } else {
+            finish();
+        }
     }
 
     protected void finishWithResult(Intent intent) {
@@ -58,9 +86,20 @@ public abstract class BaseLoginWebViewActivity extends AppCompatActivity {
         }
 
         @Override
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            String url = request != null && request.getUrl() != null ? request.getUrl().toString() : null;
+            if (!isAllowedLoginUrl(url)) {
+                return true;
+            }
+            return false;
+        }
+
+        @Override
         public boolean shouldOverrideUrlLoading(WebView view, String url) {
-            view.loadUrl(url);
-            return true;
+            if (!isAllowedLoginUrl(url)) {
+                return true;
+            }
+            return false;
         }
     }
 }

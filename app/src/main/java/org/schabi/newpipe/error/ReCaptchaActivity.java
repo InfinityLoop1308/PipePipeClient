@@ -102,15 +102,30 @@ public class ReCaptchaActivity extends AppCompatActivity {
         // enable Javascript
         final WebSettings webSettings = recaptchaBinding.reCaptchaWebView.getSettings();
         webSettings.setJavaScriptEnabled(true);
+        webSettings.setAllowFileAccess(false);
+        webSettings.setAllowContentAccess(false);
+        webSettings.setAllowFileAccessFromFileURLs(false);
+        webSettings.setAllowUniversalAccessFromFileURLs(false);
+        webSettings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         webSettings.setUserAgentString(DownloaderImpl.USER_AGENT);
 
         recaptchaBinding.reCaptchaWebView.setWebViewClient(new WebViewClientCompat() {
+            private boolean isAllowedChallengeUrl(final String candidate) {
+                if (candidate == null || candidate.isEmpty()) {
+                    return false;
+                }
+                final android.net.Uri uri = android.net.Uri.parse(candidate);
+                return "https".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null;
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(final WebView view, final String url) {
                 if (MainActivity.DEBUG) {
                     Log.d(TAG, "shouldOverrideUrlLoading: url=" + url);
                 }
-
+                if (!isAllowedChallengeUrl(url)) {
+                    return true;
+                }
                 handleCookiesFromUrl(url);
                 return false;
             }
